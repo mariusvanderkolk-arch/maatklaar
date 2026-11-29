@@ -2,7 +2,7 @@
  * Grappige, regelgebaseerde antwoorden (geen API-sleutel nodig).
  * Gebruikt voor de publieke testpagina en als fallback zonder sleutel.
  */
-import { FEITEN, PROMO_ZINNEN, volgendePromo } from './knowledge.js';
+import { FEITEN, PROMO_ZINNEN, volgendePromo, volgendeStilte, BEGROETING } from './knowledge.js';
 import { beoordeelBericht, antwoordIsVeilig, veiligeWeergavenaam } from './moderate.js';
 
 const PRIVACY = [
@@ -11,9 +11,9 @@ const PRIVACY = [
 ];
 
 const GROETEN = [
-  (n) => `Hoi ${n}! Ik ben Gunnar. Typ maar raak, of vraag iets over Maatklaar, de gratis app op maatklaar.nl.`,
+  (n) => `Hoi ${n}! Ik ben Rico, de baas van Opmeet City. Typ maar raak, of vraag iets over Maatklaar, de gratis app op maatklaar.nl.`,
   (n) => `Welkom ${n}! Leuk dat je er bent. Wist je dat je met Maatklaar gratis van opmeten naar een offerte gaat?`,
-  (n) => `Hey ${n}, ga er even bij zitten. Ik hang hier als viking, Maatklaar hangt klaar op maatklaar.nl.`,
+  (n) => `Hey ${n}, welkom in Opmeet City. Ik ben Rico, en Maatklaar staat klaar op maatklaar.nl.`,
 ];
 
 const DANK_GIFT = [
@@ -26,7 +26,7 @@ const DANK_GIFT = [
 const DANK_VOLGER = [
   (n) => `Dankjewel voor het volgen, ${n}! Net zo netjes als een klant die de offerte digitaal tekent.`,
   (n) => `Welkom bij de crew, ${n}! Zet Maatklaar ook even in je favorieten: maatklaar.nl, helemaal gratis.`,
-  (n) => `${n} is gaan volgen! Ik zou een opleverrapport voor je openen, maar een welkom is gezelliger.`,
+  (n) => `${n} is gaan volgen! Welkom in Opmeet City. Een welkom is gezelliger dan een opleverrapport, al zit dat ook in Maatklaar.`,
 ];
 
 const DANK_LIKE = [
@@ -43,7 +43,7 @@ const ALGEMEEN = [
   (n) => `Haha ${n}, ik hoor je. Intussen mag je Maatklaar stiekem al openen: gratis opmeten en een nette offerte, op maatklaar.nl.`,
   (n) => `${n}, jij houdt de chat lekker levend. Ik houd Maatklaar levend: plattegrond, pdf en een klant die kan tekenen.`,
   (n) => `Goed dat je er bent, ${n}. Weet je: badkamer of keuken, in Maatklaar zet je de maten erin en de offerte volgt.`,
-  (n) => `${n}, ik ben maar een viking met een mening. De app is serieuzer: Maatklaar, gratis op maatklaar.nl.`,
+  (n) => `${n}, ik ben Rico, de baas van Opmeet City. De app is nog serieuzer: Maatklaar, gratis op maatklaar.nl.`,
 ];
 
 const ONTWIJK = [
@@ -231,12 +231,12 @@ function antwoordOpChat(weergavenaam, tekst) {
     return `Met mij gaat het als een plattegrond die in één keer klopt, ${weergavenaam}. En met Maatklaar ook: gewoon gratis op maatklaar.nl.`;
   }
 
-  if (/wie ben|wat ben jij|jouw naam|wie is gunnar/.test(t)) {
-    return `Ik ben Gunnar, een viking die in deze live meepraat. De serieuze tool is Maatklaar, de gratis app op maatklaar.nl.`;
+  if (/wie ben|wat ben jij|jouw naam|wie is (gunnar|rico)|opmeet city|de baas/.test(t)) {
+    return `Ik ben Rico, de baas van Opmeet City. De serieuze tool is Maatklaar, de gratis app op maatklaar.nl.`;
   }
 
-  if (/muziek|viking|mauster|rock/.test(t)) {
-    return `Vikingrock, altijd goed, ${weergavenaam}. En daarna even Maatklaar openen, want een offerte zingt niet vanzelf.`;
+  if (/muziek|viking|mauster|rock|opmeet city/.test(t)) {
+    return `In Opmeet City staat de zon altijd laag, ${weergavenaam}. En daarna even Maatklaar openen, want een offerte schrijft zichzelf niet.`;
   }
 
   if (/saai|dom|kut live|stom/.test(t)) {
@@ -256,9 +256,15 @@ function antwoordOpChat(weergavenaam, tekst) {
 export function pickReply(event, ctx = {}) {
   const kind = event?.kind || 'chat';
   const displayName = veiligeWeergavenaam(event?.user);
+  if (kind === 'begroeting') {
+    return { skip: false, speak: BEGROETING, displayName: 'Rico', kind: 'promo' };
+  }
+  if (kind === 'stilte') {
+    return { skip: false, speak: volgendeStilte(ctx.promoIndex ?? 0), displayName: 'Rico', kind: 'promo' };
+  }
   if (kind === 'promo') {
     const text = volgendePromo(ctx.promoIndex ?? 0);
-    return { skip: false, speak: text, displayName: 'Gunnar', kind };
+    return { skip: false, speak: text, displayName: 'Rico', kind };
   }
 
   if (kind === 'gift') {

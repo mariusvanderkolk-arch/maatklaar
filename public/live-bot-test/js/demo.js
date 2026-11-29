@@ -47,7 +47,7 @@ function start() {
   poort.classList.add('aan');
   invoer?.focus();
   tip.textContent = stemTip();
-  speel({ kind: 'promo', speak: 'Hoi! Ik ben Gunnar, de live-viking van Maatklaar. Typ een bericht of tik op cadeau of volger, dan reageer ik.', displayName: 'Gunnar' }, true);
+  speel({ kind: 'promo', speak: 'Hoi! Ik ben Rico, de baas van Opmeet City. Typ een bericht of tik op cadeau of volger, dan reageer ik.', displayName: 'Rico' }, true);
   setInterval(misschienPromo, 5000);
 }
 
@@ -141,7 +141,7 @@ function toonSkip(reden) {
     leeg: '',
   };
   const t = map[reden];
-  if (t) overlay.handle({ kind: 'chat', speak: t, displayName: 'Gunnar' });
+  if (t) overlay.handle({ kind: 'chat', speak: t, displayName: 'Rico' });
 }
 
 muteBtn.addEventListener('click', () => zetMute(!muted));
