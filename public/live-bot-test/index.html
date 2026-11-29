@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="noindex, nofollow">
+  <meta name="theme-color" content="#0e0c0a">
+  <title>Gunnar testen — Maatklaar live-bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/overlay.css">
+  <link rel="stylesheet" href="./css/demo.css">
+</head>
+<body class="demo preview">
+  <div class="demo-top">
+    <div id="toneel"></div>
+  </div>
+  <div class="demo-dock">
+    <div class="demo-intro">
+      <h1>Gunnar even testen</h1>
+      <p>Dit is een oefenpagina. Er gaat niets naar TikTok. Zet je geluid aan, tik op start en typ iets, of tik op cadeau of volger.</p>
+      <button type="button" class="primair" id="start">Start de test (zet je geluid aan)</button>
+    </div>
+    <div id="poort">
+      <form class="rij" id="chat-form">
+        <input id="bericht" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Bijv. is het gratis?">
+        <button type="submit" class="primair" style="width:auto">Stuur</button>
+      </form>
+      <div class="rij">
+        <button type="button" id="btn-gift">Cadeau</button>
+        <button type="button" id="btn-volger">Volger</button>
+        <button type="button" id="btn-like">Likes</button>
+        <button type="button" id="mute" class="gevaar" aria-pressed="false">Stem uit</button>
+      </div>
+      <p class="tiny" id="stem-tip">Tik eerst op start, anders mag de telefoon de stem niet afspelen.</p>
+    </div>
+  </div>
+  <script type="module" src="./js/demo.js"></script>
+</body>
+</html>
