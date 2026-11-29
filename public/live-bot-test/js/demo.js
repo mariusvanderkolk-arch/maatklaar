@@ -47,7 +47,7 @@ function start() {
   poort.classList.add('aan');
   invoer?.focus();
   tip.textContent = stemTip();
-  speel({ kind: 'promo', speak: 'Hoi! Ik ben Rico, de baas van Opmeet City. Typ een bericht of tik op cadeau of volger, dan reageer ik.', displayName: 'Rico' }, true);
+  speel({ kind: 'promo', speak: 'Hoi! Ik ben Rico, de baas van Opmeet City. Vraag me alles, tik op cadeau, of laat me je profielfoto vriendelijk roasten.', displayName: 'Rico' }, true);
   setInterval(misschienPromo, 5000);
 }
 
@@ -99,24 +99,49 @@ function speel(item, negeerCooldown) {
   }, duur);
 }
 
+const TEST_PFPS = {
+  Anna: './assets/pfp-anna.svg',
+  Jeroen: './assets/pfp-jeroen.svg',
+  Sem: './assets/pfp-sem.svg',
+  Jij: './assets/pfp-sem.svg',
+};
+
+let fonds = { current: 280, goal: 3000, name: "Rico's Opmeet-fonds" };
+overlay.setFonds(fonds);
+
 function giftOfVolger(kind, extra = {}) {
   if (!gestart) start();
-  const user = 'Jij';
-  const r = pickReply({ kind, user, ...extra }, { promoIndex });
-  const payload = { ...r, ...extra };
-  // Alert meteen in beeld; stem/ballonnen via de wachtrij (niet dubbel).
-  overlay.handle({ ...payload, speak: '', alleenAlert: true });
+  const user = extra.user || 'Jij';
+  const profilePictureUrl = extra.profilePictureUrl || TEST_PFPS[user] || TEST_PFPS.Jij;
+  const diamonds = kind === 'gift' ? (Number(extra.diamonds) || Number(extra.count) || 5) : 0;
+  if (diamonds) {
+    fonds = { ...fonds, current: fonds.current + diamonds };
+    overlay.setFonds(fonds);
+  }
+  const r = pickReply({ kind, user, profilePictureUrl, ...extra }, { promoIndex });
+  const payload = { ...r, ...extra, profilePictureUrl, fonds };
+  overlay.handle({ ...payload, speak: '', alleenAlert: true, fonds });
   enqueue({ ...payload, geenAlert: true }, true);
 }
 
 document.getElementById('btn-gift').addEventListener('click', () => {
-  giftOfVolger('gift', { giftName: 'Roos', count: 5 });
+  giftOfVolger('gift', { giftName: 'Roos', count: 5, user: 'Anna', diamonds: 26, profilePictureUrl: TEST_PFPS.Anna });
 });
 document.getElementById('btn-volger').addEventListener('click', () => {
   giftOfVolger('follow');
 });
 document.getElementById('btn-like').addEventListener('click', () => {
   giftOfVolger('like');
+});
+document.getElementById('btn-roast')?.addEventListener('click', () => {
+  if (!gestart) start();
+  const r = pickReply({
+    kind: 'chat',
+    user: 'Jeroen',
+    text: 'Roast mijn profielfoto!',
+    profilePictureUrl: TEST_PFPS.Jeroen,
+  });
+  enqueue(r, true);
 });
 
 form.addEventListener('submit', (e) => {
@@ -125,7 +150,7 @@ form.addEventListener('submit', (e) => {
   const text = invoer.value.trim();
   if (!text) return;
   invoer.value = '';
-  const r = pickReply({ kind: 'chat', user: 'Jij', text });
+  const r = pickReply({ kind: 'chat', user: 'Jij', text, profilePictureUrl: TEST_PFPS.Jij });
   if (r.skip) {
     toonSkip(r.reason);
     return;
@@ -161,7 +186,7 @@ if (autoDemo) {
   // Voor screenshots en geautomatiseerde tests (niet de normale telefoonflow).
   window.addEventListener('load', () => {
     start();
-    setTimeout(() => giftOfVolger('gift', { giftName: 'Roos', count: 5 }), 700);
+    setTimeout(() => giftOfVolger('gift', { giftName: 'Roos', count: 5, user: 'Anna', diamonds: 26, profilePictureUrl: TEST_PFPS.Anna }), 700);
     setTimeout(() => {
       const r = pickReply({ kind: 'chat', user: 'Jij', text: 'Wat is Maatklaar?' });
       enqueue(r, true);

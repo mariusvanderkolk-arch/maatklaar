@@ -4,6 +4,7 @@
  */
 import { FEITEN, PROMO_ZINNEN, volgendePromo, volgendeStilte, BEGROETING } from './knowledge.js';
 import { beoordeelBericht, antwoordIsVeilig, veiligeWeergavenaam } from './moderate.js';
+import { wilRoast, isInhoudelijkeVraag, roastVanNaam, roastBijCadeau } from './roast.js';
 
 const PRIVACY = [
   'Dat soort gegevens deel ik niet hoor. In Maatklaar blijven jouw projecten op je eigen apparaat, of in jouw account.',
@@ -271,7 +272,16 @@ export function pickReply(event, ctx = {}) {
     const check = beoordeelBericht({ text: event?.giftName || 'cadeau', user: event?.user });
     const naam = check.weergavenaam;
     const label = giftLabel(event?.giftName, event?.count);
-    return { skip: false, speak: kies(DANK_GIFT)(naam, label, ''), displayName: naam, kind };
+    const heeftPfp = Boolean(event?.profilePictureUrl);
+    const speak = roastBijCadeau(naam, label, { heeftPfp });
+    return {
+      skip: false,
+      speak,
+      displayName: naam,
+      kind,
+      roast: true,
+      profilePictureUrl: event?.profilePictureUrl || '',
+    };
   }
 
   if (kind === 'follow') {
@@ -290,6 +300,21 @@ export function pickReply(event, ctx = {}) {
   }
   if (!check.ok) {
     return { skip: true, reason: check.reden, speak: '', displayName: check.weergavenaam, kind: 'chat' };
+  }
+  const heeftPfp = Boolean(event?.profilePictureUrl);
+  if (wilRoast(check.tekst) || (!isInhoudelijkeVraag(check.tekst) && !/^(hoi|hey|hai|hi|hallo|yo|dag)\b/i.test(check.tekst))) {
+    const speak = roastVanNaam(check.weergavenaam, { heeftPfp });
+    if (antwoordIsVeilig(speak)) {
+      return {
+        skip: false,
+        speak,
+        displayName: check.weergavenaam,
+        kind: 'chat',
+        roast: true,
+        profilePictureUrl: event?.profilePictureUrl || '',
+        vraag: wilRoast(check.tekst) ? check.tekst : '',
+      };
+    }
   }
   const speak = antwoordOpChat(check.weergavenaam, check.tekst);
   if (!antwoordIsVeilig(speak)) {
