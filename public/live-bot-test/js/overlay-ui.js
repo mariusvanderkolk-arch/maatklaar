@@ -1,4 +1,5 @@
 import { createTTS, createSounds } from './tts.js';
+import { createLipSync } from './lipsync.js';
 
 const ICOON = { gift: '🎁', follow: '✨', like: '❤️', share: '↗️' };
 
@@ -36,7 +37,8 @@ export function mountOverlay(container, options = {}) {
     ${voiceOnly ? '' : `
     <div class="rico-wrap" id="ov-rico">
       <img class="rico-still aan" id="ov-still" src="${assetUrl(assetBase, 'rico-closeup.jpg')}" alt="Rico, de baas van Opmeet City">
-      <video class="rico-vid" id="vid-idle" muted loop playsinline preload="metadata" poster="${assetUrl(assetBase, 'rico-closeup.jpg')}" src="${assetUrl(assetBase, 'rico-idle.mp4')}"></video>
+      <video class="rico-vid idle-laag" id="vid-idle" muted playsinline preload="metadata" poster="${assetUrl(assetBase, 'rico-closeup.jpg')}" src="${assetUrl(assetBase, 'rico-idle.mp4')}"></video>
+      <video class="rico-vid idle-laag" id="vid-idle-b" muted playsinline preload="metadata" src="${assetUrl(assetBase, 'rico-idle.mp4')}"></video>
       <video class="rico-vid" id="vid-talk" muted loop playsinline preload="metadata" src="${assetUrl(assetBase, 'rico-talking.mp4')}"></video>
       <video class="rico-vid" id="vid-laugh" muted playsinline preload="metadata" src="${assetUrl(assetBase, 'rico-laugh.mp4')}"></video>
     </div>
@@ -88,10 +90,12 @@ export function mountOverlay(container, options = {}) {
   const sounds = createSounds();
   const vids = {
     idle: container.querySelector('#vid-idle'),
+    idleB: container.querySelector('#vid-idle-b'),
     talk: container.querySelector('#vid-talk'),
     laugh: container.querySelector('#vid-laugh'),
   };
   const still = container.querySelector('#ov-still');
+  const ricoWrap = container.querySelector('#ov-rico');
   const bubble = container.querySelector('#ov-bubble');
   const vraagEl = container.querySelector('#ov-vraag');
   const antwoordEl = container.querySelector('#ov-antwoord');
@@ -107,9 +111,23 @@ export function mountOverlay(container, options = {}) {
   let videoKlaar = false;
   let audioEl = null;
   let analyser = null;
+  let audioBron = null;
   let audioCtx = null;
-  let lipRaf = 0;
-  let speakClip = 'talk';
+  let speakClip = 'idle';
+  let idleVoorgrond = 'idle';
+  let laughTimer = 0;
+  const IDLE_XFADE = 0.42;
+  const lips = ricoWrap
+    ? createLipSync({
+      wrap: ricoWrap,
+      assetBase,
+      getVideo: () => {
+        if (clip === 'laugh') return vids.laugh;
+        return idleVoorgrond === 'idleB' ? (vids.idleB || vids.idle) : vids.idle;
+      },
+    })
+    : null;
+  lips?.laad();
 
   function audioContext() {
     if (audioCtx) return audioCtx;
@@ -133,25 +151,107 @@ export function mountOverlay(container, options = {}) {
   }
   setFonds(startFonds);
 
+  function idleVideos() {
+    return [vids.idle, vids.idleB].filter(Boolean);
+  }
+
+  function zetIdleZichtbaar() {
+    const voor = idleVoorgrond === 'idleB' ? vids.idleB : vids.idle;
+    const achter = idleVoorgrond === 'idleB' ? vids.idle : vids.idleB;
+    idleVideos().forEach((v) => {
+      const aan = clip === 'idle' && (v === voor || v === achter);
+      v.classList.toggle('aan', v === voor && clip === 'idle');
+      if (v === voor && clip === 'idle') {
+        v.style.opacity = '1';
+        v.play().catch(() => {});
+      } else if (v === achter && clip === 'idle') {
+        // achtergrondclip tijdens crossfade, anders weg
+        if (!v.classList.contains('aan') && (Number(v.style.opacity) || 0) < 0.02) {
+          v.style.opacity = '0';
+        }
+      } else {
+        v.style.opacity = '0';
+        v.classList.remove('aan');
+      }
+      void aan;
+    });
+  }
+
+  function tikIdleLoop() {
+    if (clip !== 'idle') return;
+    const voor = idleVoorgrond === 'idleB' ? vids.idleB : vids.idle;
+    const achter = idleVoorgrond === 'idleB' ? vids.idle : vids.idleB;
+    if (!voor || !achter || !voor.duration) return;
+    const rest = voor.duration - voor.currentTime;
+    if (rest <= IDLE_XFADE + 0.03) {
+      if (achter.paused || achter.currentTime > IDLE_XFADE) {
+        try { achter.currentTime = 0; } catch { /* negeren */ }
+        achter.play().catch(() => {});
+      }
+      const t = Math.max(0, Math.min(1, (IDLE_XFADE - Math.max(0, rest)) / IDLE_XFADE));
+      achter.style.opacity = String(t);
+      voor.style.opacity = String(1 - t);
+      achter.classList.add('aan');
+      voor.classList.add('aan');
+      if (t >= 0.99 || rest <= 0.02) {
+        voor.pause();
+        try { voor.currentTime = 0; } catch { /* negeren */ }
+        voor.style.opacity = '0';
+        voor.classList.remove('aan');
+        achter.style.opacity = '1';
+        achter.classList.add('aan');
+        idleVoorgrond = idleVoorgrond === 'idleB' ? 'idle' : 'idleB';
+      }
+    }
+  }
+
   function setClip(naam) {
     if (voiceOnly) return;
-    const doel = (videoKlaar && vids[naam]) ? naam : 'still';
-    if (clip === doel) return;
+    let doel = naam;
+    if (doel === 'talk' && lips?.isKlaar()) doel = 'idle';
+    if (!(videoKlaar && (vids[doel] || doel === 'idle'))) doel = (videoKlaar && vids.idle) ? 'idle' : 'still';
+    const vorige = clip;
     clip = doel;
+    lips?.setLachen(doel === 'laugh');
     if (still) still.classList.toggle('aan', doel === 'still');
-    Object.entries(vids).forEach(([k, v]) => {
-      if (!v) return;
-      const aan = k === doel;
-      v.classList.toggle('aan', aan);
-      if (aan) {
-        if (k !== 'idle') {
-          try { v.currentTime = 0; } catch { /* negeren */ }
-        }
-        v.play().catch(() => {});
-      } else if (k !== 'idle') {
-        v.pause();
+    if (vids.talk) {
+      const praatFallback = doel === 'talk';
+      vids.talk.classList.toggle('aan', praatFallback);
+      if (praatFallback) {
+        try { vids.talk.currentTime = 0; } catch { /* negeren */ }
+        vids.talk.play().catch(() => {});
+      } else {
+        vids.talk.pause();
       }
-    });
+    }
+    if (vids.laugh) {
+      const lach = doel === 'laugh';
+      vids.laugh.classList.toggle('aan', lach);
+      if (lach) {
+        try { vids.laugh.currentTime = 0; } catch { /* negeren */ }
+        vids.laugh.play().catch(() => {});
+        clearTimeout(laughTimer);
+        const ms = Math.max(800, ((vids.laugh.duration || 5) * 1000) + 250);
+        laughTimer = setTimeout(klaarMetLachen, ms);
+      } else {
+        clearTimeout(laughTimer);
+        if (vorige === 'laugh') vids.laugh.pause();
+      }
+    }
+    if (doel === 'idle') {
+      const voor = idleVoorgrond === 'idleB' ? vids.idleB : vids.idle;
+      if (voor) {
+        voor.classList.add('aan');
+        voor.style.opacity = '1';
+        voor.play().catch(() => {});
+      }
+    } else {
+      idleVideos().forEach((v) => {
+        v.classList.remove('aan');
+        v.style.opacity = '0';
+        if (doel !== 'laugh') v.pause();
+      });
+    }
   }
 
   function klaarMetVideos() {
@@ -170,11 +270,26 @@ export function mountOverlay(container, options = {}) {
     v.addEventListener('canplay', klaarMetVideos);
     v.addEventListener('error', () => { /* still blijft zichtbaar */ });
   });
+  function klaarMetLachen() {
+    if (clip !== 'laugh') return;
+    if (speakClip === 'talk' && !lips?.isKlaar()) setClip('talk');
+    else setClip('idle');
+  }
   if (vids.laugh) {
-    vids.laugh.addEventListener('ended', () => {
-      if (speakClip === 'talk') setClip('talk');
-      else setClip('idle');
+    vids.laugh.addEventListener('ended', klaarMetLachen);
+    vids.laugh.addEventListener('timeupdate', () => {
+      const v = vids.laugh;
+      if (clip === 'laugh' && v.duration && v.currentTime >= v.duration - 0.12) klaarMetLachen();
     });
+  }
+  if (vids.idle && vids.idleB) {
+    const loopTik = () => {
+      tikIdleLoop();
+      requestAnimationFrame(loopTik);
+    };
+    requestAnimationFrame(loopTik);
+  } else if (vids.idle) {
+    vids.idle.loop = true;
   }
 
   function laadVideos() {
@@ -185,32 +300,30 @@ export function mountOverlay(container, options = {}) {
     vids.idle?.play().then(() => klaarMetVideos()).catch(() => {});
   }
 
-  function stopLip() {
-    if (lipRaf) cancelAnimationFrame(lipRaf);
-    lipRaf = 0;
-    if (vids.talk) vids.talk.playbackRate = 1;
-    speakClip = 'idle';
-    if (clip === 'talk' || clip === 'laugh') setClip('idle');
+  function koppelAnalyser(audio) {
+    const ctx = audioContext();
+    if (!ctx) return null;
+    ctx.resume?.();
+    try {
+      if (!audioBron || audioBron.mediaElement !== audio) {
+        audioBron = ctx.createMediaElementSource(audio);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.38;
+        audioBron.connect(analyser);
+        analyser.connect(ctx.destination);
+      }
+      return analyser;
+    } catch {
+      return analyser;
+    }
   }
 
-  function lipVanAnalyser() {
-    if (!analyser) return;
-    const data = new Uint8Array(analyser.fftSize);
-    const tick = () => {
-      analyser.getByteTimeDomainData(data);
-      let som = 0;
-      for (let i = 0; i < data.length; i += 1) {
-        const x = (data[i] - 128) / 128;
-        som += x * x;
-      }
-      const rms = Math.sqrt(som / data.length);
-      if (vids.talk && clip === 'talk') {
-        vids.talk.playbackRate = rms < 0.03 ? 0.85 : Math.min(1.25, 0.95 + rms * 1.6);
-      }
-      lipRaf = requestAnimationFrame(tick);
-    };
-    if (lipRaf) cancelAnimationFrame(lipRaf);
-    lipRaf = requestAnimationFrame(tick);
+  function stopLip() {
+    speakClip = 'idle';
+    lips?.stop();
+    if (vids.talk) vids.talk.playbackRate = 1;
+    if (clip === 'talk' || clip === 'laugh') setClip('idle');
   }
 
   function unlock() {
@@ -219,6 +332,7 @@ export function mountOverlay(container, options = {}) {
     const c = audioContext();
     c?.resume?.();
     laadVideos();
+    lips?.laad();
   }
 
   function setMuted(waarde) {
@@ -303,49 +417,68 @@ export function mountOverlay(container, options = {}) {
     while (alerts.children.length > 3) alerts.lastElementChild?.remove();
   }
 
-  function speelAudio(url) {
+  async function haalVisemes(url) {
+    if (!url) return null;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
+  function startMond(audio, meta, tekst) {
+    const node = audio ? koppelAnalyser(audio) : null;
+    const visemes = meta?.visemes || [];
+    const words = meta?.words || [];
+    const duration = audio && Number.isFinite(audio.duration) ? audio.duration : 0;
+    if (lips?.isKlaar()) {
+      if (clip !== 'laugh') setClip('idle');
+      lips.start({ analyser: node, audioEl: audio, visemes, words, text: tekst, duration });
+    } else {
+      speakClip = 'talk';
+      if (clip !== 'laugh') setClip('talk');
+    }
+  }
+
+  function speelAudio(url, meta, tekst) {
     return new Promise((resolve) => {
       try { audioEl?.pause(); } catch { /* negeren */ }
       const audio = new Audio(url);
       audio.crossOrigin = 'anonymous';
       audioEl = audio;
-      const ctx = audioContext();
-      if (ctx) {
-        ctx.resume?.();
-        try {
-          const src = ctx.createMediaElementSource(audio);
-          analyser = ctx.createAnalyser();
-          analyser.fftSize = 1024;
-          src.connect(analyser);
-          analyser.connect(ctx.destination);
-          lipVanAnalyser();
-        } catch { /* element al gekoppeld */ }
-      }
       const klaar = () => { stopLip(); resolve(); };
       audio.addEventListener('ended', klaar, { once: true });
       audio.addEventListener('error', klaar, { once: true });
+      const start = () => startMond(audio, meta, tekst);
+      if (audio.readyState >= 1) start();
+      else audio.addEventListener('loadedmetadata', start, { once: true });
       speakClip = 'talk';
-      setClip(clip === 'laugh' ? 'laugh' : 'talk');
+      if (clip !== 'laugh') setClip(lips?.isKlaar() ? 'idle' : 'talk');
       audio.play().catch(() => {
         setTimeout(klaar, 4000);
       });
     });
   }
 
-  async function spreek(tekst, audioUrl) {
+  async function spreek(tekst, audioUrl, visemeUrl) {
     const t = String(tekst || '').trim();
     if (!t || browserTts.isMuted()) return;
     unlock();
     speakClip = 'talk';
-    if (clip !== 'laugh') setClip('talk');
+    if (lips) await lips.laad();
+    const meta = visemeUrl ? await haalVisemes(visemeUrl) : null;
     if (audioUrl) {
       try {
-        await speelAudio(audioUrl);
+        await speelAudio(audioUrl, meta, t);
         return;
       } catch (err) {
         console.warn('Audio afspelen mislukt, browserstem volgt', err);
       }
     }
+    if (clip !== 'laugh') setClip(lips?.isKlaar() ? 'idle' : 'talk');
+    startMond(null, meta, t);
     await new Promise((resolve) => {
       browserTts.speak(t, { onend: resolve });
     });
@@ -388,7 +521,7 @@ export function mountOverlay(container, options = {}) {
       const vraag = event.vraag ? `${naam}: ${event.vraag}` : '';
       const duur = Math.min(16000, 4000 + String(event.speak).length * 80);
       toonBubble({ vraag, antwoord: event.speak, duur });
-      if (!event.stil && !event.alleenAlert) spreek(event.speak, event.audioUrl);
+      if (!event.stil && !event.alleenAlert) spreek(event.speak, event.audioUrl, event.visemeUrl);
     }
   }
 

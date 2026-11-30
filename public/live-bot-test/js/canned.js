@@ -18,7 +18,7 @@ const GROETEN = [
 ];
 
 const DANK_GIFT = [
-  (n, g, c) => `Wow ${n}, dankjewel voor ${g}${c}! Bijna zo mooi als een getekende offerte in Maatklaar. Bijna hoor.`,
+  (n, g, c) => `Wow, ${n}, dankjewel voor ${g}${c}! Bijna zo mooi als een getekende offerte in Maatklaar. Bijna hoor.`,
   (n, g, c) => `${n}, wat royaal, ${g}${c}! Ik zou bijna een meerwerkbon voor je openen. Dankjewel!`,
   (n, g, c) => `Binnen! ${n} stuurt ${g}${c}. Jij bent een keurmerk. Maatklaar is overigens gewoon gratis, dit cadeau is extra.`,
   (n, g, c) => `Dankjewel ${n} voor ${g}${c}! Mijn bijl blijft in de schede, de offerte gaat de deur uit.`,
@@ -41,7 +41,7 @@ const DANK_SHARE = [
 ];
 
 const ALGEMEEN = [
-  (n) => `Haha ${n}, ik hoor je. Intussen mag je Maatklaar stiekem al openen: gratis opmeten en een nette offerte, op maatklaar.nl.`,
+  (n) => `Haha, ${n}, ik hoor je. Intussen mag je Maatklaar stiekem al openen: gratis opmeten en een nette offerte, op maatklaar.nl.`,
   (n) => `${n}, jij houdt de chat lekker levend. Ik houd Maatklaar levend: plattegrond, pdf en een klant die kan tekenen.`,
   (n) => `Goed dat je er bent, ${n}. Weet je: badkamer of keuken, in Maatklaar zet je de maten erin en de offerte volgt.`,
   (n) => `${n}, ik ben Rico, de baas van Opmeet City. De app is nog serieuzer: Maatklaar, gratis op maatklaar.nl.`,

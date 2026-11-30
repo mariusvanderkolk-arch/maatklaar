@@ -74,13 +74,26 @@ body.overlay-page {
   object-fit: cover;
   object-position: center 18%;
   opacity: 0;
-  transition: opacity 0.28s linear;
+  transition: opacity 0.45s ease;
   pointer-events: none;
   user-select: none;
   background: #140e0c;
 }
 .rico-vid.aan,
 .rico-still.aan { opacity: 1; }
+
+.rico-vid.idle-laag {
+  transition: none;
+}
+.rico-lips {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
+}
 
 .top-stack {
   position: absolute;

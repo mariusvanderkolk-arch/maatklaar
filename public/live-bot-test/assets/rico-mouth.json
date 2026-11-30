@@ -1,0 +1,19 @@
+{
+  "videoWidth": 1080,
+  "videoHeight": 1920,
+  "anchor": [
+    635,
+    750
+  ],
+  "patch": {
+    "dx": -200,
+    "dy": 70,
+    "w": 420,
+    "h": 260
+  },
+  "shapes": {
+    "mid": "rico-mouth-mid.png",
+    "open": "rico-mouth-open.png",
+    "wide": "rico-mouth-wide.png"
+  }
+}

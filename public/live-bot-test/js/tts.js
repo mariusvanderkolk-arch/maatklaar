@@ -94,14 +94,22 @@ export function createTTS({ lang = 'nl-NL' } = {}) {
     }
     const u = new SpeechSynthesisUtterance(t);
     u.lang = lang;
-    u.rate = 1.02;
-    u.pitch = 0.95;
+    u.rate = 0.94;
+    u.pitch = 0.92;
     u.volume = 1;
     const stem = kiesStem();
     if (stem) {
       u.voice = stem;
       if (stem.lang) u.lang = stem.lang;
     }
+    u.onboundary = (ev) => {
+      fire('boundary', {
+        name: ev.name,
+        charIndex: ev.charIndex,
+        elapsed: ev.elapsedTime,
+        text: t,
+      });
+    };
     u.onstart = () => fire('start', { text: t });
     u.onend = () => {
       if (current === u) current = null;
