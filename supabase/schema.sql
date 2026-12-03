@@ -22,3 +22,8 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Maximale grootte per cloudrij (2 MB): tegen opslagmisbruik door ingelogde gebruikers.
+alter table public.user_data drop constraint if exists user_data_max_grootte;
+alter table public.user_data add constraint user_data_max_grootte check (pg_column_size(data) < 2000000) not valid;
+alter table public.user_data validate constraint user_data_max_grootte;

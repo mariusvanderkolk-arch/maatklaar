@@ -46,12 +46,12 @@ end $$;
 revoke all on function private.rate_ok_sleutel(text, text, int, interval) from public, anon, authenticated;
 
 -- Delen. Ingelogd: per gebruiker 60 per uur / 300 per dag. Anoniem: per IP 20 per uur / 100 per dag,
--- plus een vangnet van 2.000 per dag voor alle anonieme aanroepen samen (ingelogde gebruikers tellen daar niet in mee).
+-- plus een vangnet van 500 per dag voor alle anonieme aanroepen samen (ingelogde gebruikers tellen daar niet in mee).
 create or replace function public.offerte_delen(p_snapshot jsonb, p_site text default 'main')
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare t text; h text; nr text; g text; u uuid := auth.uid(); k text;
 begin
-  if p_snapshot is null or jsonb_typeof(p_snapshot) <> 'object' or length(p_snapshot::text) > 200000 then
+  if p_snapshot is null or jsonb_typeof(p_snapshot) <> 'object' or length(p_snapshot::text) > 100000 then
     raise exception 'ongeldige offerte' using errcode = '22023';
   end if;
   if u is not null then
@@ -63,7 +63,7 @@ begin
   else
     k := 'ip:' || private.client_sleutel();
     if (select count(*) from private.rate where bucket = 'delen-dag' and sleutel = k and ts > now() - interval '1 day') >= 100
-       or (select count(*) from private.rate where bucket = 'delen-dag' and sleutel like 'ip:%' and ts > now() - interval '1 day') >= 2000
+       or (select count(*) from private.rate where bucket = 'delen-dag' and sleutel like 'ip:%' and ts > now() - interval '1 day') >= 500
        or not private.rate_ok_sleutel('delen', k, 20, interval '1 hour') then
       raise exception 'te veel deellinks, probeer het later opnieuw' using errcode = '54000';
     end if;

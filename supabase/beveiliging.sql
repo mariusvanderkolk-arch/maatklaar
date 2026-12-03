@@ -22,12 +22,16 @@ create index if not exists rate_idx on private.rate (bucket, sleutel, ts);
 create index if not exists rate_ts_idx on private.rate (ts);
 
 -- Gehashte IP van de huidige API-aanvraag (PostgREST zet request.headers). Geen ruwe IP's opslaan.
+-- Let op: de EERSTE waarde van x-forwarded-for is door de bezoeker zelf in te vullen. Betrouwbaar zijn
+-- cf-connecting-ip (Cloudflare) en sb-forwarded-for (Supabase); terugval = de LAATSTE x-forwarded-for-waarde.
 create or replace function private.client_sleutel() returns text
 language sql stable security definer set search_path = '' as $$
   select encode(extensions.digest(
     coalesce(
-      nullif(split_part(coalesce(current_setting('request.headers', true)::json->>'x-forwarded-for', ''), ',', 1), ''),
-      current_setting('request.headers', true)::json->>'cf-connecting-ip',
+      nullif(trim(split_part(coalesce(current_setting('request.headers', true)::json->>'cf-connecting-ip', ''), ',', 1)), ''),
+      nullif(trim(split_part(coalesce(current_setting('request.headers', true)::json->>'sb-forwarded-for', ''), ',', 1)), ''),
+      nullif(trim((string_to_array(coalesce(current_setting('request.headers', true)::json->>'x-forwarded-for', ''), ','))[
+        array_length(string_to_array(coalesce(current_setting('request.headers', true)::json->>'x-forwarded-for', ''), ','), 1)]), ''),
       'onbekend'
     ) || (select value from private.settings where key = 'rate_salt'), 'sha256'), 'hex');
 $$;

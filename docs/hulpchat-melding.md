@@ -14,3 +14,9 @@ De vraag wordt geanonimiseerd (mail/nummers weg). Ontvangeradres en nummer staan
    supabase functions deploy hulp-melding --no-verify-jwt
    ```
 Zonder secrets/functie: app merkt niets (fire-and-forget).
+
+## Limiet tegen spam
+Per IP max 1 melding per minuut en 5 per uur, in totaal max 15 per uur. De teller staat in de database (`supabase/hulp-limiet.sql`
+in de SQL Editor draaien; functie `public.hulp_limiet`, alleen aanroepbaar met de service-role). Het IP komt uit `cf-connecting-ip` /
+`sb-forwarded-for` of de laatste `x-forwarded-for`-waarde (de eerste kan de bezoeker zelf instellen). Is de database niet bereikbaar,
+dan geldt dezelfde limiet in het geheugen van de functie.
