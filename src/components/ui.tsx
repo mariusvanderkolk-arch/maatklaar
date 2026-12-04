@@ -239,6 +239,8 @@ export function NumberField({
           className={`${inputBase} tabnum ${compact ? 'h-11' : 'h-12'} ${unit ? 'pr-12' : ''}`}
           value={tekst}
           data-step={step}
+          // Alles selecteren bij een tik: met een ingevulde beginwaarde (bv. 2,5) hoeft de vakman niet eerst te wissen.
+          onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => {
             const t = e.target.value.replace(/[^\d.,]/g, '').replace(/([.,].*)[.,]/g, '$1')
             setTekst(t)

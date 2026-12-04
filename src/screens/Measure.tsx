@@ -4,7 +4,7 @@ import { track } from '../lib/analytics'
 import { InsprekenKnop } from '../components/Inspreken'
 import { pasInspraakToe } from '../lib/inspraak'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { AppWindow, Camera, ChevronDown, ScanLine, CookingPot, DoorOpen, Layers, LayoutGrid, Plus, Ruler, Settings2, ShowerHead, Trash2 } from 'lucide-react'
+import { AppWindow, Camera, ChevronDown, ScanLine, CookingPot, DoorOpen, Layers, LayoutGrid, Plus, Ruler, Settings2, ShowerHead, Sparkles, Trash2, Undo2, ArrowRight } from 'lucide-react'
 import { Fotos } from '../components/Fotos'
 
 const AiAnalyse = lazy(() => import('../components/AiAnalyse'))
@@ -16,7 +16,9 @@ import { LEGVLOER_PAK, uid } from '../lib/defaults'
 import { effectieveScope } from '../lib/calc'
 import { ACHTERWANDEN, GLAS_KLEUREN, aantalStopcontacten, achterwandBeeld, achterwandInfo, APPARATEN, WERKBLADEN, keukenVan, werkbladBeeld, werkbladInfo, werkbladPrijs, type KeukenSpec } from '../lib/keuken'
 import { kleurVan } from '../lib/ontwerp/model'
-import { getal } from '../lib/format'
+import { euro, getal } from '../lib/format'
+import { ga } from '../lib/router'
+import { heeftEigenMaten, indicatieTotaal, metVoorbeeldMaten, VOORBEELD_MATEN, zijnVoorbeeldMaten } from '../lib/voorbeeldMaten'
 import { aanbouwMaten } from '../lib/aanbouw'
 import { projectStore } from '../lib/store'
 import { useBerekening } from '../lib/useCalc'
@@ -50,14 +52,18 @@ function Chip({ actief, children, onClick }: { actief?: boolean; children: React
   )
 }
 
+/** Eén `maat_ingevuld` per sessie (zie FUNNEL_EVENTS); detail is een vast woord (zie VASTE_DETAILS). */
+const trackMaat = (detail: string) => track('maat_ingevuld', { detail })
+
 export function Measure({ p }: { p: Project }) {
-  const { oppervlakken: o } = useBerekening(p)
+  const berekening = useBerekening(p)
+  const o = berekening.oppervlakken
   const a = p.afmetingen
   const upd = (f: (x: Project) => Project) => projectStore.werkBij(p.id, f)
   useEffect(() => track('opmeten_gestart'), [])
   const setA = (patch: Partial<Afmetingen>) => {
     const k = Object.keys(patch)[0]
-    track('maat_ingevuld', { detail: k === 'openingen' ? 'opening' : ['lengte', 'breedte', 'hoogte', 'tegelhoogte', 'spatwand'].includes(k) ? k : 'overig' })
+    trackMaat(k === 'openingen' ? 'opening' : ['lengte', 'breedte', 'hoogte', 'tegelhoogte', 'spatwand'].includes(k) ? k : 'overig')
     upd((x) => ({ ...x, afmetingen: { ...x.afmetingen, ...patch } }))
   }
   const setOpening = (id: string, patch: Partial<Opening>) =>
@@ -71,7 +77,10 @@ export function Measure({ p }: { p: Project }) {
           : { id: uid(), type, breedte: 0.6, hoogte: 0.6, vanafVloer: 1.4 },
       ],
     })
-  const setTegel = (k: 'wandtegel' | 'vloertegel', patch: Partial<TileSpec>) => upd((x) => ({ ...x, [k]: { ...x[k], ...patch } }))
+  const setTegel = (k: 'wandtegel' | 'vloertegel', patch: Partial<TileSpec>) => {
+    trackMaat('overig')
+    upd((x) => ({ ...x, [k]: { ...x[k], ...patch } }))
+  }
   const tegelhoogteVol = Math.abs(a.tegelhoogte - a.hoogte) < 0.005
   const type = p.type
   const s = effectieveScope(p)
@@ -86,22 +95,89 @@ export function Measure({ p }: { p: Project }) {
     }))
   const toonTegelhoogte = s.wandtegels && (type === 'badkamer' || type === 'toilet')
   const [ar, setAr] = useState<'dicht' | 'open' | null>(null)
+  const [terug, setTerug] = useState<Pick<Project, 'afmetingen' | 'wandtegel' | 'vloertegel'> | null>(null)
+  const [bevestig, setBevestig] = useState(false)
   const [fotoOpen, setFotoOpen] = useState(() => p.fotos.length > 0 || !!p.aiAnalyse)
 
   if (isAfwerking(p)) return <AfwerkingForm p={p} />
 
   const maatKnoppen = (
     <>
-      <InsprekenKnop type={type} onToepassen={(r) => (upd((x) => pasInspraakToe(x, r)), toast('Overgenomen uit je inspraak'))} />
+      <InsprekenKnop type={type} onToepassen={(r) => (trackMaat('overig'), upd((x) => pasInspraakToe(x, r)), toast('Overgenomen uit je inspraak'))} />
       <Button size="sm" variant="secondary" icon={<ScanLine className="h-4 w-4" />} onClick={() => setAr('open')} title="Meten met de camera via WebXR (beta)">
         AR <span className="text-[0.75rem] font-semibold tracking-wide text-gold-700 uppercase">beta</span>
       </Button>
     </>
   )
 
+  const voorbeeld = VOORBEELD_MATEN[p.type]
+  const vulVoorbeeldIn = () => {
+    setTerug({ afmetingen: p.afmetingen, wandtegel: p.wandtegel, vloertegel: p.vloertegel })
+    setBevestig(false)
+    trackMaat('overig')
+    upd((x) => metVoorbeeldMaten(x))
+    toast('Voorbeeldmaten ingevuld')
+  }
+  const zetTerug = () => {
+    if (!terug) return
+    upd((x) => ({ ...x, ...terug }))
+    setTerug(null)
+    toast('Je vorige maten staan weer terug')
+  }
+  const isVoorbeeld = zijnVoorbeeldMaten(p)
+
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="space-y-5">
+        {voorbeeld && (
+          <Card>
+            <div className="p-4 sm:p-5" data-testid="voorbeeldmaten-kaart">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-[0.98rem] font-semibold text-ink">{isVoorbeeld ? `Voorbeeldmaten: ${voorbeeld.naam.toLowerCase()}` : 'Nog geen maten bij de hand?'}</p>
+                  <p className="mt-0.5 text-[0.84rem] leading-snug text-ink-muted">
+                    {isVoorbeeld
+                      ? 'Pas de maten hieronder aan naar jouw klus. De plattegrond en de prijs rekenen direct mee.'
+                      : `Vul de maten van een ${voorbeeld.naam.toLowerCase()} in en zie meteen de plattegrond en een prijs.`}
+                  </p>
+                </div>
+                {isVoorbeeld ? (
+                  terug && (
+                    <Button variant="secondary" icon={<Undo2 className="h-4 w-4" />} onClick={zetTerug}>
+                      Ongedaan maken
+                    </Button>
+                  )
+                ) : bevestig ? (
+                  <div className="flex flex-wrap gap-2">
+                    <Button icon={<Sparkles className="h-4 w-4" />} onClick={vulVoorbeeldIn}>
+                      Ja, overschrijf mijn maten
+                    </Button>
+                    <Button variant="ghost" onClick={() => setBevestig(false)}>
+                      Annuleren
+                    </Button>
+                  </div>
+                ) : (
+                  <Button icon={<Sparkles className="h-4 w-4" />} onClick={() => (heeftEigenMaten(p) ? setBevestig(true) : vulVoorbeeldIn())}>
+                    Voorbeeldmaten invullen
+                  </Button>
+                )}
+              </div>
+              {bevestig && <p className="mt-2 text-[0.8rem] text-ink-muted">Je hebt al eigen maten ingevuld; die worden dan vervangen (je kunt het daarna ongedaan maken).</p>}
+              <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-sand-200 pt-3" data-testid="prijsindicatie">
+                <div className="min-w-0">
+                  <p className="text-[0.74rem] font-semibold tracking-wider text-ink-muted uppercase">Prijsindicatie nu</p>
+                  <p className="tabnum text-[1.35rem] leading-tight font-semibold text-ink">{euro(indicatieTotaal(p, berekening))}</p>
+                  <p className="text-[0.74rem] leading-snug text-ink-muted">
+                    incl. btw · {berekening.inkoop.prijsStatus.eigen === 0 ? 'met voorbeeldprijzen' : 'met (deels) je eigen prijzen'}
+                  </p>
+                </div>
+                <Button variant="secondary" size="sm" icon={<ArrowRight className="h-4 w-4" />} onClick={() => ga(`/project/${p.id}/berekening`)} className="shrink-0">
+                  Berekening
+                </Button>
+              </div>
+            </div>
+          </Card>
+        )}
         <Card>
           <CardHeader
             icon={<Ruler className="h-5 w-5" />}
