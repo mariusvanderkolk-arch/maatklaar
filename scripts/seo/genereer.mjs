@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { onderwerpen } from './onderwerpen.mjs'
 import { vergelijkPagina } from './vergelijk.mjs'
+import { badkamerAppPagina } from './badkamer-app.mjs'
 import { provincies as prov0, steden as st0 } from './regio.mjs'
 import { stadExtra, provExtra } from './regio-extra.mjs'
 const provincies = prov0.map((p) => ({ ...p, ...provExtra[p.slug] }))
@@ -89,7 +90,7 @@ ${praktijk(s)}`,
 <li><strong>Aanvraaglink</strong>: klanten sturen hun aanvraag via WhatsApp, jij maakt er met één tik een project van.</li></ol>
 <p><a href="@/maatklaar-vs-alternatieven/">Maatklaar vergeleken met andere offerte-apps</a></p>
 <h2>Voor elk soort klus</h2>
-<h3>Badkamer</h3><p>Bad, douche, toilet en badmeubel plaatsen, tegels tot het plafond laten berekenen en de klant de nieuwe badkamer in 3D laten zien. <a href="@/offerte-badkamer-app/">Badkamer offerte maken in een paar minuten</a>, of <a href="@/gratis-offerte-app-badkamerrenovatie/">meer over de badkamer-offerte</a>.</p>
+<h3>Badkamer</h3><p>Bad, douche, toilet en badmeubel plaatsen, tegels tot het plafond laten berekenen en de klant de nieuwe badkamer in 3D laten zien. <a href="@/badkamer-offerte-maken-app/">Badkamer offerte maken met een app</a>, <a href="@/offerte-badkamer-app/">badkamer offerte maken in een paar minuten</a>, of <a href="@/gratis-offerte-app-badkamerrenovatie/">meer over de badkamer-offerte</a>.</p>
 <h3>Keuken</h3><p>Kasten, werkblad, inbouwapparatuur en achterwand opgeven, het keukenblok in 3D tonen en montage laten uitrekenen. <a href="@/gratis-offerte-app-keuken/">Gratis offerte-app voor keukens</a>.</p>
 <h3>Toilet</h3><p>Een kleine ruimte met veel details: hangtoilet, inbouwreservoir, fonteintje en tegelwerk, snel opgemeten en uitgerekend.</p>
 <h3>Tegelwerk en vloeren</h3><p>Vierkante meters, snijverlies, lijm en voeg automatisch berekend, voor wand- en vloertegels en andere vloeren. <a href="@/tegelzetter-offerte/">Offerte voor tegelzetters</a>.</p>
@@ -107,7 +108,7 @@ ${praktijk(s)}`,
       ['Kan ik vanuit de offerte factureren?', 'Ja, vanuit de offerte maak je een factuur, met getekend meerwerk als extra regels.'],
       ['Werk ik met mijn eigen prijzen?', 'Ja. Je stelt je eigen tarieven en materiaalprijzen in; Maatklaar rekent daarmee.'],
     ],
-    links: [['Per klus', [['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app-keuken/', 'Gratis offerte-app voor keukens'], ['gratis-offerte-app-meerwerk/', 'Gratis meerwerkbon-app'], ['totaalrenovatie-offerte/', 'Totaalrenovatie-offerte opbouwen'], ...ondLinks]], ['Vergelijken', [['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
+    links: [['Per klus', [['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app-keuken/', 'Gratis offerte-app voor keukens'], ['gratis-offerte-app-meerwerk/', 'Gratis meerwerkbon-app'], ['totaalrenovatie-offerte/', 'Totaalrenovatie-offerte opbouwen'], ...ondLinks]], ['Vergelijken', [['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
   })
   pag.push({
     pad: 'gratis-offerte-app-keuken/',
@@ -156,7 +157,7 @@ ${praktijk(s)}`,
       ['Moet de klant elke offerte apart tekenen?', 'Ja, elke offerte heeft een eigen link en handtekening.'],
       ['Welke ruimtes kan ik offreren?', 'Badkamer, toilet, keuken en vloer.'],
     ],
-    links: [['Gratis', [['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['offerte-badkamer-app/', 'Badkamer offerte in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Badkamer'], ['gratis-offerte-app-keuken/', 'Keuken'], ['gratis-offerte-app-meerwerk/', 'Meerwerk']]], ['Handige gidsen', ondLinks]],
+    links: [['Gratis', [['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['offerte-badkamer-app/', 'Badkamer offerte in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Badkamer'], ['gratis-offerte-app-keuken/', 'Keuken'], ['gratis-offerte-app-meerwerk/', 'Meerwerk']]], ['Handige gidsen', ondLinks]],
   })
   pag.push({
     pad: 'gratis-offerte-app-badkamerrenovatie/',
@@ -176,7 +177,7 @@ ${praktijk(s)}`,
 <h2>Voor wie is het?</h2><p>Voor vakmensen die badkamers, toiletten, keukens en vloeren renoveren en liever bij de klant een offerte maken dan 's avonds achter de laptop. Maatklaar is geen complete boekhouding of planningssoftware; het is gemaakt om sneller van opmeten naar akkoord te gaan.</p>
 <h2>Zo werkt het in 4 stappen</h2><ol><li>Open maatklaar.nl op je telefoon.</li><li>Meet de badkamer op en plaats het sanitair.</li><li>Controleer de berekende regels en pas je tarieven aan.</li><li>Stuur de offerte via WhatsApp en ontvang het akkoord digitaal.</li></ol>
 <p>Ook voor keuken, toilet, tegelwerk, meerwerk en factuur: zie de <a href="@/gratis-offerte-app/">gratis offerte-app voor aannemers</a>.</p>
-<p>Wil je vooral snel van opmeten naar een getekende offerte? Zie <a href="@/offerte-badkamer-app/">badkamer offerte maken in een paar minuten</a>.</p>
+<p>Wil je vooral snel van opmeten naar een getekende offerte? Zie <a href="@/offerte-badkamer-app/">badkamer offerte maken in een paar minuten</a>, of lees stap voor stap <a href="@/badkamer-offerte-maken-app/">hoe je een badkamer offerte met een app maakt</a>, met een rekenvoorbeeld.</p>
 <p><strong>Probeer het gratis op maatklaar.nl</strong></p>`,
     faq: [
       ['Is Maatklaar echt gratis?', 'Ja. Je kunt op dit moment gratis gebruiken met alle functies, zonder iets af te sluiten.'],
@@ -186,7 +187,7 @@ ${praktijk(s)}`,
       ['Waar worden mijn gegevens bewaard?', 'Standaard op je eigen apparaat. Met een gratis account beveiligd in een datacenter in de EU.'],
       ['Is Maatklaar alleen voor badkamers?', 'Nee, ook voor toiletten, keukens en vloeren, maar badkamerrenovatie is waar de app het sterkst in is.'],
     ],
-    links: [['Kort', [['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten']]], ['Breder', [['gratis-offerte-app/', 'Gratis offerte-app voor aannemers']]], ['Handige gidsen', ondLinks], ['Vergelijken', [['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
+    links: [['Kort', [['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten']]], ['Breder', [['gratis-offerte-app/', 'Gratis offerte-app voor aannemers']]], ['Handige gidsen', ondLinks], ['Vergelijken', [['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
   })
 
   pag.push({
@@ -210,8 +211,9 @@ ${praktijk(s)}`,
       ['Is Maatklaar gratis?', 'Ja. Je kunt Maatklaar op dit moment gratis gebruiken, zonder installatie. Je begint in je browser.'],
       ['Moet mijn klant iets installeren om te tekenen?', 'Nee. Je stuurt een link; de klant opent die op de telefoon en tekent digitaal.'],
     ],
-    links: [['Lees ook', [['badkamer-offerte-maken/', 'Badkamer offerte maken'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['tegelzetter-offerte/', 'Offerte voor tegelzetters']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
+    links: [['Lees ook', [['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['badkamer-offerte-maken/', 'Badkamer offerte maken'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['tegelzetter-offerte/', 'Offerte voor tegelzetters']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
   })
+  pag.push(badkamerAppPagina())
   pag.push({
     pad: 'vergelijking-offerte-apps/', titel: 'Maatklaar vs. andere offerte-apps voor aannemers (2026) | Maatklaar',
     meta: 'Eerlijke vergelijking van offerte-apps voor vakmensen: Maatklaar, Vastlegg, Bouwportaal en Offertje. Opmeten, ontwerp, digitaal tekenen, factuur en privacy naast elkaar.',
@@ -253,6 +255,7 @@ ${test ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="ca
 <link rel="icon" type="image/svg+xml" href="${a('favicon.svg')}"><meta name="theme-color" content="#F5EFE6">
 <script type="application/ld+json">${ld(faqLd)}</script>
 <script type="application/ld+json">${ld(kruimelLd)}</script>
+${(p.ld ? p.ld(url, SITE) : []).map((o) => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
 <style>body{margin:0;background:#F5EFE6;color:#2B2623;font:17px/1.6 system-ui,-apple-system,Roboto,sans-serif}a{color:#2B2623}header,main,footer{max-width:760px;margin:0 auto;padding:16px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}header>a:first-child{font-weight:700;text-decoration:none;font-size:1.2rem}h1{font-size:2rem;line-height:1.2}h2{font-size:1.3rem;margin-top:2rem}.lead{font-size:1.1rem}.cta{display:inline-block;background:#2B2623;color:#F5EFE6;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:600;margin:8px 8px 8px 0}.cta.licht{background:transparent;color:#2B2623;border:1px solid #2B2623}.blok{background:#fff;border-radius:16px;padding:20px;margin:28px 0}nav.kruimel{font-size:.85rem}details{border-bottom:1px solid #e3d9cc;padding:10px 0}summary{font-weight:600;cursor:pointer}ul.links{columns:2;padding-left:18px}ul.links li{padding:4px 0}footer{font-size:.85rem;color:#7A6F66;border-top:1px solid #e3d9cc;margin-top:40px}footer a{color:#7A6F66}</style>
 </head><body>
 <header><a href="${a('')}">Maatklaar</a><a class="cta" style="margin:0;padding:10px 16px" href="${a('#/demo')}">Bekijk de demo</a></header>
@@ -265,7 +268,7 @@ ${p.inhoud.replaceAll('href="@/', `href="${base}`)}
 ${p.faq.map(([q, an]) => `<details><summary>${esc(q)}</summary><p>${esc(an)}</p></details>`).join('\n')}
 ${p.links.map(([kop, ls]) => `<h2>${esc(kop)}</h2><ul class="links">${ls.map(([h, t]) => `<li><a href="${a(h)}">${esc(t)}</a></li>`).join('')}</ul>`).join('\n')}
 </main>
-<footer><p><a href="${a('offerte-maken/')}">Alle gidsen en regio's</a> · <a href="${a('gratis-offerte-app/')}">Gratis offerte-app voor aannemers</a> · <a href="${a('offerte-badkamer-app/')}">Badkamer</a> · <a href="${a('gratis-offerte-app-keuken/')}">Keuken</a> · <a href="${a('gratis-offerte-app-meerwerk/')}">Meerwerkbon</a> · <a href="${a('totaalrenovatie-offerte/')}">Totaalrenovatie</a> · ${onderwerpen.map((o) => `<a href="${a(o.slug + '/')}">${esc(o.kort)}</a>`).join(' · ')}</p><p>© 2026 Maatklaar · gemaakt door het Maatklaar-team · <a href="${a('#/privacy')}">Privacy</a></p></footer>
+<footer><p><a href="${a('offerte-maken/')}">Alle gidsen en regio's</a> · <a href="${a('gratis-offerte-app/')}">Gratis offerte-app voor aannemers</a> · <a href="${a('offerte-badkamer-app/')}">Badkamer</a> · <a href="${a('badkamer-offerte-maken-app/')}">Badkamer offerte maken app</a> · <a href="${a('gratis-offerte-app-keuken/')}">Keuken</a> · <a href="${a('gratis-offerte-app-meerwerk/')}">Meerwerkbon</a> · <a href="${a('totaalrenovatie-offerte/')}">Totaalrenovatie</a> · ${onderwerpen.map((o) => `<a href="${a(o.slug + '/')}">${esc(o.kort)}</a>`).join(' · ')}</p><p>© 2026 Maatklaar · gemaakt door het Maatklaar-team · <a href="${a('#/privacy')}">Privacy</a></p></footer>
 </body></html>
 `
 }
