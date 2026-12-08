@@ -11,6 +11,7 @@ export function kopieerProject(bron: Project, o: { id?: string; nu?: number } = 
   const nu = o.nu ?? Date.now()
   const id = o.id ?? uid()
   const basisNaam = bron.naam.trim() || 'project'
+  const nieuweIds = new Map(bron.afmetingen.openingen.map((op) => [op.id, uid()]))
   const p: Project = {
     id,
     naam: `Kopie van ${basisNaam}`,
@@ -22,10 +23,11 @@ export function kopieerProject(bron: Project, o: { id?: string; nu?: number } = 
     scope: { ...bron.scope },
     afmetingen: {
       ...bron.afmetingen,
-      openingen: bron.afmetingen.openingen.map((op) => ({ ...op, id: uid() })),
+      openingen: bron.afmetingen.openingen.map((op) => ({ ...op, id: nieuweIds.get(op.id) ?? uid() })),
       douche: { ...bron.afmetingen.douche },
       spatwand: { ...bron.afmetingen.spatwand },
       ...(bron.afmetingen.aanbouw ? { aanbouw: { ...bron.afmetingen.aanbouw } } : {}),
+      ...(bron.afmetingen.vorm ? { vorm: { ...bron.afmetingen.vorm } } : {}),
     },
     wandtegel: { ...bron.wandtegel },
     vloertegel: { ...bron.vloertegel },
@@ -45,6 +47,17 @@ export function kopieerProject(bron: Project, o: { id?: string; nu?: number } = 
   if (bron.aannames != null) p.aannames = bron.aannames
   if (bron.afwerking) p.afwerking = structuredClone(bron.afwerking)
   if (bron.schilderPlan) p.schilderPlan = structuredClone(bron.schilderPlan)
+  if (bron.plattegrond) {
+    // eigen plekken van deuren/ramen hangen aan het opening-id: meenemen naar de nieuwe ids
+    const pos = Object.fromEntries(
+      Object.entries(bron.plattegrond.pos ?? {}).flatMap(([k, v]) => {
+        if (!k.startsWith('o:')) return [[k, { ...v }]]
+        const nieuw = nieuweIds.get(k.slice(2))
+        return nieuw ? [[`o:${nieuw}`, { ...v }]] : []
+      }),
+    )
+    p.plattegrond = { ...(Object.keys(pos).length ? { pos } : {}), ...(typeof bron.plattegrond.uitOfferte === 'boolean' ? { uitOfferte: bron.plattegrond.uitOfferte } : {}) }
+  }
   if (bron.extraArtikelen?.length) p.extraArtikelen = bron.extraArtikelen.map((a) => ({ ...a, sleutel: uid() }))
   if (bron.planning) {
     p.planning = {

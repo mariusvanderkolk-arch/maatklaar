@@ -4,6 +4,7 @@ import { LogoMark } from './Logo'
 import { euro, getal } from '../lib/format'
 import { datumNl, type OfferteData } from '../lib/offerte'
 import { OntwerpSectie } from './ontwerp/OntwerpSectie'
+import { PlanSectie } from './plattegrond/PlanSectie'
 import { herziening, type Herziening } from '../lib/herzien'
 
 const plus = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${euro(Math.abs(n))}`
@@ -371,6 +372,7 @@ export function OfferteDocument({ d, logo, className = '', beeld3d, interactief3
             {[b.naam, ...registratie].filter(Boolean).join(' · ')}
           </p>
         )}
+        {d.pl && <PlanSectie pl={d.pl} d={d} />}
       </div>
     </article>
   )

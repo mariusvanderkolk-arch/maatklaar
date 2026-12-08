@@ -18,6 +18,7 @@ import { afwerkingVan, afwerkArbeid, afwerkMaterialen, isAfwerking } from './afw
  *   met 5% overlap, plinten langs de omtrek minus deuren (+10% zaagverlies).
  */
 import { ruimte } from './ruimtes'
+import { VORM_TYPES, vormCorrectie } from './plattegrondIndeling'
 import { DETAIL_ARTIKELEN, type DetailId } from './artikelen'
 import { aanbouwRegels, type AanbouwId } from './aanbouw'
 import { aantalStopcontacten, aantalUitsparingen, achterwandInfo, achterwandUren, GLAS_KLEUREN, keukenArbeid, keukenVan, werkbladInfo, werkbladPrijs } from './keuken'
@@ -229,6 +230,8 @@ export function berekenOppervlakken(a: Afmetingen, scope: Partial<Pick<Scope, 'i
   const L = Math.max(0, a.lengte)
   const B = Math.max(0, a.breedte)
   const H = Math.max(0, a.hoogte)
+  // L-vorm of nis (opmeten): vloer en omtrek wijken af van L × B
+  const vc = VORM_TYPES.includes(type) && L > 0 && B > 0 ? vormCorrectie(a.vorm, L, B) : { vloer: 0, omtrek: 0 }
   if (type === 'aanbouw') {
     // binnenzijde: alle vier de wanden (ook de bestaande gevel) tot het plafond, minus openingen; geen tegelwanden
     const omtrek = 2 * (L + B)
@@ -242,8 +245,8 @@ export function berekenOppervlakken(a: Afmetingen, scope: Partial<Pick<Scope, 'i
     }
   }
   if (type === 'keuken' || type === 'vloer') {
-    const omtrek = 2 * (L + B)
-    const vloer = L * B
+    const omtrek = 2 * (L + B) + vc.omtrek
+    const vloer = L * B + vc.vloer
     const deurBreedte = som(a.openingen.filter((o) => o.type === 'deur').map((o) => Math.max(0, o.breedte)))
     const sw = a.spatwand ?? { lengte: 0, hoogte: 0 }
     const spatwand = type === 'keuken' && scope.spatwand ? Math.max(0, sw.lengte) * klem(sw.hoogte, 0, H || sw.hoogte) : 0
@@ -265,11 +268,11 @@ export function berekenOppervlakken(a: Afmetingen, scope: Partial<Pick<Scope, 'i
     }
   }
   const th = klem(a.tegelhoogte, 0, H)
-  const omtrek = 2 * (L + B)
+  const omtrek = 2 * (L + B) + vc.omtrek
   const wandBruto = omtrek * th
   const openingenAftrek = som(a.openingen.map((o) => openingInTegelzone(o, th)))
   const wandNetto = Math.max(0, wandBruto - openingenAftrek)
-  const vloer = L * B
+  const vloer = L * B + vc.vloer
   const deurBreedte = som(a.openingen.filter((o) => o.type === 'deur').map((o) => Math.max(0, o.breedte)))
   const bovenAftrek = som(
     a.openingen.map((o) => {

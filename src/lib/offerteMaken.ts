@@ -1,4 +1,5 @@
 import { KLEUR_DISCLAIMER } from './schilderplan'
+import { planVoorOfferte } from './planOfferte'
 import { afwerkingVan, afwerkRegelBtw, isAfwerking } from './afwerking'
 import { margeRegels } from './marge'
 /** Stelt de offertegegevens samen uit een project, de berekening en het bedrijfsprofiel. */
@@ -101,6 +102,7 @@ export function maakOfferteData(p: Project, b: Berekening, bedrijf: Bedrijf, dat
     ...(p.offerte?.uitvoering?.trim() ? { uitvoering: p.offerte.uitvoering.trim().slice(0, 160) } : {}),
     ...(bedrijf.voorwaarden?.trim() ? { voorwaarden: bedrijf.voorwaarden.trim().slice(0, 600) } : {}),
     prijsTekst: prijsTekstVoor(st, datumTekst),
+    ...(planVoorOfferte(p) ? { pl: planVoorOfferte(p) } : {}),
     ...(ontwerp && ontwerp.inOfferte && ontwerp.items.length ? { ow: compact(ontwerp, kamerVan(p)) } : {}),
   }
 }

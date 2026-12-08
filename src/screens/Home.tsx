@@ -4,6 +4,7 @@ import { VeiligVideo } from '../components/VeiligVideo'
 import { VEILIG_PUNTEN } from '../lib/veiligheid'
 import { Welkom } from '../components/Welkom'
 import { HeroDemo } from '../components/HeroDemo'
+import { VoorNaSlider } from '../components/marketing/VoorNaSlider'
 import { HuisIllustratie } from '../components/HuisIllustratie'
 import { useEffect, useState } from 'react'
 import { OpvolgBadge } from '../components/OpvolgBadge'
@@ -150,6 +151,19 @@ export function Home() {
             </div>
             <div className="card bg-gold-100/60 p-1 sm:p-2">
               <HeroDemo compact={!groot} />
+            </div>
+          </div>
+        </section>
+
+        {/* Van kladje naar plattegrond */}
+        <section className="mt-8" aria-labelledby="kladje-titel" data-voor-na>
+          <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+            <VoorNaSlider />
+            <div>
+              <Eyebrow>Van kladje naar plattegrond</Eyebrow>
+              <h2 id="kladje-titel" className="mt-2 text-[1.5rem] leading-tight font-extrabold text-balance text-ink sm:text-[1.8rem]">Geen krabbel meer op een stuk karton</h2>
+              <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-ink-soft">Vul de maten in en Maatklaar tekent de ruimte mee. Sleep deuren, ramen en sanitair naar de echte plek, ook een L-vorm of nis. De plattegrond en de wandaanzichten gaan als bijlage mee met je offerte.</p>
+              <p className="mt-3 text-[0.82rem] font-medium text-ink-muted">Schuif de streep om het verschil te zien.</p>
             </div>
           </div>
         </section>

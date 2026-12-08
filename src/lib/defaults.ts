@@ -8,6 +8,7 @@ export const STANDAARD_AANNAMES = [
   'Niet inbegrepen: schilderwerk, elektra- of loodgieterswerk buiten de genoemde werkzaamheden, en afvoer van asbesthoudend materiaal.',
 ].join('\n')
 
+import { leesPosities } from './plattegrondIndeling'
 import { ALLE_SCOPE_KEYS, ruimte, scopeItems, scopeVoor } from './ruimtes'
 import type { Afmetingen, LegvloerSpec, Project, ProjectType, Scope, TileSpec } from './types'
 
@@ -153,5 +154,8 @@ export function normaliseerProject(ruw: Partial<Project> & { id: string }): Proj
     afgevinkt: ruw.afgevinkt ?? {},
     notities: ruw.notities ?? '',
     oplevering: leesOplevering(ruw.oplevering),
+    ...(ruw.plattegrond && typeof ruw.plattegrond === 'object'
+      ? { plattegrond: { pos: leesPosities(ruw.plattegrond.pos), ...(typeof ruw.plattegrond.uitOfferte === 'boolean' ? { uitOfferte: ruw.plattegrond.uitOfferte } : {}) } }
+      : { plattegrond: undefined }),
   }
 }

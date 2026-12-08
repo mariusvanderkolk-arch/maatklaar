@@ -100,6 +100,39 @@ export interface Afmetingen {
   spatwand: { lengte: number; hoogte: number }
   /** aanbouw: breedte van de doorbraak in de bestaande gevel en dakoverstek (m) */
   aanbouw?: { doorbraak: number; overstek: number }
+  /** vorm van de ruimte; ontbreekt = rechthoek L × B */
+  vorm?: RuimteVorm
+}
+
+/**
+ * Vorm van de ruimte (opmeten). L: in hoek `hoek` (rb = rechtsboven, ro = rechtsonder, lb, lo) is een stuk van a × b m
+ * weggelaten (a langs de lengte, b langs de breedte). nis: in wand `wand` zit een uitsparing naar buiten van a m breed
+ * en b m diep, op `pos` m vanaf de linker-/bovenhoek (ontbreekt = midden).
+ */
+export interface RuimteVorm {
+  soort: 'L' | 'nis'
+  hoek?: 'rb' | 'ro' | 'lb' | 'lo'
+  wand?: 'boven' | 'rechts' | 'onder' | 'links'
+  a: number
+  b: number
+  pos?: number
+}
+
+/** Eigen plek van een onderdeel op de plattegrond: wand + plek langs de wand (m), of x/y (m) voor de douche; s = scharnier van een deur. */
+export interface PlanPositie {
+  w?: 'boven' | 'rechts' | 'onder' | 'links'
+  p?: number
+  x?: number
+  y?: number
+  s?: 'begin' | 'eind'
+}
+
+/** Instellingen van de opmeten-plattegrond van een project. */
+export interface PlattegrondInstelling {
+  /** versleepte onderdelen: sleutel (o:<openingId>, toilet, wastafel, fontein, bad, radiator, douche) → positie */
+  pos?: Record<string, PlanPositie>
+  /** true = plattegrond niet op de offerte */
+  uitOfferte?: boolean
 }
 
 export interface PhotoRef {
@@ -196,6 +229,8 @@ export interface Project {
   type: ProjectType
   afwerking?: import('./afwerking').AfwerkSpec
   schilderPlan?: import('./schilderplan').SchilderPlan
+  /** opmeten-plattegrond: eigen posities en of hij op de offerte komt */
+  plattegrond?: PlattegrondInstelling
   createdAt: number
   updatedAt: number
   scope: Scope

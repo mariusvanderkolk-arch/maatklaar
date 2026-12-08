@@ -4,6 +4,7 @@
  * weergave en kan akkoord geven via een vooraf ingevuld bericht (WhatsApp, e-mail of kopiëren).
  */
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
+import { leesCompactPlan } from './planOfferte'
 import { formatDatum, isoDatum } from './format'
 import { leesMeerwerkInfo } from './meerwerk'
 import type { Bedrijf } from './bedrijf'
@@ -53,6 +54,8 @@ export interface OfferteData {
   mw?: import('./meerwerk').MeerwerkInfo
   /** ruimte-ontwerp (compact), optioneel */
   ow?: CompactOntwerp
+  /** opmeten-plattegrond met eigen indeling (optioneel) */
+  pl?: import('./planOfferte').CompactPlan
   /** herziene offerte: samenvatting van de vorige gedeelde versie (zie herzien.ts) */
   vorige?: import('./herzien').VorigeVersie
 }
@@ -124,6 +127,7 @@ export function leesOfferte(ruw: unknown): OfferteData {
     ...(str(o.voorwaarden, 600).trim() ? { voorwaarden: str(o.voorwaarden, 600) } : {}),
     prijsTekst: str(o.prijsTekst, 400),
     ...(uitCompact(o.ow) ? { ow: o.ow as CompactOntwerp } : {}),
+    ...(leesCompactPlan(o.pl) ? { pl: leesCompactPlan(o.pl) } : {}),
     ...(leesMeerwerkInfo(o.mw) ? { mw: leesMeerwerkInfo(o.mw) } : {}),
     ...(leesVorige(o.vorige) ? { vorige: leesVorige(o.vorige) } : {}),
   }

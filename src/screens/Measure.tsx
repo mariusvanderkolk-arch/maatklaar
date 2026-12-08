@@ -9,7 +9,8 @@ import { Fotos } from '../components/Fotos'
 
 const AiAnalyse = lazy(() => import('../components/AiAnalyse'))
 const ArMeten = lazy(() => import('../components/ArMeten'))
-import { Plattegrond } from '../components/Plattegrond'
+import { PlattegrondKaart } from '../components/plattegrond/PlattegrondKaart'
+import { VormVelden } from '../components/plattegrond/VormVelden'
 import { toast } from '../components/Toast'
 import { Button, Card, CardHeader, NumberField } from '../components/ui'
 import { LEGVLOER_PAK, uid } from '../lib/defaults'
@@ -221,6 +222,7 @@ export function Measure({ p }: { p: Project }) {
               </div>
             </div>}
           </div>
+          <VormVelden p={p} />
         </Card>
 
         {type === 'aanbouw' && (() => {
@@ -557,13 +559,7 @@ export function Measure({ p }: { p: Project }) {
 
       <aside className="lg:sticky lg:top-24">
         <Card className="overflow-hidden">
-          <div className="border-b border-sand-200 px-5 py-4">
-            <p className="text-[0.98rem] font-semibold">Plattegrond</p>
-            <p className="text-[0.82rem] text-ink-muted">Schematisch, schaalt mee met je maten</p>
-          </div>
-          <div className="bg-sand-50/70 px-4 py-4">
-            <Plattegrond type={type} afmetingen={a} scope={s} vloertegel={s.vloertegels ? p.vloertegel : undefined} bg="#FAF7F1" className="mx-auto w-full max-w-[320px]" />
-          </div>
+          <PlattegrondKaart p={p} scope={s} />
           <dl className="grid grid-cols-2 gap-px border-t border-sand-200 bg-sand-200">
             {(type === 'vloer'
               ? [

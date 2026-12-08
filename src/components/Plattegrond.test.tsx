@@ -50,7 +50,7 @@ describe('Plattegrond', () => {
     expect(zonder).toContain('KLIKVLOER')
     expect(zonder).toContain('planken ca. 1,2 × 0,2 m')
     expect(zonder).not.toContain('#C98A00" stroke-width="2.4"')
-    expect(met).toContain('stroke="#C98A00" stroke-width="2.4"')
+    expect(met).toContain('stroke="#C98A00" stroke-width="4.8"')
   })
 
   it('keuken: aanrechtlengte en spatwand in de tekening', () => {
