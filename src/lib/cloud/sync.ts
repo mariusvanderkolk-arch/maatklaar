@@ -1,3 +1,4 @@
+import { klantStore, normaliseerKlanten, type Klant } from '../klanten'
 import { eigenArtikelStore, normaliseerArtikelen, type EigenArtikel } from '../eigenArtikelen'
 /**
  * Cloud-sync (optioneel). Lokaal blijft leidend: zonder account werkt alles zoals altijd.
@@ -109,6 +110,7 @@ function lokaleDocs(): Doc[] {
   docs.push({ soort: 'prijzen', id: PRIJZEN_ID, data: prijzen, tijd: pt ? Date.parse(pt) : undefined })
   docs.push({ soort: 'bedrijf', id: BEDRIJF_ID, data: bedrijfStore.get() })
   for (const a of eigenArtikelStore.alle()) docs.push({ soort: 'artikel', id: a.id, data: a, tijd: Date.parse(a.bijgewerkt) || undefined })
+  for (const k of klantStore.alle()) docs.push({ soort: 'klant', id: k.id, data: k, tijd: Date.parse(k.bijgewerkt) || undefined })
   return docs
 }
 
@@ -119,7 +121,8 @@ export function lokaleSamenvatting() {
   const prijzen = telEigenPrijzen(prijsStore.alle())
   const bedrijf = Boolean(bedrijfStore.get().naam?.trim())
   const artikelen = eigenArtikelStore.alle().length
-  return { projecten, facturen, prijzen, bedrijf, artikelen, iets: projecten + facturen + prijzen + artikelen > 0 || bedrijf }
+  const klanten = klantStore.alle().length
+  return { projecten, facturen, prijzen, bedrijf, artikelen, klanten, iets: projecten + facturen + prijzen + artikelen + klanten > 0 || bedrijf }
 }
 
 const VOORTGANG: Record<string, number> = { concept: 0, verzonden: 1, betaald: 2 }
@@ -134,6 +137,7 @@ function samenvoegen(soort: Soort, lokaal: unknown, remote: unknown): unknown {
   }
   if (soort === 'project') return ((lokaal as Project).updatedAt ?? 0) >= ((remote as Project)?.updatedAt ?? 0) ? lokaal : remote
   if (soort === 'artikel') return Date.parse((lokaal as EigenArtikel)?.bijgewerkt ?? '') >= Date.parse((remote as EigenArtikel)?.bijgewerkt ?? '') ? lokaal : remote
+  if (soort === 'klant') return Date.parse((lokaal as Klant)?.bijgewerkt ?? '') >= Date.parse((remote as Klant)?.bijgewerkt ?? '') ? lokaal : remote
   if (soort === 'design') return ((lokaal as Ontwerp)?.bijgewerkt ?? 0) >= ((remote as Ontwerp)?.bijgewerkt ?? 0) ? lokaal : remote
   const lf = lokaal as Factuur
   const rf = remote as Factuur
@@ -203,6 +207,15 @@ function pasToe(acties: Actie[], samengevoegd: Set<string>) {
         if (a.type !== 'verwijder') lijst.push(...normaliseerArtikelen([{ ...(waarde(a) as object), id: a.id }]))
       }
       eigenArtikelStore.vervang(lijst)
+    }
+    const ka = per('klant')
+    if (ka.length) {
+      let kl = [...klantStore.alle()]
+      for (const a of ka) {
+        kl = kl.filter((x) => x.id !== a.id)
+        if (a.type !== 'verwijder') kl.push(...normaliseerKlanten([{ ...(waarde(a) as object), id: a.id }]))
+      }
+      klantStore.vervang(kl)
     }
     for (const a of per('prijzen')) if (a.type !== 'verwijder') prijsStore.vervang((waarde(a) ?? {}) as EigenPrijzen)
     for (const a of per('bedrijf')) {
@@ -332,6 +345,7 @@ function koppelLuisteraars() {
   factuurStore.abonneer(opWijziging)
   ontwerpStore.abonneer(opWijziging)
   eigenArtikelStore.abonneer(opWijziging)
+  klantStore.abonneer(opWijziging)
   window.addEventListener('online', () => plan(500))
   window.addEventListener('offline', () => staat.gebruiker && zet({ status: 'offline', melding: 'Geen verbinding. Wijzigingen worden verstuurd zodra je weer online bent.' }))
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && plan(300))

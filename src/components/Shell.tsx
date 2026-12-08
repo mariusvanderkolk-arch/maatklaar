@@ -16,6 +16,7 @@ import { ga, type Route } from '../lib/router'
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const cloud = useCloud()
   const syncKleur = !cloud.gebruiker || !cloud.syncAan ? null : cloud.status === 'ok' ? 'bg-sage' : cloud.status === 'bezig' ? 'bg-gold-400' : cloud.status === 'offline' ? 'bg-sand-400' : 'bg-rust'
+  const admin = route.naam === 'facturen' || route.naam === 'factuur' || route.naam === 'klanten' || route.naam === 'overzicht'
   const link = (actief: boolean) =>
     `rounded-lg px-1.5 py-3 text-[0.85rem] sm:py-2 font-medium whitespace-nowrap transition sm:px-3 sm:text-sm ${actief ? 'font-semibold text-ink underline decoration-gold-400 decoration-[3px] underline-offset-[10px]' : 'text-ink-muted hover:text-ink'}`
   return (
@@ -40,7 +41,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             <a href="#/" aria-current={route.naam === 'home' ? 'page' : undefined} className={`${link(route.naam === 'home')} hidden sm:block`}>
               Projecten
             </a>
-            <a href="#/facturen" aria-current={route.naam === 'facturen' || route.naam === 'factuur' ? 'page' : undefined} className={link(route.naam === 'facturen' || route.naam === 'factuur')}>
+            <a href="#/facturen" aria-current={admin ? 'page' : undefined} className={link(admin)}>
               Facturen
             </a>
             <a href="#/prijzen" aria-current={route.naam === 'prijzen' ? 'page' : undefined} className={link(route.naam === 'prijzen')}>
@@ -85,7 +86,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       <main id="inhoud" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <footer className={`no-print border-t border-sand-300/60 ${route.naam === 'home' || route.naam === 'over' || route.naam === 'prijzen' || route.naam === 'instellingen' || route.naam === 'facturen' || route.naam === 'account' || route.naam === 'privacy' || route.naam === 'voorwaarden' ? '' : 'pb-20'}`}>
+      <footer className={`no-print border-t border-sand-300/60 ${route.naam === 'home' || route.naam === 'over' || route.naam === 'prijzen' || route.naam === 'instellingen' || route.naam === 'facturen' || route.naam === 'klanten' || route.naam === 'overzicht' || route.naam === 'account' || route.naam === 'privacy' || route.naam === 'voorwaarden' ? '' : 'pb-20'}`}>
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             © 2026 Maatklaar – alle rechten voorbehouden · {TEST_MODUS ? 'testversie' : `versie ${APP_VERSIE_KORT}`} ·{' '}

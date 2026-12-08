@@ -29,7 +29,8 @@ export function normaalReviewUrl(url?: string): string {
 }
 
 /** wa.me-link (werkt in app, in-app browsers en WhatsApp Web op desktop). */
-export const whatsappUrl = (tekst: string) => `https://wa.me/?text=${encodeURIComponent(tekst)}`
+/** Met `nummer` (alleen cijfers, internationaal) opent het concept direct bij die klant; zonder kies je zelf de ontvanger. */
+export const whatsappUrl = (tekst: string, nummer?: string) => `https://wa.me/${nummer && /^\d{8,15}$/.test(nummer) ? nummer : ''}?text=${encodeURIComponent(tekst)}`
 
 /** Open WhatsApp; valt terug op dezelfde tab als pop-ups geblokkeerd zijn (in-app browsers). */
 export function openWhatsapp(url: string, venster: Window | null = null) {

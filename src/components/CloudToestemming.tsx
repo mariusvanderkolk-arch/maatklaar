@@ -11,6 +11,7 @@ export function CloudToestemming() {
     s.projecten && `${s.projecten} ${s.projecten === 1 ? 'project' : 'projecten'}`,
     s.facturen && `${s.facturen} ${s.facturen === 1 ? 'factuur' : 'facturen'}`,
     s.prijzen && `${s.prijzen} eigen ${s.prijzen === 1 ? 'prijs' : 'prijzen'}`,
+    s.klanten && `${s.klanten} ${s.klanten === 1 ? 'klant' : 'klanten'}`,
     s.bedrijf && 'je bedrijfsgegevens',
   ].filter(Boolean)
   return (

@@ -136,6 +136,30 @@ describe('cloud-sync met twee apparaten', () => {
     expect(sb.ontwerpStore.get().pD?.wand.kleur).toBe('marmer')
   })
 
+  it('klanten synct als kind klant; verwijderen gaat via tombstone en nieuwste wint', async () => {
+    nieuwApparaat()
+    const a = await laad()
+    const ka = await import('../klanten')
+    ka.klantStore.vervang([{ id: 'klant-1', naam: 'Fam. Jansen', adres: 'Laan 2', telefoon: '0612345678', btw: '', bijgewerkt: '2026-12-01T10:00:00.000Z' }, { id: 'klant-2', naam: 'Bakker', adres: '', telefoon: '', btw: '', bijgewerkt: '2026-12-01T10:00:00.000Z' }])
+    await a.sync.startCloud(true)
+    a.sync.geefToestemming(true)
+    await a.sync.syncNu()
+    expect(server.rijen.filter((r) => r.kind === 'klant').map((r) => r.id).sort()).toEqual(['klant-1', 'klant-2'])
+
+    nieuwApparaat()
+    const b = await laad()
+    const kb = await import('../klanten')
+    kb.klantStore.vervang([{ id: 'klant-1', naam: 'Fam. Jansen', adres: '', telefoon: '0600000000', btw: '', bijgewerkt: '2026-12-05T10:00:00.000Z' }])
+    await b.sync.startCloud(true)
+    b.sync.geefToestemming(true)
+    await b.sync.syncNu()
+    expect(kb.klantStore.alle().map((k) => k.id).sort()).toEqual(['klant-1', 'klant-2'])
+    expect(kb.klantStore.zoek('klant-1')?.telefoon).toBe('0600000000') // nieuwste wijziging wint
+    kb.klantStore.verwijder('klant-2')
+    await b.sync.syncNu()
+    expect(server.rijen.find((r) => r.kind === 'klant' && r.id === 'klant-2')?.deleted).toBe(true)
+  })
+
   it('zonder tabel: status geen-tabel en lokaal blijft alles werken', async () => {
     server.tabel = false
     nieuwApparaat()

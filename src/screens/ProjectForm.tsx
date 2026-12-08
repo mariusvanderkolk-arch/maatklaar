@@ -6,6 +6,8 @@ import type { Afmetingen } from '../lib/types'
 import { AFVAL_SOORTEN, CONTAINER_MATEN, MAX_ZWAAR_M3 } from '../lib/calc'
 import type { AfvalSoort, ContainerKeuze, ContainerMaat } from '../lib/types'
 import { useState } from 'react'
+import { KlantKiezer } from '../components/KlantKiezer'
+import { bewaarKlantUitProject, klantStore, type Klant } from '../lib/klanten'
 import { aanvraagUitHash, projectVelden } from '../lib/aanvraag'
 import { ArrowLeft, ArrowRight, Check, Trash2 } from 'lucide-react'
 import { Button, Card, CardHeader, Notice, PageTitle, TextField } from '../components/ui'
@@ -32,7 +34,24 @@ export function ProjectForm({ id }: { id?: string }) {
   })
   const vanAanvraag = !bestaand && /[?&]aanvraag=/.test(location.hash)
   const [naam, setNaam] = useState(concept.naam)
-  const [klant, setKlant] = useState(concept.klant)
+  const [klant, setKlantRuw] = useState(concept.klant)
+  // gekoppelde klant uit de klantenlijst (op id, of een klant met dezelfde naam); bij een aanvraag staat het nummer in de toelichting
+  const gekoppeld = klantStore.zoek(concept.klantId) ?? klantStore.alle().find((k) => concept.klant.trim() && k.naam.toLowerCase() === concept.klant.trim().toLowerCase())
+  const [klantId, setKlantId] = useState<string | undefined>(gekoppeld?.id)
+  const [telefoon, setTelefoon] = useState(gekoppeld?.telefoon ?? /Telefoon klant: (.+)/.exec(concept.aanvraag?.tekst ?? '')?.[1]?.trim() ?? '')
+  const [btw, setBtw] = useState(gekoppeld?.btw ?? '')
+  const setKlant = (v: string) => {
+    setKlantRuw(v)
+    // andere naam getypt: dit is een andere klant, dus de gekozen klant niet overschrijven
+    if (klantId && klantStore.zoek(klantId)?.naam !== v.trim()) setKlantId(undefined)
+  }
+  const kiesKlant = (k: Klant) => {
+    setKlantRuw(k.naam)
+    setKlantId(k.id)
+    setTelefoon(k.telefoon)
+    setBtw(k.btw)
+    if (!adres.trim() && k.adres) setAdres(k.adres)
+  }
   const [adres, setAdres] = useState(concept.adres)
   const [scope, setScope] = useState<Scope>(concept.scope)
   const [type, setType] = useState<ProjectType>(concept.type)
@@ -66,7 +85,8 @@ export function ProjectForm({ id }: { id?: string }) {
   }
 
   const opslaan = () => {
-    const velden = { naam: naam.trim() || `Nieuwe ${ruimte(type).label.toLowerCase()}`, klant: klant.trim(), adres: adres.trim(), scope, type, container, sanitairDoorKlant }
+    const bewaard = bewaarKlantUitProject({ klantId, naam: klant, adres, telefoon, btw })
+    const velden = { naam: naam.trim() || `Nieuwe ${ruimte(type).label.toLowerCase()}`, klant: klant.trim(), klantId: bewaard?.id, adres: adres.trim(), scope, type, container, sanitairDoorKlant }
     if (bestaand) {
       const anderType = bestaand.type !== type
       projectStore.werkBij(bestaand.id, (p) => ({
@@ -122,8 +142,14 @@ export function ProjectForm({ id }: { id?: string }) {
             <div className="sm:col-span-2">
               <TextField label="Projectnaam" value={naam} onChange={setNaam} placeholder="Bijv. Badkamer Jansen" autoFocus={!bestaand} />
             </div>
-            <TextField label="Klant" value={klant} onChange={setKlant} placeholder="Naam opdrachtgever" />
+            <KlantKiezer naam={klant} gekozenId={klantId} onNaam={setKlant} onKies={kiesKlant} />
             <TextField label="Adres (optioneel)" value={adres} onChange={setAdres} placeholder="Straat en plaats" />
+            <div data-testid="klant-telefoon">
+              <TextField label="Telefoon klant (optioneel)" value={telefoon} onChange={setTelefoon} type="tel" inputMode="tel" autoComplete="off" placeholder="06 12345678" hint="Voor een kant-en-klaar WhatsApp-concept; er wordt niets verstuurd." />
+            </div>
+            <div data-testid="klant-btw">
+              <TextField label="Btw-id klant (optioneel)" value={btw} onChange={setBtw} autoComplete="off" placeholder="NL123456789B01" hint="Alleen voor zakelijke klanten; komt op de factuur." />
+            </div>
           </div>
         </Card>
 

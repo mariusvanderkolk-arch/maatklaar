@@ -190,6 +190,8 @@ export interface Project {
   id: string
   naam: string
   klant: string
+  /** verwijzing naar de klantenlijst (klant-…); naam en adres blijven ook los op het project staan */
+  klantId?: string
   adres: string
   type: ProjectType
   afwerking?: import('./afwerking').AfwerkSpec

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Camera, Check, CircleCheck, ClipboardCheck, MessageCircle, Plus, Printer, ReceiptText, RotateCcw, Trash2, TriangleAlert, Undo2, X } from 'lucide-react'
+import { Camera, Check, CircleCheck, ClipboardCheck, FolderOpen, MessageCircle, Plus, Printer, ReceiptText, RotateCcw, Trash2, TriangleAlert, Undo2, X } from 'lucide-react'
 import { Badge, Button, Card, CardHeader, DateField, Dialog, Notice, TextField } from './ui'
 import { HandtekeningVeld } from './Handtekening'
 import { toast } from './Toast'
@@ -10,6 +10,7 @@ import { vandaag } from '../lib/planning'
 import { ga } from '../lib/router'
 import { projectStore } from '../lib/store'
 import { openWhatsapp, whatsappUrl } from '../lib/whatsapp'
+import { nummerVoorProject } from '../lib/klanten'
 import { formatDatum, isoDatum } from '../lib/format'
 import {
   getekend, nieuweOplevering, nietBekeken, openRestpunten, opleverStand, opleverTekst, restpunten, STAND_TEKST,
@@ -41,6 +42,11 @@ export function OpleverKaart({ p }: { p: Project }) {
       <Button className="mt-3 w-full" variant={o ? 'secondary' : 'primary'} icon={<ClipboardCheck className="h-4 w-4" />} onClick={() => ga(`/project/${p.id}/oplevering`)} data-testid="open-oplevering">
         {o ? 'Opleverrapport openen' : 'Oplevering starten'}
       </Button>
+      {o && (
+        <Button className="mt-2 w-full" variant="ghost" icon={<FolderOpen className="h-4 w-4" />} onClick={() => ga(`/dossier/${p.id}`)} data-testid="open-dossier-kaart">
+          Opleverdossier (PDF)
+        </Button>
+      )}
     </Card>
   )
 }
@@ -146,9 +152,10 @@ export function OpleverScherm({ p }: { p: Project }) {
         <p className="mt-1 text-[0.82rem] leading-snug text-ink-muted">Maak een PDF via Afdrukken en kies "Opslaan als PDF". WhatsApp opent een conceptbericht met de restpunten; je verstuurt het zelf.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button icon={<Printer className="h-4 w-4" />} onClick={() => window.print()} data-testid="oplevering-pdf">Afdrukken / PDF</Button>
-          <Button variant="secondary" icon={<MessageCircle className="h-4 w-4" />} onClick={() => openWhatsapp(whatsappUrl(opleverTekst(p, o, bedrijf.naam)))} data-testid="oplevering-whatsapp">
+          <Button variant="secondary" icon={<MessageCircle className="h-4 w-4" />} onClick={() => openWhatsapp(whatsappUrl(opleverTekst(p, o, bedrijf.naam), nummerVoorProject(p.id)))} data-testid="oplevering-whatsapp">
             WhatsApp-concept
           </Button>
+          <Button variant="secondary" icon={<FolderOpen className="h-4 w-4" />} onClick={() => ga(`/dossier/${p.id}`)} data-testid="open-dossier">Opleverdossier (PDF)</Button>
           <Button variant="secondary" icon={<ReceiptText className="h-4 w-4" />} onClick={() => ga(`/project/${p.id}/offerte`)}>Naar factuur</Button>
         </div>
         {!ondertekend && (

@@ -1,4 +1,5 @@
 import { normaliseerArtikelen, type EigenArtikel } from './eigenArtikelen'
+import { normaliseerKlanten, type Klant } from './klanten'
 /**
  * Volledige back-up: alle projecten, foto's (als data-URL), eigen prijzen, bedrijfsprofiel en
  * AI-voorkeuren. API-sleutels gaan er bewust NIET in.
@@ -34,14 +35,16 @@ export interface Backup {
   ontwerpen?: Record<string, unknown>
   /** eigen artikelen (sinds 1.3) */
   artikelen?: EigenArtikel[]
+  /** klantenlijst (sinds 1.4) */
+  klanten?: Klant[]
 }
 
 export function maakBackup(
-  d: { projecten: Project[]; fotos: BackupFoto[]; prijzen: EigenPrijzen; bedrijf?: Bedrijf; ai?: AiInstellingen; facturen?: Factuur[]; ontwerpen?: Record<string, unknown>; artikelen?: EigenArtikel[] },
+  d: { projecten: Project[]; fotos: BackupFoto[]; prijzen: EigenPrijzen; bedrijf?: Bedrijf; ai?: AiInstellingen; facturen?: Factuur[]; ontwerpen?: Record<string, unknown>; artikelen?: EigenArtikel[]; klanten?: Klant[] },
   nu = new Date(),
 ): Backup {
   const ai = d.ai ? { provider: d.ai.provider, modellen: d.ai.modellen, baseUrl: d.ai.baseUrl } : undefined
-  return { app: 'slimmer-wonen', type: 'backup', versie: BACKUP_VERSIE, gemaakt: nu.toISOString(), projecten: d.projecten, fotos: d.fotos, prijzen: d.prijzen, bedrijf: d.bedrijf, facturen: d.facturen ?? [], ai, ...(d.ontwerpen && Object.keys(d.ontwerpen).length ? { ontwerpen: d.ontwerpen } : {}), ...(d.artikelen?.length ? { artikelen: d.artikelen } : {}) }
+  return { app: 'slimmer-wonen', type: 'backup', versie: BACKUP_VERSIE, gemaakt: nu.toISOString(), projecten: d.projecten, fotos: d.fotos, prijzen: d.prijzen, bedrijf: d.bedrijf, facturen: d.facturen ?? [], ai, ...(d.ontwerpen && Object.keys(d.ontwerpen).length ? { ontwerpen: d.ontwerpen } : {}), ...(d.artikelen?.length ? { artikelen: d.artikelen } : {}), ...(d.klanten?.length ? { klanten: d.klanten } : {}) }
 }
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -86,7 +89,16 @@ export function leesBackup(tekst: string): Backup {
     ai,
     ...(isObj(j.ontwerpen) ? { ontwerpen: j.ontwerpen as Record<string, unknown> } : {}),
     ...(Array.isArray(j.artikelen) ? { artikelen: normaliseerArtikelen(j.artikelen) } : {}),
+    ...(Array.isArray(j.klanten) ? { klanten: normaliseerKlanten(j.klanten) } : {}),
   }
+}
+
+/** Klanten samenvoegen (op id, bestand wint) of vervangen. */
+export function combineerKlanten(huidig: Klant[], uitBestand: Klant[] | undefined, modus: ImportModus): Klant[] {
+  if (!uitBestand) return huidig // oudere back-up zonder klantenlijst: niets weggooien
+  if (modus === 'vervangen') return uitBestand
+  const ids = new Set(uitBestand.map((k) => k.id))
+  return [...huidig.filter((k) => !ids.has(k.id)), ...uitBestand]
 }
 
 /** Eigen artikelen samenvoegen (op id, bestand wint) of vervangen. */
@@ -126,7 +138,7 @@ export function combineerBedrijf(huidig: Bedrijf, uitBestand: Bedrijf | undefine
 export function samenvatting(b: Backup) {
   const eigen = b.projecten.filter((p) => !p.voorbeeld).length
   const prijzen = telEigenPrijzen(b.prijzen)
-  return { projecten: b.projecten.length, eigen, fotos: b.fotos.length, prijzen, bedrijf: !!b.bedrijf?.naam, facturen: b.facturen.length, artikelen: b.artikelen?.length ?? 0 }
+  return { projecten: b.projecten.length, eigen, fotos: b.fotos.length, prijzen, bedrijf: !!b.bedrijf?.naam, facturen: b.facturen.length, artikelen: b.artikelen?.length ?? 0, klanten: b.klanten?.length ?? 0 }
 }
 
 export const backupBestandsnaam = (nu = new Date()) => `maatklaar-backup-${nu.toISOString().slice(0, 10)}.json`

@@ -8,6 +8,7 @@ import { offerteLink, type OfferteData } from '../lib/offerte'
 import { deelVoorOndertekening, FOUT_TEKST, haalTekenStatus, tekenLink, trekLinkIn } from '../lib/ondertekenen'
 import { toegangsToken } from '../lib/cloud/sync'
 import { openWhatsapp, whatsappUrl } from '../lib/whatsapp'
+import { nummerVoorProject } from '../lib/klanten'
 import { projectStore } from '../lib/store'
 import { uid } from '../lib/defaults'
 import { vandaag } from '../lib/planning'
@@ -73,7 +74,7 @@ export function MeerwerkKaart({ p, d }: { p: Project; d: OfferteData }) {
       token = r.data.token
       zetItem({ ...m, teken: { token, hash: r.data.hash, nr: dd.nr, code: '', gedeeldOp: Date.now(), geldigTot: dd.geldigTot, eigenaarGeheim: r.data.owner_secret } })
     }
-    openWhatsapp(whatsappUrl(meerwerkWhatsapp(p.klant, p.naam, bonNummer(d.nr, m.nr), tekenLink(token))), venster)
+    openWhatsapp(whatsappUrl(meerwerkWhatsapp(p.klant, p.naam, bonNummer(d.nr, m.nr), tekenLink(token)), nummerVoorProject(p.id)), venster)
   }
 
   const intrekken = async (m: MeerwerkItem) => {

@@ -360,7 +360,7 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
   return (
     <div className="min-w-0">
       <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-ink-muted">{label}</p>
-      <p className="tabnum mt-1 font-display text-[1.9rem] leading-none font-semibold text-ink">{value}</p>
+      <p className="tabnum mt-1 font-display text-[1.5rem] leading-none font-semibold text-ink sm:text-[1.9rem]">{value}</p>
       {sub && <p className="mt-1.5 text-xs text-ink-muted">{sub}</p>}
     </div>
   )

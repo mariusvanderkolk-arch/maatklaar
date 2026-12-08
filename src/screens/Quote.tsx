@@ -29,6 +29,7 @@ import type { OfferteStatus, Project } from '../lib/types'
 import type { OfferteData } from '../lib/offerte'
 import { track } from '../lib/analytics'
 import { offerteWhatsappTekst, openWhatsapp, whatsappUrl } from '../lib/whatsapp'
+import { nummerVoorProject } from '../lib/klanten'
 import { factuurVanOfferte, useFacturen } from '../lib/factuurStore'
 import { useOntwerp } from '../lib/ontwerp/store'
 import { use3dBeeld } from '../lib/ontwerp/beeld'
@@ -134,7 +135,7 @@ export function Quote({ p }: { p: Project }) {
     setOfferte({ gedeeldOp: Date.now() })
     track('offerte_shared', { detail: 'whatsapp' })
     reviewStatus.telOfferte()
-    openWhatsapp(whatsappUrl(offerteWhatsappTekst(p.klant, p.naam, link, tekenbaar, bedrijf.naam)), venster)
+    openWhatsapp(whatsappUrl(offerteWhatsappTekst(p.klant, p.naam, link, tekenbaar, bedrijf.naam), nummerVoorProject(p.id)), venster)
   }
 
   return (

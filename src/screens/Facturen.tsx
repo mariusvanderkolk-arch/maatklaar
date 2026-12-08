@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, BadgeCheck, CircleAlert, CircleCheck, Copy, Download, FilePlus2, FileText, MessageCircle, Printer, ReceiptText, RotateCcw, Send, Share2, ShieldCheck, Trash2 } from 'lucide-react'
 import { FactuurDocument } from '../components/FactuurDocument'
+import { AdminTabs } from '../components/AdminTabs'
 import { Badge, Button, Card, DateField, Dialog, LeegStaat, PageTitle, Stat, Switch, TextField } from '../components/ui'
 import { toast } from '../components/Toast'
 import { factuurBtw, vervaldatumVoor, dagenTeLaat, effectieveStatus, factuurControle, facturenCsv, factuurTekst, factuurTotalen, kwartaalOverzicht, leverdatumVan, STATUS_LABEL, type EffectieveStatus, type Factuur } from '../lib/factuur'
@@ -14,6 +15,7 @@ import { ga } from '../lib/router'
 import { deelOfKopieer, kopieer } from '../lib/share'
 import { betalingsHerinneringTekst, factuurLink, factuurWhatsappTekst, decodeerFactuur } from '../lib/factuurDelen'
 import { openWhatsapp, whatsappUrl } from '../lib/whatsapp'
+import { klantVoorProject, nummerVoorProject } from '../lib/klanten'
 
 const TOON: Record<EffectieveStatus, 'sand' | 'gold' | 'sage' | 'ink'> = { concept: 'sand', verzonden: 'gold', betaald: 'sage', 'te-laat': 'ink' }
 
@@ -47,6 +49,7 @@ export function Facturen() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
+      <AdminTabs actief="facturen" />
       <PageTitle eyebrow="Administratie" title="Facturen" sub="Maak een factuur vanuit een offerte (stap Offerte van een project). Facturen worden alleen op dit apparaat bewaard en gaan mee in de back-up." />
       <Card className="mt-6 grid grid-cols-2 gap-5 p-5 sm:grid-cols-4 sm:p-6">
         <Stat label="Openstaand" value={euro(t.open)} sub="verzonden, nog niet betaald" />
@@ -178,7 +181,7 @@ export function FactuurScherm({ id }: { id: string }) {
                   onClick={() => {
                     const link = factuurLink(f)
                     if (link.length > 11500) return toast('De link is te lang. Gebruik Afdrukken / PDF.', 'fout')
-                    openWhatsapp(whatsappUrl(betalingsHerinneringTekst(f, link, nu)))
+                    openWhatsapp(whatsappUrl(betalingsHerinneringTekst(f, link, nu), nummerVoorProject(f.projectId, f.klant)))
                   }}
                   data-testid="stuur-betaalherinnering"
                 >
@@ -245,7 +248,7 @@ export function FactuurScherm({ id }: { id: string }) {
               <div className="mt-4 rounded-xl bg-sand-50 p-3.5 ring-1 ring-sand-200">
                 <label className="flex items-center justify-between gap-3 text-sm font-medium">
                   Btw verlegd (onderaanneming)
-                  <Switch label="Btw verlegd" checked={!!f.btwVerlegd} onChange={(v) => concept && upd((x) => ({ ...x, btwVerlegd: v || undefined, ...(v ? {} : { klantBtw: undefined }) }))} />
+                  <Switch label="Btw verlegd" checked={!!f.btwVerlegd} onChange={(v) => concept && upd((x) => ({ ...x, btwVerlegd: v || undefined, ...(v ? (x.klantBtw ? {} : { klantBtw: klantVoorProject(x.projectId, x.klant)?.btw || undefined }) : { klantBtw: undefined }) }))} />
                 </label>
                 <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-muted">
                   Werk je in de bouw als onderaannemer voor een aannemer (fysiek werk aan een gebouw, meer dan 50% op locatie)? Dan reken je geen btw: de aannemer geeft die zelf aan. Voor een particulier laat je dit uit.
@@ -301,7 +304,7 @@ export function FactuurScherm({ id }: { id: string }) {
                 onClick={() => {
                   const link = factuurLink(f)
                   if (link.length > 11500) return toast('De link is te lang. Gebruik Afdrukken / PDF.', 'fout')
-                  openWhatsapp(whatsappUrl(factuurWhatsappTekst(f, link)))
+                  openWhatsapp(whatsappUrl(factuurWhatsappTekst(f, link), nummerVoorProject(f.projectId, f.klant)))
                 }}
                 data-testid="deel-factuur-whatsapp"
               >

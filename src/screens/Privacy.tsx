@@ -4,12 +4,12 @@ const BLOKKEN: { titel: string; tekst: string }[] = [
   {
     titel: 'Zonder account',
     tekst:
-      'Gebruik je de app zonder account, dan blijft alles op je eigen apparaat (in de browser): projecten, foto’s, prijzen, facturen en bedrijfsgegevens. Er gaat niets naar een server van Maatklaar.',
+      'Gebruik je de app zonder account, dan blijft alles op je eigen apparaat (in de browser): projecten, foto’s, prijzen, facturen, klantenlijst en bedrijfsgegevens. Er gaat niets naar een server van Maatklaar.',
   },
   {
     titel: 'Met een account (optioneel)',
     tekst:
-      'Log je in, dan bewaren we je e-mailadres (om in te loggen) en de gegevens die je laat synchroniseren: projecten (met planning en uren), facturen, eigen prijzen en bedrijfsgegevens. Dat kan klantgegevens bevatten die jij invult, zoals naam en adres van je klant. Foto’s van je projecten worden als back-up opgeslagen in een afgeschermde map die alleen jouw account kan openen. Je AI-sleutel wordt niet naar de cloud gestuurd.',
+      'Log je in, dan bewaren we je e-mailadres (om in te loggen) en de gegevens die je laat synchroniseren: projecten (met planning en uren), facturen, je klantenlijst (naam, adres, telefoonnummer en btw-id van je klanten), eigen prijzen en bedrijfsgegevens. Dat kan klantgegevens bevatten die jij invult, zoals naam en adres van je klant. Foto’s van je projecten worden als back-up opgeslagen in een afgeschermde map die alleen jouw account kan openen. Je AI-sleutel wordt niet naar de cloud gestuurd.',
   },
   {
     titel: 'Waar staat het?',

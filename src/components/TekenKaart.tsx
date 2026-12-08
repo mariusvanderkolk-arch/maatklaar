@@ -18,6 +18,7 @@ import { kopieer } from '../lib/share'
 import { projectStore } from '../lib/store'
 import { track } from '../lib/analytics'
 import { normaalReviewUrl, openWhatsapp, reviewTekst, whatsappTekst, whatsappUrl } from '../lib/whatsapp'
+import { nummerVoorProject } from '../lib/klanten'
 import { factuurVanOfferte, useFacturen } from '../lib/factuurStore'
 import { ga } from '../lib/router'
 import { useBedrijf } from '../lib/bedrijf'
@@ -105,7 +106,7 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
   const reviewUrl = normaalReviewUrl(bedrijf.googleReviewUrl)
   const vraagReview = () => {
     track('offerte_shared', { detail: 'review' })
-    openWhatsapp(whatsappUrl(reviewTekst(p.klant, bedrijf.naam, reviewUrl)))
+    openWhatsapp(whatsappUrl(reviewTekst(p.klant, bedrijf.naam, reviewUrl), nummerVoorProject(p.id)))
   }
   const facturen = useFacturen().filter((f) => f.projectId === p.id)
   const [termijnen, setTermijnen] = useState<number[]>([100])
@@ -133,7 +134,7 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
     const link = bruikbaar ? tekenLink(t!.token) : await maakLink()
     if (!link) return venster?.close()
     track('offerte_shared', { detail: 'whatsapp' })
-    openWhatsapp(whatsappUrl(whatsappTekst(p.klant, p.naam, link)), venster)
+    openWhatsapp(whatsappUrl(whatsappTekst(p.klant, p.naam, link), nummerVoorProject(p.id)), venster)
   }
 
   const maakFactuur = () => {
@@ -149,7 +150,7 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
     if (!t) return
     zet({ herinnerdOp: Date.now() })
     track('offerte_shared', { detail: 'herinnering' })
-    openWhatsapp(whatsappUrl(herinneringTekst(p.klant, p.naam, tekenLink(t.token), !!t.bekekenOp)))
+    openWhatsapp(whatsappUrl(herinneringTekst(p.klant, p.naam, tekenLink(t.token), !!t.bekekenOp), nummerVoorProject(p.id)))
   }
 
   const zetEigen = (v: string) => {
