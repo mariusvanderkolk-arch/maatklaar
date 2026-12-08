@@ -151,6 +151,10 @@ export interface OfferteStatus {
   /** offertedatum YYYY-MM-DD */
   datum?: string
   metArbeid?: boolean
+  /** soort prijsafspraak: indicatieve raming (standaard), richtprijs (max. 10% hoger zonder toestemming) of vaste prijs */
+  prijsSoort?: 'indicatief' | 'richt' | 'vast'
+  /** wanneer en hoe lang (vrije tekst, bijv. "Start week 12, 5 werkdagen") */
+  uitvoering?: string
   /** laatst gedeeld (ms) */
   gedeeldOp?: number
   /** handmatig vastgelegd akkoord van de klant */
@@ -204,6 +208,8 @@ export interface Project {
   uurtarief: number
   /** opslag voor onvoorziene kosten in procenten (over materiaal + arbeid); ontbreekt = 0 */
   onvoorzien?: number
+  /** woning ouder dan 2 jaar: arbeid op de offerte met 9% btw (uurtarief is dan incl. 9%); ontbreekt = 21% */
+  arbeid9?: boolean
   /** marge op materiaal in procenten (verwerkt in de materiaalprijzen op de offerte); ontbreekt = 0 */
   marge?: number
   /** marge per materiaalregel (sleutel → %), gaat voor de projectmarge */

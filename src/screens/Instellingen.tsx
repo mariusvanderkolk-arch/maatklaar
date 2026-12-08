@@ -176,6 +176,22 @@ function OfferteSectie() {
           <div className="sm:col-span-3">
             <TextField label="Betaaltermijn / voorwaarden" value={b.betaaltermijn} onChange={(v) => zet({ betaaltermijn: v })} placeholder="Bijv. 30% bij opdracht, rest binnen 14 dagen na oplevering." />
           </div>
+          <label className="block sm:col-span-3">
+            <span className="mb-1.5 flex items-center justify-between text-[0.8rem] font-medium text-ink-soft">
+              Algemene voorwaarden / garantie (optioneel)
+              <span className="tabnum text-[0.72rem] text-ink-muted">{(b.voorwaarden ?? '').length}/600</span>
+            </span>
+            <textarea
+              rows={3}
+              maxLength={600}
+              value={b.voorwaarden ?? ''}
+              onChange={(e) => zet({ voorwaarden: e.target.value })}
+              data-testid="voorwaarden-tekst"
+              placeholder="Bijv. Op al mijn offertes zijn de algemene voorwaarden van Bouwend Nederland (AVA 2013) van toepassing. 2 jaar garantie op het werk."
+              className="w-full resize-none rounded-xl border border-sand-300 bg-white/80 px-3.5 py-2.5 text-base focus:border-gold-400 focus:ring-4 focus:ring-gold-200/50 focus:outline-none"
+            />
+            <span className="mt-1 block text-[0.75rem] text-ink-muted">Komt onderaan elke offerte, onder Voorwaarden. Verwijs je naar voorwaarden, geef ze je klant dan ook echt mee (bijlage of link).</span>
+          </label>
         </div>
       </Card>
     </Sectie>

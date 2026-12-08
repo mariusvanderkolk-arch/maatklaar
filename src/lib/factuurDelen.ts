@@ -6,7 +6,7 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import { euro } from './format'
 import { datumNl } from './offerte'
-import { btwOverzicht, dagenTeLaat, normaliseerFactuur, type Factuur } from './factuur'
+import { factuurBtw, dagenTeLaat, normaliseerFactuur, type Factuur } from './factuur'
 
 const MAX_LINK = 12_000
 
@@ -37,8 +37,9 @@ export function factuurLink(f: Factuur, basis = `${location.origin}${location.pa
 export function factuurWhatsappTekst(f: Factuur, link: string): string {
   const k = f.klant.trim()
   const b = f.bedrijf
-  const totaal = btwOverzicht(f.regels).totaalIncl
+  const totaal = factuurBtw(f).totaalIncl
   const iban = b.iban ? ` op ${b.iban}${b.naam ? ` t.n.v. ${b.naam}` : ''}` : ''
+  if (f.creditVan) return `Hoi${k ? ` ${k}` : ''}, hierbij creditfactuur ${f.nummer} bij factuur ${f.creditVan}, totaal ${euro(Math.abs(totaal))}. Dit bedrag verreken ik met je. Je bekijkt hem hier: ${link}`
   return `Hoi${k ? ` ${k}` : ''}, hierbij factuur ${f.nummer}${f.project ? ` voor ${f.project}` : ''}, totaal ${euro(totaal)}. Je bekijkt hem hier: ${link}\n\nGraag voldoen vóór ${datumNl(f.vervaldatum)}${iban}, o.v.v. ${f.nummer}.`
 }
 
@@ -46,7 +47,7 @@ export function factuurWhatsappTekst(f: Factuur, link: string): string {
 export function betalingsHerinneringTekst(f: Factuur, link: string, vandaagIso: string): string {
   const k = f.klant.trim()
   const b = f.bedrijf
-  const totaal = btwOverzicht(f.regels).totaalIncl
+  const totaal = factuurBtw(f).totaalIncl
   const dagen = dagenTeLaat(f, vandaagIso)
   const teLaat = dagen > 0 ? ` (${dagen} ${dagen === 1 ? 'dag' : 'dagen'} geleden)` : ''
   const iban = b.iban ? ` op ${b.iban}${b.naam ? ` t.n.v. ${b.naam}` : ''}` : ''

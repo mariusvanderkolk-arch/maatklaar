@@ -42,6 +42,12 @@ export interface OfferteData {
   /** aannames en niet inbegrepen (optioneel) */
   aannames?: string
   betaaltermijn: string
+  /** soort prijsafspraak; ontbreekt = indicatieve raming */
+  prijsSoort?: 'richt' | 'vast'
+  /** uitvoering: wanneer en hoe lang */
+  uitvoering?: string
+  /** algemene voorwaarden / garantie van de aannemer */
+  voorwaarden?: string
   prijsTekst: string
   /** meerwerkbon (alleen bij meer-/minderwerk) */
   mw?: import('./meerwerk').MeerwerkInfo
@@ -113,6 +119,9 @@ export function leesOfferte(ruw: unknown): OfferteData {
     notities: str(o.notities, 2000),
     ...(str(o.aannames, 2000).trim() ? { aannames: str(o.aannames, 2000) } : {}),
     betaaltermijn: str(o.betaaltermijn, 400),
+    ...(o.prijsSoort === 'richt' || o.prijsSoort === 'vast' ? { prijsSoort: o.prijsSoort } : {}),
+    ...(str(o.uitvoering, 160).trim() ? { uitvoering: str(o.uitvoering, 160) } : {}),
+    ...(str(o.voorwaarden, 600).trim() ? { voorwaarden: str(o.voorwaarden, 600) } : {}),
     prijsTekst: str(o.prijsTekst, 400),
     ...(uitCompact(o.ow) ? { ow: o.ow as CompactOntwerp } : {}),
     ...(leesMeerwerkInfo(o.mw) ? { mw: leesMeerwerkInfo(o.mw) } : {}),
@@ -187,4 +196,27 @@ export function offerteBtwTekst(d: OfferteData): string {
   if (!d.tarieven) return 'incl. 21% btw'
   const tarieven = new Set([...d.tarieven.mat, ...d.tarieven.arb, ...(d.onv?.[1] ? d.tarieven.onv?.map((r) => r[0]) ?? [21] : [])])
   return tarieven.has(9) ? tarieven.has(21) ? 'incl. 9% en 21% btw (per regel vermeld)' : 'incl. 9% btw' : 'incl. 21% btw'
+}
+
+
+export interface GegevensPunt {
+  id: string
+  soort: 'verplicht' | 'advies'
+  tekst: string
+}
+
+/**
+ * Welke gegevens ontbreken er nog op deze offerte? Een offerte hoeft niet aan de factuureisen te voldoen, maar naam, adres,
+ * KvK-nummer en btw-id horen er volgens de KvK ook op (en je klant ziet dan direct met wie hij zaken doet). Verandert niets.
+ */
+export function offerteGegevensControle(d: Pick<OfferteData, 'bedrijf' | 'klant' | 'adres' | 'betaaltermijn'>): GegevensPunt[] {
+  const b = d.bedrijf
+  const p: GegevensPunt[] = []
+  if (!b.naam?.trim()) p.push({ id: 'naam', soort: 'verplicht', tekst: 'Je bedrijfsnaam ontbreekt.' })
+  if (!b.adres?.trim()) p.push({ id: 'adres', soort: 'verplicht', tekst: 'Je adres ontbreekt.' })
+  if (!b.kvk?.trim()) p.push({ id: 'kvk', soort: 'verplicht', tekst: 'Je KvK-nummer ontbreekt. De KvK vraagt dit ook op je offertes.' })
+  if (!b.btw?.trim()) p.push({ id: 'btw', soort: 'advies', tekst: 'Je btw-id ontbreekt. Je hebt het nodig op je factuur.' })
+  if (!b.telefoon?.trim() && !b.email?.trim()) p.push({ id: 'contact', soort: 'advies', tekst: 'Geen telefoonnummer of e-mail: hoe bereikt je klant je?' })
+  if (!d.klant.trim() || !d.adres.trim()) p.push({ id: 'klant', soort: 'advies', tekst: 'Naam of adres van je klant ontbreekt (Project bewerken).' })
+  return p
 }

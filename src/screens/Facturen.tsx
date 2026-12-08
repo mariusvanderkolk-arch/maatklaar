@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, BadgeCheck, CircleAlert, Copy, FileText, MessageCircle, Printer, ReceiptText, RotateCcw, Send, Share2, ShieldCheck, Trash2 } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, CircleAlert, CircleCheck, Copy, Download, FilePlus2, FileText, MessageCircle, Printer, ReceiptText, RotateCcw, Send, Share2, ShieldCheck, Trash2 } from 'lucide-react'
 import { FactuurDocument } from '../components/FactuurDocument'
 import { Badge, Button, Card, DateField, Dialog, LeegStaat, PageTitle, Stat, Switch, TextField } from '../components/ui'
 import { toast } from '../components/Toast'
-import { btwOverzicht, vervaldatumVoor, dagenTeLaat, effectieveStatus, factuurTekst, factuurTotalen, STATUS_LABEL, type EffectieveStatus, type Factuur } from '../lib/factuur'
-import { factuurStore, useFacturen, werkFactuurBij } from '../lib/factuurStore'
+import { factuurBtw, vervaldatumVoor, dagenTeLaat, effectieveStatus, factuurControle, facturenCsv, factuurTekst, factuurTotalen, kwartaalOverzicht, leverdatumVan, STATUS_LABEL, type EffectieveStatus, type Factuur } from '../lib/factuur'
+import { bedrijfsgegevensBijwerken, creditfactuurVan, factuurStore, useFacturen, werkFactuurBij } from '../lib/factuurStore'
+import { downloadBestand, vandaagIso as vandaagBestand } from '../lib/download'
 import { useBedrijf } from '../lib/bedrijf'
 import { euro } from '../lib/format'
 import { datumNl } from '../lib/offerte'
@@ -54,6 +55,8 @@ export function Facturen() {
         <Stat label="Concept" value={euro(t.concept)} sub="nog niet verzonden" />
       </Card>
 
+      <Boekhouder facturen={facturen} />
+
       <div className="mt-6 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <div className="flex min-w-max gap-2" role="group" aria-label="Filter op status">
           {FILTERS.map((x) => (
@@ -95,6 +98,7 @@ export function Facturen() {
                       <p className="flex flex-wrap items-center gap-2">
                         <span className="tabnum font-semibold text-ink">{f.nummer}</span>
                         <StatusBadge s={s} />
+                        {f.creditVan && <Badge tone="sand">Credit</Badge>}
                       </p>
                       <p className="mt-0.5 truncate text-[0.85rem] text-ink-soft">
                         {f.klant || 'Geen klant'}
@@ -105,7 +109,7 @@ export function Facturen() {
                         {s === 'betaald' && f.betaaldOp ? `betaald ${datumNl(f.betaaldOp)}` : s === 'te-laat' ? `${dagenTeLaat(f, nu)} dagen over vervaldatum` : `vervalt ${datumNl(f.vervaldatum)}`}
                       </p>
                     </div>
-                    <p className="tabnum shrink-0 text-right font-semibold text-ink">{euro(btwOverzicht(f.regels).totaalIncl)}</p>
+                    <p className="tabnum shrink-0 text-right font-semibold text-ink">{euro(factuurBtw(f).totaalIncl)}</p>
                   </a>
                 </li>
               )
@@ -141,7 +145,7 @@ export function FactuurScherm({ id }: { id: string }) {
   }
   const arbeid = f.regels.filter((r) => r.soort === 'arbeid')
   const alles9 = arbeid.length > 0 && arbeid.every((r) => r.btw === 9)
-  const totaal = btwOverzicht(f.regels).totaalIncl
+  const totaal = factuurBtw(f).totaalIncl
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-5 pb-16 sm:px-6 sm:pt-7">
@@ -152,6 +156,10 @@ export function FactuurScherm({ id }: { id: string }) {
         <h1 className="tabnum text-[2rem] leading-none font-semibold sm:text-[2.4rem]">{f.nummer}</h1>
         <StatusBadge s={s} />
         <span className="tabnum ml-auto text-lg font-semibold">{euro(totaal)}</span>
+      </div>
+
+      <div className="no-print mt-4 empty:hidden">
+        <ControleKaart f={f} nu={nu} />
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -205,17 +213,22 @@ export function FactuurScherm({ id }: { id: string }) {
 
           <Card className="p-5">
             <p className="text-[0.98rem] font-semibold">Gegevens</p>
-            {!concept && <p className="mt-1 text-[0.78rem] text-ink-muted">Verzonden facturen pas je niet meer aan. Maak bij een fout een nieuwe factuur.</p>}
+            {!concept && <p className="mt-1 text-[0.78rem] text-ink-muted">Verzonden facturen pas je niet meer aan. Maak bij een fout een creditfactuur en daarna een nieuwe factuur.</p>}
             <div className="mt-3 grid gap-3">
               {concept ? (
                 <div className="grid grid-cols-2 gap-3">
                   <DateField label="Factuurdatum" value={f.datum} onChange={(v) => v && upd((x) => ({ ...x, datum: v, vervaldatum: vervaldatumVoor(v, bedrijf.betaalDagen || 14) }))} compact />
                   <DateField label="Vervaldatum" value={f.vervaldatum} onChange={(v) => v && upd((x) => ({ ...x, vervaldatum: v }))} compact />
+                  <div className="col-span-2">
+                    <DateField label="Leverdatum (wanneer was het werk klaar?)" value={leverdatumVan(f)} onChange={(v) => v && upd((x) => ({ ...x, leverdatum: v }))} compact />
+                  </div>
                 </div>
               ) : (
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.85rem]">
                   <dt className="text-ink-muted">Factuurdatum</dt>
                   <dd>{datumNl(f.datum)}</dd>
+                  <dt className="text-ink-muted">Leverdatum</dt>
+                  <dd>{datumNl(leverdatumVan(f))}</dd>
                   <dt className="text-ink-muted">Vervaldatum</dt>
                   <dd>{datumNl(f.vervaldatum)}</dd>
                   {f.verzondenOp && (
@@ -228,7 +241,23 @@ export function FactuurScherm({ id }: { id: string }) {
               )}
               {concept && <TextField label="Opmerking op factuur" value={f.notitie} onChange={(v) => upd((x) => ({ ...x, notitie: v }))} placeholder="Bijv. aanbetaling al verrekend" />}
             </div>
-            {arbeid.length > 0 && (
+            {!f.creditVan && (
+              <div className="mt-4 rounded-xl bg-sand-50 p-3.5 ring-1 ring-sand-200">
+                <label className="flex items-center justify-between gap-3 text-sm font-medium">
+                  Btw verlegd (onderaanneming)
+                  <Switch label="Btw verlegd" checked={!!f.btwVerlegd} onChange={(v) => concept && upd((x) => ({ ...x, btwVerlegd: v || undefined, ...(v ? {} : { klantBtw: undefined }) }))} />
+                </label>
+                <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-muted">
+                  Werk je in de bouw als onderaannemer voor een aannemer (fysiek werk aan een gebouw, meer dan 50% op locatie)? Dan reken je geen btw: de aannemer geeft die zelf aan. Voor een particulier laat je dit uit.
+                </p>
+                {f.btwVerlegd && (
+                  <div className="mt-3">
+                    <TextField label="Btw-id van je opdrachtgever" value={f.klantBtw ?? ''} onChange={(v) => concept && upd((x) => ({ ...x, klantBtw: v.toUpperCase().replace(/[\s.]/g, '') }))} placeholder="NL123456789B01" />
+                  </div>
+                )}
+              </div>
+            )}
+            {arbeid.length > 0 && !f.btwVerlegd && (
               <div className="mt-4 rounded-xl bg-sand-50 p-3.5 ring-1 ring-sand-200">
                 <label className="flex items-center justify-between gap-3 text-sm font-medium">
                   9% btw op alle arbeid
@@ -310,6 +339,21 @@ export function FactuurScherm({ id }: { id: string }) {
                   Naar offerte {f.offerteNummer !== '—' ? f.offerteNummer : ''}
                 </Button>
               )}
+              {!concept && !f.creditVan && (
+                <Button
+                  variant="ghost"
+                  icon={<FilePlus2 className="h-4 w-4" />}
+                  data-testid="maak-creditfactuur"
+                  onClick={() => {
+                    const c = creditfactuurVan(f)
+                    if (!c) return toast('Creditfactuur opslaan mislukt: opslag vol.', 'fout')
+                    toast(`Creditfactuur ${c.nummer} aangemaakt`)
+                    ga(`/factuur/${c.id}`)
+                  }}
+                >
+                  Fout gemaakt? Maak een creditfactuur
+                </Button>
+              )}
               {concept && (
                 <Button variant="danger" icon={<Trash2 className="h-4 w-4" />} onClick={() => setVerwijderen(true)}>
                   Concept verwijderen
@@ -388,5 +432,96 @@ export function KlantFactuur({ code }: { code: string }) {
         </Button>
       </main>
     </div>
+  )
+}
+
+
+/** Wat moet er nog op de factuur voordat je hem verstuurt? Gebaseerd op de factuureisen van de Belastingdienst. */
+function ControleKaart({ f, nu }: { f: Factuur; nu: string }) {
+  const punten = factuurControle(f, nu)
+  const verplicht = punten.filter((p) => p.soort === 'verplicht')
+  const concept = f.status === 'concept'
+  if (!concept && punten.length === 0) return null
+  if (punten.length === 0)
+    return (
+      <Card className="p-4" data-testid="factuur-controle">
+        <p className="flex items-center gap-2 text-[0.9rem] font-semibold text-ink">
+          <CircleCheck className="h-4.5 w-4.5 text-[#4c6547]" /> Alle verplichte gegevens staan erop
+        </p>
+        <p className="mt-1 text-[0.78rem] text-ink-muted">Naam, adres, btw-id, KvK, nummer, datums en btw per tarief.</p>
+      </Card>
+    )
+  if (!concept) return null
+  return (
+    <Card className={`p-4 ${verplicht.length ? 'ring-2 ring-gold-400/70' : ''}`} data-testid="factuur-controle">
+      <p className="flex items-center gap-2 text-[0.95rem] font-semibold text-ink">
+        <CircleAlert className="h-4.5 w-4.5 text-gold-700" /> {verplicht.length ? 'Nog invullen voor je verstuurt' : 'Tips voor je verstuurt'}
+      </p>
+      <p className="mt-1 text-[0.78rem] leading-snug text-ink-muted">De Belastingdienst eist deze gegevens op een factuur. Zo vermijd je gedoe bij je klant en je btw-aangifte.</p>
+      <ul className="mt-3 space-y-2">
+        {punten.map((p) => (
+          <li key={p.id} className="flex gap-2 text-[0.84rem] leading-snug text-ink-soft">
+            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${p.soort === 'verplicht' ? 'bg-rust' : 'bg-sand-400'}`} />
+            <span>{p.tekst}</span>
+          </li>
+        ))}
+      </ul>
+      {punten.some((p) => p.waar === 'bedrijf') && (
+        <div className="mt-3 grid gap-2">
+          <Button size="sm" variant="secondary" onClick={() => ga('/instellingen/bedrijf')}>
+            Bedrijfsgegevens invullen
+          </Button>
+          <Button size="sm" variant="ghost" data-testid="gegevens-bijwerken" onClick={() => {
+            const ok = bedrijfsgegevensBijwerken(f.id)
+            toast(ok ? 'Gegevens uit Instellingen overgenomen' : 'Opslaan mislukt', ok ? undefined : 'fout')
+          }}>
+            Gegevens uit Instellingen overnemen
+          </Button>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+/** Btw per kwartaal en export voor je boekhouder. */
+function Boekhouder({ facturen }: { facturen: Factuur[] }) {
+  const kw = kwartaalOverzicht(facturen).slice(0, 4)
+  const [open, setOpen] = useState(false)
+  if (kw.length === 0) return null
+  return (
+    <Card className="mt-4 p-5 sm:p-6" data-testid="boekhouder">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[0.98rem] font-semibold">Voor je btw-aangifte en boekhouder</p>
+          <p className="mt-0.5 text-[0.82rem] leading-snug text-ink-muted">Verzonden facturen per kwartaal, uitgesplitst per btw-tarief. Concepten tellen niet mee.</p>
+        </div>
+        <Button size="sm" variant="secondary" icon={<Download className="h-4 w-4" />} data-testid="facturen-csv" onClick={() => downloadBestand(`maatklaar-facturen-${vandaagBestand()}.csv`, facturenCsv(facturen), 'text/csv;charset=utf-8')}>
+          CSV
+        </Button>
+      </div>
+      <ul className="mt-4 divide-y divide-sand-200 rounded-xl ring-1 ring-sand-200">
+        {kw.map((k, i) => (
+          <li key={k.sleutel} className="px-4 py-3 text-sm">
+            <button type="button" onClick={() => setOpen(i === 0 ? !open : open)} className="flex w-full items-center justify-between gap-3 text-left" aria-expanded={i === 0 ? open : true}>
+              <span className="font-semibold">K{k.kwartaal} {k.jaar}</span>
+              <span className="text-[0.78rem] text-ink-muted">{k.aantal} {k.aantal === 1 ? 'factuur' : 'facturen'}</span>
+              <span className="tabnum ml-auto">
+                <span className="text-[0.75rem] text-ink-muted">btw </span>
+                <span className="font-semibold">{euro(k.btwTotaal)}</span>
+              </span>
+            </button>
+            {(i !== 0 || open) && (
+              <dl className="tabnum mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-[0.8rem] text-ink-soft">
+                <dt>Omzet 21% (excl.)</dt><dd className="text-right">{euro(k.omzet21)}</dd>
+                <dt>Btw 21%</dt><dd className="text-right">{euro(k.btw21)}</dd>
+                {k.omzet9 !== 0 && <><dt>Omzet 9% (excl.)</dt><dd className="text-right">{euro(k.omzet9)}</dd><dt>Btw 9%</dt><dd className="text-right">{euro(k.btw9)}</dd></>}
+                {k.omzetVerlegd !== 0 && <><dt>Btw verlegd (rubriek 1e)</dt><dd className="text-right">{euro(k.omzetVerlegd)}</dd></>}
+              </dl>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[0.75rem] leading-snug text-ink-muted">Hulpmiddel, geen boekhouding. Een creditfactuur telt negatief mee. Laat je aangifte controleren door je boekhouder.</p>
+    </Card>
   )
 }

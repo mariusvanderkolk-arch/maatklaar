@@ -35,8 +35,8 @@ export function Button({
   )
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`card ${className}`}>{children}</section>
+export function Card({ children, className = '', 'data-testid': testid }: { children: ReactNode; className?: string; 'data-testid'?: string }) {
+  return <section className={`card ${className}`} data-testid={testid}>{children}</section>
 }
 
 export function CardHeader({

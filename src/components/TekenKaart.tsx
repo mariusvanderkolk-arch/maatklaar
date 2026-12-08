@@ -138,7 +138,7 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
 
   const maakFactuur = () => {
     if (!geldigeTermijnen(termijnen)) return toast('De termijnen moeten samen 100% zijn.', 'fout')
-    const f = factuurVanOfferte(d, p.id, termijnen, meerwerkFactuurRegels(p, uid))
+    const f = factuurVanOfferte(d, p.id, termijnen, meerwerkFactuurRegels(p, uid), p.oplevering?.datum)
     if (!f) return toast('Factuur opslaan mislukt: opslag vol.', 'fout')
     track('factuur_created', { detail: 'na_tekenen' })
     toast(termijnen.length > 1 ? `${termijnen.length} termijnfacturen aangemaakt (vanaf ${f.nummer})` : `Factuur ${f.nummer} aangemaakt`)

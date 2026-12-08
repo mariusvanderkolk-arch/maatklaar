@@ -10,13 +10,14 @@ import { bestaandeTekenLink, maakTekenLink, TekenKaart, zelfdeVersie } from '../
 import { MAX_QR_LENGTE } from '../lib/qr'
 import { reviewStatus } from '../lib/reviews'
 import { useEffect, useMemo, useState } from 'react'
-import { BadgeCheck, ReceiptText, Building2, Copy, ExternalLink, MessageCircle, Printer, Send } from 'lucide-react'
+import { BadgeCheck, CircleAlert, ReceiptText, Building2, Copy, ExternalLink, MessageCircle, Printer, Send } from 'lucide-react'
 import { OfferteDocument } from '../components/OfferteDocument'
 import { Badge, Button, Card, Notice, NumberField, Switch, TextField } from '../components/ui'
 import { toast } from '../components/Toast'
 import { nieuwOffertenummer, useBedrijf } from '../lib/bedrijf'
 import { formatDatum, isoDatum, kortDatum } from '../lib/format'
-import { metVorige, offerteLink } from '../lib/offerte'
+import { metVorige, offerteGegevensControle, offerteLink } from '../lib/offerte'
+import { isAfwerking } from '../lib/afwerking'
 import { maakOfferteData } from '../lib/offerteMaken'
 import { vandaag } from '../lib/planning'
 import { ga } from '../lib/router'
@@ -31,7 +32,7 @@ import { offerteWhatsappTekst, openWhatsapp, whatsappUrl } from '../lib/whatsapp
 import { factuurVanOfferte, useFacturen } from '../lib/factuurStore'
 import { useOntwerp } from '../lib/ontwerp/store'
 import { use3dBeeld } from '../lib/ontwerp/beeld'
-import { btwOverzicht, effectieveStatus, STATUS_LABEL } from '../lib/factuur'
+import { factuurBtw, effectieveStatus, STATUS_LABEL } from '../lib/factuur'
 
 const datumIso = (iso: string) => formatDatum({ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }, isoDatum(iso))
 
@@ -221,6 +222,7 @@ export function Quote({ p }: { p: Project }) {
         <TekenKaart p={p} d={data} voorActie={poort.vraag} />
         <MeerwerkKaart p={p} d={data} />
 
+        <GegevensCheck d={data} voorbeeld={!!p.voorbeeld} />
         <Card className="p-5">
           <p className="text-[0.98rem] font-semibold">Offerte-instellingen</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
@@ -237,6 +239,52 @@ export function Quote({ p }: { p: Project }) {
               <NumberField label="Uurtarief (incl. btw)" unit="€" value={p.uurtarief} onChange={(v) => projectStore.werkBij(p.id, (x) => ({ ...x, uurtarief: v }))} />
             </div>
           )}
+          {metArbeid && !isAfwerking(p) && (
+            <div className="mt-3 rounded-xl bg-sand-50 px-3.5 py-3 ring-1 ring-sand-200">
+              <label className="flex cursor-pointer items-center justify-between gap-3">
+                <span className="text-sm font-medium">Woning ouder dan 2 jaar: 9% btw op arbeid</span>
+                <Switch
+                  label="9% btw op arbeid"
+                  checked={!!p.arbeid9}
+                  onChange={(v) =>
+                    projectStore.werkBij(p.id, (x) => ({ ...x, arbeid9: v || undefined, uurtarief: Math.round((x.uurtarief * (v ? 1.09 / 1.21 : 1.21 / 1.09)) * 100) / 100 }))
+                  }
+                />
+              </label>
+              <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-muted" data-testid="arbeid9-uitleg">
+                {p.arbeid9
+                  ? 'Het uurtarief is omgerekend naar 9% btw, zodat je prijs excl. btw gelijk blijft. Materialen blijven 21%. Controleer zelf of je klus hiervoor in aanmerking komt.'
+                  : 'Het verlaagde tarief geldt alleen voor arbeid bij renovatie of herstel van een woning die ouder is dan 2 jaar. Materialen blijven 21%.'}
+              </p>
+            </div>
+          )}
+          <div className="mt-3">
+            <span className="mb-1.5 block text-[0.8rem] font-medium text-ink-soft">Soort prijs</span>
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Soort prijs">
+              {([['indicatief', 'Raming'], ['richt', 'Richtprijs'], ['vast', 'Vaste prijs']] as const).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={(of.prijsSoort ?? 'indicatief') === id}
+                  data-testid={`prijssoort-${id}`}
+                  onClick={() => setOfferte({ prijsSoort: id })}
+                  className={`h-11 rounded-xl text-[0.84rem] font-medium ring-1 ring-inset transition ${(of.prijsSoort ?? 'indicatief') === id ? 'bg-ink text-sand-50 ring-ink' : 'bg-white/70 text-ink-soft ring-sand-300 hover:ring-gold-400'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-muted">
+              {(of.prijsSoort ?? 'indicatief') === 'vast'
+                ? 'Je klant kan erop rekenen: de prijs gaat niet omhoog zonder meerwerkbon.'
+                : of.prijsSoort === 'richt'
+                  ? 'De eindprijs mag maximaal 10% hoger worden. Daarboven moet je je klant tijdig waarschuwen en toestemming vragen.'
+                  : 'Een schatting zonder verplichtingen. Voor een offerte die je klant tekent kies je een richtprijs of vaste prijs.'}
+            </p>
+          </div>
+          <div className="mt-3">
+            <TextField label="Uitvoering (optioneel)" value={of.uitvoering ?? ''} onChange={(v) => setOfferte({ uitvoering: v.slice(0, 160) })} placeholder="Bijv. start week 12, 5 werkdagen" />
+          </div>
           <div className="mt-3">
             <NumberField label="Onvoorzien (stelpost)" unit="%" value={p.onvoorzien ?? 0} min={0} onChange={(v) => projectStore.werkBij(p.id, (x) => ({ ...x, onvoorzien: Math.min(50, Math.max(0, v)) }))} />
           </div>
@@ -330,7 +378,7 @@ function FactuurKaart({ p, data }: { p: Project; data: OfferteData }) {
               <a href={`#/factuur/${f.id}`} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm hover:bg-sand-50">
                 <span className="tabnum font-semibold">{f.nummer}</span>
                 <span className="text-[0.78rem] text-ink-muted">{STATUS_LABEL[effectieveStatus(f, nu)]}</span>
-                <span className="tabnum ml-auto">{new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(btwOverzicht(f.regels).totaalIncl)}</span>
+                <span className="tabnum ml-auto">{new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(factuurBtw(f).totaalIncl)}</span>
               </a>
             </li>
           ))}
@@ -341,13 +389,39 @@ function FactuurKaart({ p, data }: { p: Project; data: OfferteData }) {
         className="mt-4 w-full"
         icon={<ReceiptText className="h-4 w-4" />}
         onClick={() => {
-          const f = factuurVanOfferte(data, p.id, [100], meerwerkFactuurRegels(p, uid))
+          const f = factuurVanOfferte(data, p.id, [100], meerwerkFactuurRegels(p, uid), p.oplevering?.datum)
           if (!f) return toast('Factuur opslaan mislukt: opslag vol.', 'fout')
           toast(`Factuur ${f.nummer} aangemaakt`)
           ga(`/factuur/${f.id}`)
         }}
       >
         {facturen.length ? 'Nog een factuur maken' : 'Factuur maken'}
+      </Button>
+    </Card>
+  )
+}
+
+
+/** Zachte check: welke bedrijfsgegevens ontbreken er nog op deze offerte? Blokkeert niets. */
+function GegevensCheck({ d, voorbeeld }: { d: OfferteData; voorbeeld: boolean }) {
+  const punten = offerteGegevensControle(d)
+  const verplicht = punten.filter((x) => x.soort === 'verplicht')
+  if (voorbeeld || punten.length === 0) return null
+  return (
+    <Card className="p-4" data-testid="offerte-gegevens">
+      <p className="flex items-center gap-2 text-[0.92rem] font-semibold text-ink">
+        <CircleAlert className="h-4.5 w-4.5 text-gold-700" /> {verplicht.length ? 'Maak je offerte compleet' : 'Nog een tip'}
+      </p>
+      <ul className="mt-2 space-y-1.5">
+        {punten.map((x) => (
+          <li key={x.id} className="flex gap-2 text-[0.82rem] leading-snug text-ink-soft">
+            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${x.soort === 'verplicht' ? 'bg-rust' : 'bg-sand-400'}`} />
+            {x.tekst}
+          </li>
+        ))}
+      </ul>
+      <Button size="sm" variant="secondary" className="mt-3" onClick={() => ga('/instellingen/bedrijf')}>
+        Bedrijfsgegevens invullen
       </Button>
     </Card>
   )

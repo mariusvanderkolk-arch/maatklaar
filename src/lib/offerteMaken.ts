@@ -14,6 +14,8 @@ import { compact, kamerVan, type Ontwerp } from './ontwerp/model'
 
 type Berekening = ReturnType<typeof berekenAlles>
 
+export const ARBEID9_TEKST = 'Arbeid is gerekend met 9% btw (renovatie of herstel van een woning die ouder is dan 2 jaar); materialen met 21%. Het uurtarief is inclusief 9% btw.'
+
 export const SANITAIR_KLANT_TEKST = 'Sanitair (toilet, wastafel, douche, bad en kranen) wordt door de klant geleverd en is niet in deze prijs inbegrepen; montage wel.'
 
 /** Aannames voor op de offerte, met de regel over sanitair van de klant als die optie aan staat. */
@@ -58,7 +60,9 @@ export function maakOfferteData(p: Project, b: Berekening, bedrijf: Bedrijf, dat
   const matTotaal = Math.round(mr.reduce((x, r) => x + r.verkoop, 0) * 100) / 100
   const onvBedrag = Math.round(((matTotaal + arbTotaal) * onvPct) / 100 * 100) / 100
   const matTarieven = b.inkoop.regels.map((r) => afwerkRegelBtw(p, r.sleutel ?? r.id))
-  const arbTarieven = metArbeid ? b.arbeid.map((a) => afwerkRegelBtw(p, a.scope)) : []
+  const arbeid9 = !isAfwerking(p) && !!p.arbeid9
+  const aannamesTekst = arbeid9 && metArbeid ? [aannamesVoor(p), ARBEID9_TEKST].filter(Boolean).join('\n') : aannamesVoor(p)
+  const arbTarieven = metArbeid ? b.arbeid.map((a) => (arbeid9 ? (9 as const) : afwerkRegelBtw(p, a.scope))) : []
   const grondslag9 = mr.reduce((s, r, i) => s + (matTarieven[i] === 9 ? r.verkoop : 0), 0) + (metArbeid ? b.arbeid.reduce((s, a, i) => s + (arbTarieven[i] === 9 ? a.uren * p.uurtarief : 0), 0) : 0)
   const onv9 = Math.min(onvBedrag, Math.round(grondslag9 * onvPct) / 100)
   const onvTarieven: [9 | 21, number][] = ([[9, onv9], [21, Math.round((onvBedrag - onv9) * 100) / 100]] as [9 | 21, number][]).filter((r) => r[1] > 0)
@@ -75,7 +79,7 @@ export function maakOfferteData(p: Project, b: Berekening, bedrijf: Bedrijf, dat
     project: p.naam,
     ruimte: ruimteLabel(p.type),
     maten: p.schilderPlan ? 'Zie de afzonderlijke schildervlakken en netto oppervlakken' : `${getal(p.afmetingen.lengte)} × ${getal(p.afmetingen.breedte)}${p.type === 'vloer' ? '' : ` × ${getal(p.afmetingen.hoogte)}`} m`,
-    ...(isAfwerking(p) ? { tarieven: { mat: matTarieven, arb: arbTarieven, ...(onvTarieven.length ? { onv: onvTarieven } : {}) } } : {}),
+    ...(isAfwerking(p) || (arbeid9 && metArbeid) ? { tarieven: { mat: matTarieven, arb: arbTarieven, ...(onvTarieven.length ? { onv: onvTarieven } : {}) } } : {}),
     werk: isAfwerking(p) ? afwerkingVan(p).vlakken.filter(() => p.type === 'stucwerk' ? p.scope.stucwerk : p.scope.sauswerk).map((v) => [v.naam, `${v.kleur ? v.kleur + ' · ' : ''}${getal(v.m2)} m² netto · ${afwerkingVan(p).locatie} · ${v.ondergrond} · ${v.afwerking}${v.voorbereiding ? ' · incl. voorbereiding' : ''}`]) : scopeItems(p.type).filter((i) => sc[i.key]).map((i) => [i.label, i.omschrijving]),
     opp: oppervlakRegels(p, b.oppervlakken),
     mat: b.inkoop.regels.map((r, i) => [
@@ -85,14 +89,17 @@ export function maakOfferteData(p: Project, b: Berekening, bedrijf: Bedrijf, dat
       gemengd && r.bron === 'voorbeeld' ? 1 : 0,
     ]),
     matTotaal,
-    arb: metArbeid ? b.arbeid.map((a) => [a.omschrijving, a.uren]) : [],
+    arb: metArbeid ? b.arbeid.map((a) => [arbeid9 ? `${a.omschrijving} · 9% btw` : a.omschrijving, a.uren]) : [],
     tarief: p.uurtarief,
     arbTotaal,
     ...(onvPct > 0 ? { onv: [onvPct, onvBedrag] as [number, number] } : {}),
     totaal: Math.round((matTotaal + arbTotaal + onvBedrag) * 100) / 100,
     notities: p.notities,
-    ...(isAfwerking(p) ? { aannames: `${p.schilderPlan ? KLEUR_DISCLAIMER + '\n' : ''}Netto oppervlakken en verbruik zijn ramingen; controleer ondergrond en productblad. Alle bedragen en het uurtarief zijn inclusief het per regel gekozen btw-tarief. Onvoorzien volgt naar verhouding de btw-tarieven van de werkzaamheden. Apart meerwerk standaard 21%; controleer dit voor akkoord. Niet-kwalificerende werkzaamheden en losse extra artikelen zijn 21%.\n${aannamesVoor(p)}` } : aannamesVoor(p) ? { aannames: aannamesVoor(p) } : {}),
+    ...(isAfwerking(p) ? { aannames: `${p.schilderPlan ? KLEUR_DISCLAIMER + '\n' : ''}Netto oppervlakken en verbruik zijn ramingen; controleer ondergrond en productblad. Alle bedragen en het uurtarief zijn inclusief het per regel gekozen btw-tarief. Onvoorzien volgt naar verhouding de btw-tarieven van de werkzaamheden. Apart meerwerk standaard 21%; controleer dit voor akkoord. Niet-kwalificerende werkzaamheden en losse extra artikelen zijn 21%.\n${aannamesVoor(p)}` } : aannamesTekst ? { aannames: aannamesTekst } : {}),
     betaaltermijn: bedrijf.betaaltermijn.trim(),
+    ...(p.offerte?.prijsSoort === 'richt' || p.offerte?.prijsSoort === 'vast' ? { prijsSoort: p.offerte.prijsSoort } : {}),
+    ...(p.offerte?.uitvoering?.trim() ? { uitvoering: p.offerte.uitvoering.trim().slice(0, 160) } : {}),
+    ...(bedrijf.voorwaarden?.trim() ? { voorwaarden: bedrijf.voorwaarden.trim().slice(0, 600) } : {}),
     prijsTekst: prijsTekstVoor(st, datumTekst),
     ...(ontwerp && ontwerp.inOfferte && ontwerp.items.length ? { ow: compact(ontwerp, kamerVan(p)) } : {}),
   }

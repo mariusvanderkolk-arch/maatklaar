@@ -103,7 +103,7 @@ export function OfferteDocument({ d, logo, className = '', beeld3d, interactief3
           </div>
           <div className="text-left @2xl:text-right print:text-right">
             <p className="font-display text-[2rem] leading-none font-semibold">Offerte</p>
-            <p className="mt-1.5 text-xs text-ink-muted">indicatieve raming</p>
+            <p className="mt-1.5 text-xs text-ink-muted">{d.prijsSoort === 'vast' ? 'vaste prijs' : d.prijsSoort === 'richt' ? 'richtprijs' : 'indicatieve raming'}</p>
             <dl className="mt-3 grid grid-cols-[auto_auto] justify-start gap-x-4 gap-y-0.5 text-[0.8rem] @2xl:justify-end print:justify-end">
               <dt className="text-ink-muted">Nummer</dt>
               <dd className="tabnum font-medium">{d.nr}</dd>
@@ -111,6 +111,12 @@ export function OfferteDocument({ d, logo, className = '', beeld3d, interactief3
               <dd className="font-medium">{datumNl(d.datum)}</dd>
               <dt className="text-ink-muted">Geldig tot</dt>
               <dd className="font-medium">{datumNl(d.geldigTot)}</dd>
+              {d.uitvoering && (
+                <>
+                  <dt className="text-ink-muted">Uitvoering</dt>
+                  <dd className="max-w-[16rem] font-medium">{d.uitvoering}</dd>
+                </>
+              )}
             </dl>
           </div>
         </header>
@@ -311,6 +317,7 @@ export function OfferteDocument({ d, logo, className = '', beeld3d, interactief3
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold-700">Voorwaarden</p>
             <p className="mt-1 text-ink-soft">Deze offerte is geldig tot {datumNl(d.geldigTot)}.</p>
             {d.betaaltermijn && <p className="text-ink-soft">{d.betaaltermijn}</p>}
+            {d.voorwaarden && <p className="mt-1 whitespace-pre-line break-words text-ink-soft">{d.voorwaarden}</p>}
           </div>
           {d.notities && (
             <div className="rounded-xl border border-sand-200 px-4 py-3 text-[0.8rem]">
@@ -344,10 +351,20 @@ export function OfferteDocument({ d, logo, className = '', beeld3d, interactief3
           </div>
         )}
 
-        <p className="mt-5 text-[0.72rem] leading-relaxed text-ink-muted">
-          Deze raming is indicatief en gebaseerd op opgegeven maten en vuistregels. {d.prijsTekst} Arbeidsuren zijn een schatting. Aan deze raming
-          kunnen geen rechten worden ontleend; een definitieve offerte volgt na inspectie ter plaatse.
-        </p>
+        {d.prijsSoort === 'vast' ? (
+          <p className="mt-5 text-[0.72rem] leading-relaxed text-ink-muted" data-testid="prijs-vast">
+            Dit is een vaste prijs voor het werk zoals hierboven omschreven. {d.prijsTekst} Extra of ander werk spreken we vooraf af op een meerwerkbon met prijs; zonder jouw akkoord verandert de prijs niet.
+          </p>
+        ) : d.prijsSoort === 'richt' ? (
+          <p className="mt-5 text-[0.72rem] leading-relaxed text-ink-muted" data-testid="prijs-richt">
+            Dit is een richtprijs: de eindprijs hangt af van het werkelijke verbruik en de gewerkte uren. {d.prijsTekst} Wordt het meer dan 10% duurder dan deze richtprijs, dan waarschuw ik je vooraf en gebeurt dat alleen met jouw toestemming.
+          </p>
+        ) : (
+          <p className="mt-5 text-[0.72rem] leading-relaxed text-ink-muted">
+            Deze raming is indicatief en gebaseerd op opgegeven maten en vuistregels. {d.prijsTekst} Arbeidsuren zijn een schatting. Aan deze raming
+            kunnen geen rechten worden ontleend; een definitieve offerte volgt na inspectie ter plaatse.
+          </p>
+        )}
         {onlineLink && <OnlineVoet url={onlineLink} getekend={!!ondertekening} />}
         {registratie.length > 0 && (
           <p className="mt-4 border-t border-sand-200 pt-3 text-center text-[0.72rem] text-ink-muted">

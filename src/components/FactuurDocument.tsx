@@ -1,12 +1,14 @@
 import { LogoMark } from './Logo'
 import { euro } from '../lib/format'
 import { datumNl } from '../lib/offerte'
-import { btwOverzicht, effectieveStatus, STATUS_LABEL, type Factuur } from '../lib/factuur'
+import { factuurBtw, effectieveStatus, leverdatumVan, STATUS_LABEL, type Factuur } from '../lib/factuur'
 
 /** Printklare factuur in dezelfde stijl als de offerte. */
 export function FactuurDocument({ f, logo, vandaag }: { f: Factuur; logo?: string; vandaag: string }) {
   const b = f.bedrijf
-  const o = btwOverzicht(f.regels)
+  const o = factuurBtw(f)
+  const credit = !!f.creditVan
+  const verlegd = !!f.btwVerlegd
   const status = effectieveStatus(f, vandaag)
   const contact = [b.telefoon, b.email, b.website].filter(Boolean)
   const materiaal = f.regels.filter((r) => r.soort === 'materiaal')
@@ -48,7 +50,7 @@ export function FactuurDocument({ f, logo, vandaag }: { f: Factuur; logo?: strin
           </div>
           <div className="text-left @2xl:text-right print:text-right">
             <p className="font-display text-[2rem] leading-none font-semibold">
-              Factuur
+              {credit ? 'Creditfactuur' : 'Factuur'}
               {status !== 'concept' && status !== 'verzonden' && (
                 <span className={`no-print ml-3 inline-block translate-y-[-0.35rem] rounded-full px-2.5 py-0.5 align-middle font-sans text-[0.7rem] font-semibold ${status === 'betaald' ? 'bg-[#e8eee4] text-[#4c6547]' : 'bg-rust/10 text-rust'}`}>
                   {STATUS_LABEL[status]}
@@ -65,13 +67,26 @@ export function FactuurDocument({ f, logo, vandaag }: { f: Factuur; logo?: strin
             <p className="text-[0.68rem] font-semibold tracking-wider text-ink-muted uppercase">Factuur aan</p>
             <p className="mt-1 font-semibold text-ink">{f.klant || '—'}</p>
             {f.adres && <p className="text-ink-soft">{f.adres}</p>}
+            {f.klantBtw && <p className="tabnum text-ink-soft">Btw-id {f.klantBtw}</p>}
             {f.project && <p className="mt-1 text-ink-muted">Project: {f.project}</p>}
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 @2xl:justify-self-end print:justify-self-end">
             <dt className="text-ink-muted">Factuurdatum</dt>
             <dd className="font-medium">{datumNl(f.datum)}</dd>
-            <dt className="text-ink-muted">Vervaldatum</dt>
-            <dd className="font-medium">{datumNl(f.vervaldatum)}</dd>
+            <dt className="text-ink-muted">Leverdatum</dt>
+            <dd className="font-medium">{datumNl(leverdatumVan(f))}</dd>
+            {!credit && (
+              <>
+                <dt className="text-ink-muted">Vervaldatum</dt>
+                <dd className="font-medium">{datumNl(f.vervaldatum)}</dd>
+              </>
+            )}
+            {credit && (
+              <>
+                <dt className="text-ink-muted">Betreft factuur</dt>
+                <dd className="tabnum font-medium">{f.creditVan}</dd>
+              </>
+            )}
             {f.offerteNummer && f.offerteNummer !== '—' && (
               <>
                 <dt className="text-ink-muted">Offerte</dt>
@@ -106,29 +121,46 @@ export function FactuurDocument({ f, logo, vandaag }: { f: Factuur; logo?: strin
             {o.perTarief.map((t) => (
               <div key={t.tarief} className="contents">
                 <dt className="text-ink-soft">
-                  Btw {t.tarief}% <span className="text-ink-muted">over {euro(t.grondslag)}</span>
+                  {verlegd ? 'Vergoeding' : 'Btw'} {t.tarief}% <span className="text-ink-muted">{verlegd ? '' : `over ${euro(t.grondslag)}`}</span>
                 </dt>
-                <dd className="text-right">{euro(t.btw)}</dd>
+                <dd className="text-right">{euro(verlegd ? t.grondslag : t.btw)}</dd>
               </div>
             ))}
-            <dt className="mt-2 border-t border-sand-300 pt-2.5 font-semibold text-ink">Totaal te betalen</dt>
+            {verlegd && (
+              <>
+                <dt className="text-ink-soft">Btw</dt>
+                <dd className="text-right font-semibold">verlegd</dd>
+              </>
+            )}
+            <dt className="mt-2 border-t border-sand-300 pt-2.5 font-semibold text-ink">{credit ? 'Totaal te verrekenen' : 'Totaal te betalen'}</dt>
             <dd className="mt-2 border-t border-sand-300 pt-2.5 text-right font-display text-[1.5rem] leading-none font-semibold">{euro(o.totaalIncl)}</dd>
           </dl>
         </section>
 
         <section className="avoid-break mt-8 rounded-2xl bg-sand-50 px-5 py-4 text-sm ring-1 ring-sand-200 print:ring-sand-300">
           <h2 className="font-sans text-[0.9rem] font-semibold tracking-normal">Betaling</h2>
-          <p className="mt-1 text-ink-soft">
-            Graag {euro(o.totaalIncl)} overmaken vóór <strong className="text-ink">{datumNl(f.vervaldatum)}</strong>
-            {b.iban ? (
-              <>
-                {' '}
-                op <strong className="tabnum text-ink">{b.iban}</strong>
-                {b.naam ? ` t.n.v. ${b.naam}` : ''}
-              </>
-            ) : null}
-            , onder vermelding van <strong className="tabnum text-ink">{f.nummer}</strong>.
-          </p>
+          {credit ? (
+            <p className="mt-1 text-ink-soft">
+              Deze creditfactuur corrigeert factuur <strong className="tabnum text-ink">{f.creditVan}</strong>. Het bedrag van {euro(Math.abs(o.totaalIncl))} wordt met je verrekend of teruggestort.
+            </p>
+          ) : (
+            <p className="mt-1 text-ink-soft">
+              Graag {euro(o.totaalIncl)} overmaken vóór <strong className="text-ink">{datumNl(f.vervaldatum)}</strong>
+              {b.iban ? (
+                <>
+                  {' '}
+                  op <strong className="tabnum text-ink">{b.iban}</strong>
+                  {b.naam ? ` t.n.v. ${b.naam}` : ''}
+                </>
+              ) : null}
+              , onder vermelding van <strong className="tabnum text-ink">{f.nummer}</strong>.
+            </p>
+          )}
+          {verlegd && (
+            <p className="mt-2 text-[0.82rem] font-medium text-ink">
+              Btw verlegd naar de opdrachtgever{f.klantBtw ? ` (btw-id ${f.klantBtw})` : ''}. De vergoeding is per btw-tarief vermeld zoals die zou gelden als de btw niet was verlegd.
+            </p>
+          )}
           {heeft9 && <p className="mt-2 text-[0.78rem] text-ink-muted">9% btw op arbeid: renovatie en herstel van een woning die ouder is dan 2 jaar.</p>}
           {f.notitie && <p className="mt-2 whitespace-pre-line text-ink-soft">{f.notitie}</p>}
           {status === 'betaald' && f.betaaldOp && <p className="no-print mt-2 font-medium text-[#4c6547]">Betaald op {datumNl(f.betaaldOp)}. Dank je wel!</p>}

@@ -23,6 +23,8 @@ export interface Bedrijf {
   /** geldigheid van een offerte in dagen */
   geldigheidDagen: number
   betaaltermijn: string
+  /** algemene voorwaarden of garantie: korte tekst of link, komt onderaan elke offerte (max. 600 tekens) */
+  voorwaarden?: string
   /** factuurnummering, los van offertes */
   factuurPrefix: string
   factuurVolgnummer: number
