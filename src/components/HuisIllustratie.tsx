@@ -32,11 +32,17 @@ export function HuisIllustratie({ className = '' }: { className?: string }) {
         <path d="M44 34h18v10H44" fill="#FFC41F" stroke="url(#hi-goud)" strokeWidth="2.5" strokeLinejoin="round" />
         <path d="M50 34v4M55 34v6M60 34v4" stroke="#12263A" strokeWidth="1.5" />
       </g>
-      {/* plattegrondvel */}
-      <g transform="translate(34 118) rotate(-6)">
-        <rect width="58" height="46" rx="5" fill="#FFFFFF" stroke="#DDD6C6" strokeWidth="2" />
-        <path d="M10 10h38v26H10Z" stroke="url(#hi-goud)" strokeWidth="2.5" />
-        <path d="M29 10v12M10 24h10" stroke="url(#hi-goud)" strokeWidth="2" strokeLinecap="round" />
+      {/* plattegrondvel: ruimte met muurdikte, deurzwaai, douchezone en duimstok-maatlijn */}
+      <g transform="translate(30 110) rotate(-6)">
+        <rect width="68" height="58" rx="5" fill="#FFFFFF" stroke="#DDD6C6" strokeWidth="2" />
+        <rect x="12" y="8" width="44" height="5" rx="1" fill="#FFC41F" stroke="#12263A" strokeWidth="1" />
+        <path d="M19 13v-2.5M26 13v-2.5M33 13v-2.5M40 13v-2.5M47 13v-2.5" stroke="#12263A" strokeWidth="0.8" />
+        <path d="M44 22h10v13H44Z" fill="#FFE699" />
+        <path d="M12 20h44v32H12Z" stroke="#12263A" strokeWidth="3.4" strokeLinejoin="round" />
+        <path d="M20 52h11" stroke="#FFFFFF" strokeWidth="5" />
+        <path d="M20 52V40.5A11.5 11.5 0 0 1 31.5 52" stroke="#8A98A6" strokeWidth="1.1" strokeDasharray="2.2 2" />
+        <path d="M20 52V40.5" stroke="#12263A" strokeWidth="2" strokeLinecap="round" />
+        <rect x="15" y="25" width="5" height="11" rx="1.5" fill="#EBE6DA" stroke="#3E566E" strokeWidth="0.9" />
       </g>
       {/* sterretjes */}
       <path d="M252 62l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#FFC41F" />

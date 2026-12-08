@@ -21,7 +21,7 @@ export function OntwerpSectie({ ow, beeld3d, interactief3d }: { ow: CompactOntwe
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="font-display text-[1.35rem] font-semibold">Ontwerp</h2>
         <p className="text-[0.78rem] text-ink-muted">
-          {kamer.L} × {kamer.B} cm · indicatief ontwerp
+          {kamer.L} × {kamer.B} cm · {new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 }).format((kamer.L * kamer.B) / 10000)} m² · indicatief ontwerp
         </p>
       </div>
       <div className={`mt-3 grid gap-3 ${beeld3d ? 'sm:grid-cols-2 print:grid-cols-2' : ''}`}>
