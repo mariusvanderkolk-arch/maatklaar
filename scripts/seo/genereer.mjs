@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { onderwerpen } from './onderwerpen.mjs'
 import { vergelijkPagina } from './vergelijk.mjs'
 import { badkamerAppPagina } from './badkamer-app.mjs'
+import { landingPaginas, landingLinks } from './landing/index.mjs'
 import { provincies as prov0, steden as st0 } from './regio.mjs'
 import { stadExtra, provExtra } from './regio-extra.mjs'
 const provincies = prov0.map((p) => ({ ...p, ...provExtra[p.slug] }))
@@ -25,7 +26,7 @@ export function seoPaginas() {
       pad: `${o.slug}/`, titel: `${o.titel} | Maatklaar`, meta: o.meta, h1: o.h1, kruimel: [[o.kort]],
       inhoud: `<p class="lead">${o.intro}</p>` + o.secties.map(([h, t]) => `<h2>${h}</h2>${t}`).join(''),
       faq: o.faq,
-      links: [['Lees ook', o.verwant.map((s) => [`${s}/`, ond[s].kort])], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
+      links: [['Lees ook', o.verwant.map((s) => [`${s}/`, ond[s].kort])], ['Meer per klus', landingLinks()], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
     })
   }
   const provVan = Object.fromEntries(provincies.map((p) => [p.slug, p]))
@@ -109,7 +110,7 @@ ${praktijk(s)}`,
       ['Kan ik vanuit de offerte factureren?', 'Ja, vanuit de offerte maak je een factuur, met getekend meerwerk als extra regels.'],
       ['Werk ik met mijn eigen prijzen?', 'Ja. Je stelt je eigen tarieven en materiaalprijzen in; Maatklaar rekent daarmee.'],
     ],
-    links: [['Per klus', [['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app-keuken/', 'Gratis offerte-app voor keukens'], ['gratis-offerte-app-meerwerk/', 'Gratis meerwerkbon-app'], ['totaalrenovatie-offerte/', 'Totaalrenovatie-offerte opbouwen'], ...ondLinks]], ['Vergelijken', [['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
+    links: [['Per klus', [...landingLinks(), ['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app-keuken/', 'Gratis offerte-app voor keukens'], ['gratis-offerte-app-meerwerk/', 'Gratis meerwerkbon-app'], ['totaalrenovatie-offerte/', 'Totaalrenovatie-offerte opbouwen'], ...ondLinks]], ['Vergelijken', [['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
   })
   pag.push({
     pad: 'gratis-offerte-app-keuken/',
@@ -215,6 +216,7 @@ ${praktijk(s)}`,
     links: [['Lees ook', [['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['badkamer-offerte-maken/', 'Badkamer offerte maken'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['tegelzetter-offerte/', 'Offerte voor tegelzetters']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
   })
   pag.push(badkamerAppPagina())
+  pag.push(...landingPaginas())
   pag.push({
     pad: 'vergelijking-offerte-apps/', titel: 'Maatklaar vs. andere offerte-apps voor aannemers (2026) | Maatklaar',
     meta: 'Eerlijke vergelijking van offerte-apps voor vakmensen: Maatklaar, Vastlegg, Bouwportaal en Offertje. Opmeten, ontwerp, digitaal tekenen, factuur en privacy naast elkaar.',
@@ -237,7 +239,7 @@ ${praktijk(s)}`,
     h1: 'Offerte maken: gidsen en tips per regio', kruimel: [['Per regio']],
     inhoud: '<p class="lead">Het Maatklaar-team verzamelt hier praktische gidsen voor vakmensen, en lokale aandachtspunten voor heel Nederland: van jaren-30 woningen in Groningen tot houten funderingen in de Zaanstreek.</p>',
     faq: [['Voor wie zijn deze gidsen?', 'Voor aannemers, tegelzetters, installateurs, keukenmonteurs en klusbedrijven die sneller en duidelijker offertes willen maken.']],
-    links: [['Gidsen', [['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app-keuken/', 'Gratis offerte-app voor keukens'], ['gratis-offerte-app-meerwerk/', 'Gratis meerwerkbon-app'], ['totaalrenovatie-offerte/', 'Totaalrenovatie-offerte opbouwen'], ...ondLinks, ['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Provincies', provincies.map((p) => [`offerte-maken/provincie-${p.slug}/`, p.naam])], ['Steden', [...steden].sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map((s) => [`offerte-maken/${s.slug}/`, s.naam])]],
+    links: [['Gidsen', [...landingLinks(), ['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['offerte-badkamer-app/', 'Badkamer offerte maken in een paar minuten'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app-keuken/', 'Gratis offerte-app voor keukens'], ['gratis-offerte-app-meerwerk/', 'Gratis meerwerkbon-app'], ['totaalrenovatie-offerte/', 'Totaalrenovatie-offerte opbouwen'], ...ondLinks, ['vergelijking-offerte-apps/', 'Maatklaar vs. andere offerte-apps']]], ['Provincies', provincies.map((p) => [`offerte-maken/provincie-${p.slug}/`, p.naam])], ['Steden', [...steden].sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map((s) => [`offerte-maken/${s.slug}/`, s.naam])]],
   })
   pag.push(vergelijkPagina)
   return pag
@@ -269,7 +271,7 @@ ${p.inhoud.replaceAll('href="@/', `href="${base}`)}
 ${p.faq.map(([q, an]) => `<details><summary>${esc(q)}</summary><p>${esc(an)}</p></details>`).join('\n')}
 ${p.links.map(([kop, ls]) => `<h2>${esc(kop)}</h2><ul class="links">${ls.map(([h, t]) => `<li><a href="${a(h)}">${esc(t)}</a></li>`).join('')}</ul>`).join('\n')}
 </main>
-<footer><p><a href="${a('offerte-maken/')}">Alle gidsen en regio's</a> · <a href="${a('gratis-offerte-app/')}">Gratis offerte-app voor aannemers</a> · <a href="${a('offerte-badkamer-app/')}">Badkamer</a> · <a href="${a('badkamer-offerte-maken-app/')}">Badkamer offerte maken app</a> · <a href="${a('gratis-offerte-app-keuken/')}">Keuken</a> · <a href="${a('gratis-offerte-app-meerwerk/')}">Meerwerkbon</a> · <a href="${a('totaalrenovatie-offerte/')}">Totaalrenovatie</a> · ${onderwerpen.map((o) => `<a href="${a(o.slug + '/')}">${esc(o.kort)}</a>`).join(' · ')}</p><p>© 2026 Maatklaar · gemaakt door het Maatklaar-team · <a href="${a('#/privacy')}">Privacy</a></p></footer>
+<footer><p><a href="${a('offerte-maken/')}">Alle gidsen en regio's</a> · <a href="${a('gratis-offerte-app/')}">Gratis offerte-app voor aannemers</a> · <a href="${a('offerte-badkamer-app/')}">Badkamer</a> · <a href="${a('badkamer-offerte-maken-app/')}">Badkamer offerte maken app</a> · <a href="${a('gratis-offerte-app-keuken/')}">Keuken</a> · <a href="${a('gratis-offerte-app-meerwerk/')}">Meerwerkbon</a> · ${landingLinks().map(([h, t]) => `<a href="${a(h)}">${esc(t)}</a>`).join(' · ')} · <a href="${a('totaalrenovatie-offerte/')}">Totaalrenovatie</a> · ${onderwerpen.map((o) => `<a href="${a(o.slug + '/')}">${esc(o.kort)}</a>`).join(' · ')}</p><p>© 2026 Maatklaar · gemaakt door het Maatklaar-team · <a href="${a('#/privacy')}">Privacy</a></p></footer>
 </body></html>
 `
 }
