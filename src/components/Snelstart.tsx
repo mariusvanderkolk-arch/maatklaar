@@ -32,36 +32,58 @@ export function snelstartProject(r: Inspraak, nu = Date.now()): Project {
   return { ...p, naam: p.naam || `Snelle offerte ${ruimte(p.type).label.toLowerCase()}${maat}`, createdAt: nu, updatedAt: nu }
 }
 
-export function SnelstartKnop({ className = '', label = 'Eerste offerte in 1 minuut' }: { className?: string; label?: string }) {
+/**
+ * soort 'beide' (standaard): grote knop + "Vertel de klus".
+ * soort 'eigen': één rustige tekstknop "Of beschrijf je eigen klus" (de hoofdknop staat dan elders op de pagina).
+ */
+export function SnelstartKnop({ className = '', label = 'Eerste offerte in 1 minuut', soort = 'beide' }: { className?: string; label?: string; soort?: 'beide' | 'eigen' }) {
   const [open, setOpen] = useState<false | 'typen' | 'spraak'>(false)
   return (
     <>
-      <Button
-        size="lg"
-        className={className}
-        icon={<Zap className="h-4.5 w-4.5" />}
-        data-testid="snelstart-knop"
-        onClick={() => {
-          track('snelstart_gestart')
-          setOpen('typen')
-        }}
-      >
-        {label}
-      </Button>
-      <Button
-        size="lg"
-        variant="ghost"
-        className={className}
-        icon={<Mic className="h-4.5 w-4.5" />}
-        data-testid="vertel-de-klus"
-        onClick={() => {
-          track('snelstart_gestart')
-          track('spraak_gestart', { detail: spraakKlasse() ? 'snelstart' : 'geen_support' })
-          setOpen('spraak')
-        }}
-      >
-        Vertel de klus
-      </Button>
+      {soort === 'beide' ? (
+        <>
+          <Button
+            size="lg"
+            className={className}
+            icon={<Zap className="h-4.5 w-4.5" />}
+            data-testid="snelstart-knop"
+            onClick={() => {
+              track('snelstart_gestart')
+              setOpen('typen')
+            }}
+          >
+            {label}
+          </Button>
+          <Button
+            size="lg"
+            variant="ghost"
+            className={className}
+            icon={<Mic className="h-4.5 w-4.5" />}
+            data-testid="vertel-de-klus"
+            onClick={() => {
+              track('snelstart_gestart')
+              track('spraak_gestart', { detail: spraakKlasse() ? 'snelstart' : 'geen_support' })
+              setOpen('spraak')
+            }}
+          >
+            Vertel de klus
+          </Button>
+        </>
+      ) : (
+        <Button
+          size="md"
+          variant="ghost"
+          className={className}
+          icon={<Mic className="h-4.5 w-4.5" />}
+          data-testid="eigen-klus-knop"
+          onClick={() => {
+            track('snelstart_gestart')
+            setOpen('typen')
+          }}
+        >
+          Of beschrijf je eigen klus
+        </Button>
+      )}
       {open && <SnelstartDialoog autoSpraak={open === 'spraak'} onClose={() => setOpen(false)} />}
     </>
   )
@@ -175,6 +197,11 @@ function SnelstartDialoog({ onClose, autoSpraak = false }: { onClose: () => void
           placeholder={VOORBEELD_ZIN}
           className="w-full rounded-xl border border-sand-300 bg-white/90 px-3.5 py-2.5 text-[0.92rem] placeholder:text-ink-muted/60 focus:border-gold-400 focus:ring-4 focus:ring-gold-200/50 focus:outline-none"
         />
+        {!tekst.trim() && (
+          <button type="button" data-testid="snelstart-voorbeeld" onClick={() => setTekst(VOORBEELD_ZIN)} className="text-[0.85rem] font-medium text-gold-800 underline underline-offset-4 hover:text-ink">
+            Nog geen idee? Vul een voorbeeld in
+          </button>
+        )}
         <div className="rounded-xl bg-sand-50 px-3.5 py-3 text-[0.78rem] leading-relaxed text-ink-soft ring-1 ring-sand-200">
           <p className="flex items-center gap-1.5 font-semibold text-ink">
             <Info className="h-3.5 w-3.5 text-gold-600" /> Goed om te weten

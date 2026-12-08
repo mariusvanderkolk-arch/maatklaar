@@ -11,7 +11,8 @@ export function Welkom() {
   const [terugAl] = useState(terugGetoond)
   const [weg, setWeg] = useState(false)
   const stand = welkomStand({ gezien, ingelogd: Boolean(cloud.gebruiker), terugAlGetoond: terugAl })
-  if (weg || !stand) return null
+  // Nieuwe bezoekers zien al een duidelijke hoofdknop in de hero: geen tweede, dubbele welkomstkaart met drie knoppen.
+  if (weg || !stand || stand === 'nieuw') return null
 
   if (stand === 'terug') {
     markeerTerug()

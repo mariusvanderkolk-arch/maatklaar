@@ -10,7 +10,7 @@ export function Plattegrond({
   vloertegel,
   type = 'badkamer',
   className = '',
-  bg = '#FFFDF9',
+  bg = '#FFFFFF',
   schilderWanden, geselecteerdeWand, onWand,
 }: {
   afmetingen: Afmetingen
@@ -75,45 +75,45 @@ export function Plattegrond({
     <svg viewBox={`0 0 ${vbW} ${vbH}`} className={className} role={onWand ? "group" : "img"} aria-label={`Plattegrond ${getal(L)} bij ${getal(B)} meter`}>
       <defs>
         <pattern id={arc} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="7" stroke="#C8A96A" strokeOpacity=".45" strokeWidth="1.4" />
+          <line x1="0" y1="0" x2="0" y2="7" stroke="#E5A800" strokeOpacity=".45" strokeWidth="1.4" />
         </pattern>
       </defs>
-      <rect x={x0} y={y0} width={W} height={H} fill="#FFFDF9" />
-      <path d={schilderWanden ? '' : lijnen.join('')} stroke={planken ? '#E6D9C2' : '#E2D5BF'} strokeWidth="1" />
+      <rect x={x0} y={y0} width={W} height={H} fill="#FFFFFF" />
+      <path d={schilderWanden ? '' : lijnen.join('')} stroke={planken ? '#E3DCCB' : '#DDD6C6'} strokeWidth="1" />
       {type === 'keuken' && aanrechtL > 0 && (
         <g>
           <path
             d={`M${x0} ${y0}H${x0 + aanrechtBoven}V${y0 + diep}${aanrechtRechts > 0 ? `H${x0 + W - diep}V${y0 + diep + aanrechtRechts}H${x0 + W}V${y0}` : `H${x0}Z`}`}
-            fill="#EDE3D3"
-            stroke="#85796A"
+            fill="#EBE6DA"
+            stroke="#6B7A89"
             strokeWidth="1.2"
           />
           {scope.spatwand && (
             <path
               d={`M${x0 + 1} ${y0 + 4}H${x0 + aanrechtBoven}${aanrechtRechts > 0 ? `M${x0 + W - 4} ${y0}V${y0 + diep + aanrechtRechts}` : ''}`}
-              stroke="#B8955A"
+              stroke="#D99A00"
               strokeWidth="4"
               strokeLinecap="round"
               fill="none"
             />
           )}
-          <rect x={x0 + Math.min(aanrechtBoven, W) * 0.3} y={y0 + 10} width={Math.min(0.5 * s, aanrechtBoven * 0.25)} height={diep - 20} rx="4" fill="#FFFDF9" stroke="#85796A" strokeWidth="1" />
+          <rect x={x0 + Math.min(aanrechtBoven, W) * 0.3} y={y0 + 10} width={Math.min(0.5 * s, aanrechtBoven * 0.25)} height={diep - 20} rx="4" fill="#FFFFFF" stroke="#6B7A89" strokeWidth="1" />
           <text x={x0 + Math.min(aanrechtBoven, W) * 0.65} y={y0 + diep / 2 + 4} textAnchor="middle" className="fill-gold-700" fontSize="10.5" fontWeight="600" letterSpacing="1.2">
             AANRECHT
           </text>
         </g>
       )}
       {type === 'vloer' && (
-        <text x={x0 + W / 2} y={y0 + H / 2 + 4} textAnchor="middle" className="fill-gold-700" fontSize="11" fontWeight="600" letterSpacing="1.4" stroke="#FFFDF9" strokeWidth="6" paintOrder="stroke">
+        <text x={x0 + W / 2} y={y0 + H / 2 + 4} textAnchor="middle" className="fill-gold-700" fontSize="11" fontWeight="600" letterSpacing="1.4" stroke="#FFFFFF" strokeWidth="6" paintOrder="stroke">
           {planken ? 'KLIKVLOER' : 'VLOER'}
         </text>
       )}
       {type === 'badkamer' && scope.inloopdouche && (
         <g>
-          <rect x={x0 + W - dW} y={y0} width={dW} height={dD} fill="#F4EAD6" />
+          <rect x={x0 + W - dW} y={y0} width={dW} height={dD} fill="#FFF3CC" />
           <rect x={x0 + W - dW} y={y0} width={dW} height={dD} fill={`url(#${arc})`} />
-          <line x1={x0 + W - dW} y1={y0 + dD} x2={x0 + W - dW * 0.15} y2={y0 + dD} stroke="#9C7B43" strokeWidth="3" strokeLinecap="round" />
-          <line x1={x0 + W - dW + 10} y1={y0 + 14} x2={x0 + W - 10} y2={y0 + 14} stroke="#B8955A" strokeWidth="3" strokeLinecap="round" />
+          <line x1={x0 + W - dW} y1={y0 + dD} x2={x0 + W - dW * 0.15} y2={y0 + dD} stroke="#8A5B00" strokeWidth="3" strokeLinecap="round" />
+          <line x1={x0 + W - dW + 10} y1={y0 + 14} x2={x0 + W - 10} y2={y0 + 14} stroke="#D99A00" strokeWidth="3" strokeLinecap="round" />
           <text x={x0 + W - dW / 2} y={y0 + dD / 2 + 4} textAnchor="middle" className="fill-gold-700" fontSize="11" fontWeight="600" letterSpacing="1.2">
             DOUCHE
           </text>
@@ -121,41 +121,41 @@ export function Plattegrond({
       )}
       {(type === 'badkamer' || type === 'toilet') && scope.toilet && (
         <g transform={`translate(${x0 + 8} ${y0 + H * 0.34})`}>
-          <rect x="0" y="0" width="12" height="30" rx="3" fill="#EDE3D3" stroke="#85796A" strokeWidth="1.2" />
-          <ellipse cx="27" cy="15" rx="15" ry="11" fill="#FFFDF9" stroke="#85796A" strokeWidth="1.2" />
+          <rect x="0" y="0" width="12" height="30" rx="3" fill="#EBE6DA" stroke="#6B7A89" strokeWidth="1.2" />
+          <ellipse cx="27" cy="15" rx="15" ry="11" fill="#FFFFFF" stroke="#6B7A89" strokeWidth="1.2" />
         </g>
       )}
       {scope.fontein && (type === 'toilet' || type === 'badkamer') && (
         <g transform={`translate(${x0 + W - 30} ${y0 + 8})`}>
-          <rect x="0" y="0" width="22" height="16" rx="3" fill="#EDE3D3" stroke="#85796A" strokeWidth="1.2" />
-          <ellipse cx="11" cy="8.5" rx="6.5" ry="4.5" fill="#FFFDF9" stroke="#85796A" strokeWidth="1" />
+          <rect x="0" y="0" width="22" height="16" rx="3" fill="#EBE6DA" stroke="#6B7A89" strokeWidth="1.2" />
+          <ellipse cx="11" cy="8.5" rx="6.5" ry="4.5" fill="#FFFFFF" stroke="#6B7A89" strokeWidth="1" />
         </g>
       )}
       {type === 'badkamer' && scope.wastafelmeubel && (
         <g transform={`translate(${x0 + W - Math.min(0.8 * s, W * 0.4) - 8} ${y0 + H - 34})`}>
-          <rect x="0" y="0" width={Math.min(0.8 * s, W * 0.4)} height="26" rx="4" fill="#EDE3D3" stroke="#85796A" strokeWidth="1.2" />
-          <ellipse cx={Math.min(0.8 * s, W * 0.4) / 2} cy="14" rx={Math.min(0.8 * s, W * 0.4) / 4} ry="7" fill="#FFFDF9" stroke="#85796A" strokeWidth="1" />
+          <rect x="0" y="0" width={Math.min(0.8 * s, W * 0.4)} height="26" rx="4" fill="#EBE6DA" stroke="#6B7A89" strokeWidth="1.2" />
+          <ellipse cx={Math.min(0.8 * s, W * 0.4) / 2} cy="14" rx={Math.min(0.8 * s, W * 0.4) / 4} ry="7" fill="#FFFFFF" stroke="#6B7A89" strokeWidth="1" />
         </g>
       )}
       {/* muren */}
       <path
         d={`M${deurX} ${y0 + H}H${x0}V${y0}H${x0 + W}V${y0 + H}H${deurX + deurW}`}
         fill="none"
-        stroke="#2B2620"
+        stroke="#12263A"
         strokeWidth="6"
         strokeLinejoin="round"
       />
       {raam && (
         <g>
-          <rect x={raamX} y={y0 - 4} width={raamW} height="8" fill="#FFFDF9" />
-          <line x1={raamX} y1={y0 - 3} x2={raamX + raamW} y2={y0 - 3} stroke="#2B2620" strokeWidth="1.3" />
-          <line x1={raamX} y1={y0 + 3} x2={raamX + raamW} y2={y0 + 3} stroke="#2B2620" strokeWidth="1.3" />
+          <rect x={raamX} y={y0 - 4} width={raamW} height="8" fill="#FFFFFF" />
+          <line x1={raamX} y1={y0 - 3} x2={raamX + raamW} y2={y0 - 3} stroke="#12263A" strokeWidth="1.3" />
+          <line x1={raamX} y1={y0 + 3} x2={raamX + raamW} y2={y0 + 3} stroke="#12263A" strokeWidth="1.3" />
         </g>
       )}
       {deur && (
         <g>
-          <line x1={deurX} y1={y0 + H} x2={deurX} y2={y0 + H - deurW} stroke="#2B2620" strokeWidth="2" />
-          <path d={`M${deurX} ${y0 + H - deurW}A${deurW} ${deurW} 0 0 1 ${deurX + deurW} ${y0 + H}`} fill="none" stroke="#85796A" strokeWidth="1.2" strokeDasharray="4 4" />
+          <line x1={deurX} y1={y0 + H} x2={deurX} y2={y0 + H - deurW} stroke="#12263A" strokeWidth="2" />
+          <path d={`M${deurX} ${y0 + H - deurW}A${deurW} ${deurW} 0 0 1 ${deurX + deurW} ${y0 + H}`} fill="none" stroke="#6B7A89" strokeWidth="1.2" strokeDasharray="4 4" />
         </g>
       )}
       {schilderWanden && schilderWanden.map((wand) => {
@@ -170,7 +170,7 @@ export function Plattegrond({
         </g>
       })}
       {/* maatlijnen */}
-      <g stroke="#B8955A" strokeWidth="1.2">
+      <g stroke="#D99A00" strokeWidth="1.2">
         <line x1={x0} y1={y0 - 24} x2={x0 + W} y2={y0 - 24} />
         <line x1={x0} y1={y0 - 30} x2={x0} y2={y0 - 18} />
         <line x1={x0 + W} y1={y0 - 30} x2={x0 + W} y2={y0 - 18} />

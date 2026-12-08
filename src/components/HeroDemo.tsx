@@ -60,7 +60,7 @@ export function HeroDemo({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`flex h-full flex-col gap-3 ${compact ? '' : 'justify-center p-6 sm:p-8'}`} ref={ref} data-testid="hero-demo" role="group" aria-label="Probeer het: voorbeeld-badkamer">
       <p className="text-sm font-semibold text-ink">Probeer het zelf: <span className="font-normal text-ink-soft">tik op + of − en zie de badkamer meebewegen.</span></p>
-      <div className="rounded-2xl bg-[#FFFDF9] p-2 ring-1 ring-sand-200">
+      <div className="rounded-2xl bg-white p-2 ring-1 ring-sand-200">
         <Plattegrond afmetingen={heroAfmetingen(s)} scope={s.aan} type="badkamer" className={compact ? 'mx-auto max-h-56 w-full' : 'mx-auto max-h-72 w-full'} />
       </div>
       <div className="grid gap-2 sm:grid-cols-2">

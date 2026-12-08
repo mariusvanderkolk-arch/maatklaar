@@ -1,0 +1,16 @@
+/**
+ * "Probeer gratis zonder account": één tik op de homepage → een badkamer met voorbeeldmaten,
+ * zodat een bezoeker meteen een plattegrond, prijs en offerte ziet zonder iets te typen.
+ * Pure functie (testbaar); het project blijft alleen in de eigen browser.
+ */
+import { nieuwProject } from './defaults'
+import { standaardMarge } from './bedrijf'
+import { metVoorbeeldMaten } from './voorbeeldMaten'
+import type { Project } from './types'
+
+export function proefProject(nu = Date.now()): Project {
+  const m = standaardMarge()
+  const basis = metVoorbeeldMaten(nieuwProject({ type: 'badkamer', ...(m > 0 ? { marge: m } : {}) }))
+  const { lengte, breedte } = basis.afmetingen
+  return { ...basis, naam: `Badkamer ${lengte.toLocaleString('nl-NL')}×${breedte.toLocaleString('nl-NL')} m`, createdAt: nu, updatedAt: nu }
+}

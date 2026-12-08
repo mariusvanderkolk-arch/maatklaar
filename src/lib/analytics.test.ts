@@ -11,6 +11,14 @@ beforeEach(() => { calls.length = 0 })
 const wacht = () => new Promise((r) => setTimeout(r, 0))
 
 describe('analytics', () => {
+  it('telt geautomatiseerde browsers (webdriver) niet mee', async () => {
+    const f = okFetch()
+    _zetOmgeving({ actief: true, dnt: false, bot: true, fetch: f })
+    track('page_view', { path: '/' }); flush()
+    await wacht()
+    expect(f).not.toHaveBeenCalled()
+    _zetOmgeving({ actief: true, dnt: false, bot: false, fetch: f })
+  })
   it('bundelt events, ontdubbelt page_view per pad en stuurt naar /rest/v1/events', async () => {
     _zetOmgeving({ actief: true, dnt: false, fetch: okFetch() })
     track('page_view', { path: '/' })

@@ -1,17 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="sw-goud" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#D9C08A"/>
-      <stop offset="1" stop-color="#B08D52"/>
-    </linearGradient>
-  </defs>
-  <g fill="none">
-    <path d="M16.5 26 32 12.4 47.5 26v24a4 4 0 0 1-4 4h-23a4 4 0 0 1-4-4Z" fill="#FBF6EC"/>
-    <path d="M16.5 28.5V50a4 4 0 0 0 4 4h23a4 4 0 0 0 4-4V28.5" stroke="url(#sw-goud)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M42 18.6V12.5h4.5v10" stroke="url(#sw-goud)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M9 31 32 11l23 20" stroke="url(#sw-goud)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="32" cy="28" r="3" stroke="url(#sw-goud)" stroke-width="2.4"/>
-    <path d="M27.5 54v-9.5a4.5 4.5 0 0 1 9 0V54Z" fill="url(#sw-goud)"/>
-    <path d="M13 61.4h38M13 61.4v-3.2M17.75 61.4v-1.9M22.5 61.4v-3.2M27.25 61.4v-1.9M32 61.4v-3.2M36.75 61.4v-1.9M41.5 61.4v-3.2M46.25 61.4v-1.9M51 61.4v-3.2" stroke="url(#sw-goud)" stroke-width="1.5" stroke-linecap="round"/>
-  </g>
+  <rect width="64" height="64" rx="15" fill="#FFC41F"/>
+  <path d="M16.5 27 32 13.4 47.5 27v22a4 4 0 0 1-4 4h-23a4 4 0 0 1-4-4Z" fill="#FFF3CC"/>
+  <path d="M16.5 29.5V49a4 4 0 0 0 4 4h23a4 4 0 0 0 4-4V29.5" stroke="#12263A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 19.6V13.5h4.5v10" stroke="#12263A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.5 32 32 12l22.5 20" stroke="#12263A" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27.5 53v-9a4.5 4.5 0 0 1 9 0v9Z" fill="#12263A"/>
+  <path d="M13 59.2h38M13 59.2V56M17.75 59.2v-1.9M22.5 59.2V56M27.25 59.2v-1.9M32 59.2V56M36.75 59.2v-1.9M41.5 59.2V56M46.25 59.2v-1.9M51 59.2V56" stroke="#12263A" stroke-width="1.5" stroke-linecap="round"/>
 </svg>

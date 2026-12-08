@@ -39,11 +39,13 @@ export interface Event {
   detail: string | null
 }
 
-type Omgeving = { fetch: typeof fetch; nu: () => number; dnt: boolean; actief: boolean }
+type Omgeving = { fetch: typeof fetch; nu: () => number; dnt: boolean; actief: boolean; bot: boolean }
 let omg: Omgeving = {
   fetch: (...a) => fetch(...a),
   nu: () => Date.now(),
   dnt: typeof navigator !== 'undefined' && (navigator.doNotTrack === '1' || (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true),
+  // Geautomatiseerde browsers (WebDriver: crawlers, linkscanners, testbots) tellen we niet mee: ze vervuilen de cijfers.
+  bot: typeof navigator !== 'undefined' && navigator.webdriver === true,
   actief: import.meta.env.PROD && Boolean(SUPABASE_URL && SUPABASE_KEY) && typeof location !== 'undefined' && !/^(localhost|127\.)/.test(location.hostname),
 }
 
@@ -113,7 +115,7 @@ function basis(): Pick<Event, 'site' | 'referrer_host' | 'device' | 'inapp'> {
 }
 
 export function track(name: EventNaam, opts: { path?: string; detail?: string } = {}) {
-  if (!omg.actief || omg.dnt || kapot) return
+  if (!omg.actief || omg.dnt || omg.bot || kapot) return
   try {
     if (name === 'page_view' || FUNNEL_EVENTS.includes(name)) {
       const s = name === 'page_view' ? `pv:${opts.path ?? ''}` : `f:${name}`

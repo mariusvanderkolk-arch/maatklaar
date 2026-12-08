@@ -5,25 +5,24 @@ import fs from 'node:fs'
 const merk = fs.readFileSync('public/logo-mark.svg', 'utf8')
 const binnen = merk.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
 
-/** Icoon: beige achtergrond met het gouden huis. schaal = aandeel van het merk. */
-function icoon({ rond = true, schaal = 0.7 } = {}) {
+/** Icoon: het merk (gele tegel met huis en duimstok) op het hele vlak. Het merk zelf bevat al de gele tegel. */
+function icoon({ rond = true, schaal = 1 } = {}) {
   const s = 512
   const m = s * schaal
   const off = (s - m) / 2
+  const bg = '#FFC41F'
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F3EA"/><stop offset="1" stop-color="#EADFCC"/></linearGradient></defs>
-  <rect width="${s}" height="${s}" rx="${rond ? 112 : 0}" fill="url(#bg)"/>
-  <rect x="10" y="10" width="${s - 20}" height="${s - 20}" rx="${rond ? 104 : 0}" fill="none" stroke="#D9C7A4" stroke-opacity="${rond ? 0.7 : 0}" stroke-width="3"/>
-  <g transform="translate(${off} ${off - s * 0.01}) scale(${m / 64})">${binnen}</g>
+  <rect width="${s}" height="${s}" rx="${rond ? 112 : 0}" fill="${bg}"/>
+  <g transform="translate(${off} ${off}) scale(${m / 64})"><g fill="none">${binnen.replace(/<rect[^>]*rx="15"[^>]*\/>/, '')}</g></g>
 </svg>`
 }
 
 fs.mkdirSync('public/icons', { recursive: true })
 const maak = (svg, size, out) => sharp(Buffer.from(svg)).resize(size, size).png().toFile(out)
-await maak(icoon(), 192, 'public/icons/icon-192.png')
-await maak(icoon(), 512, 'public/icons/icon-512.png')
-await maak(icoon({ rond: false, schaal: 0.56 }), 512, 'public/icons/maskable-512.png')
-await maak(icoon({ rond: false, schaal: 0.66 }), 180, 'public/icons/apple-touch-icon.png')
-await maak(icoon({ schaal: 0.8 }), 32, 'public/icons/favicon-32.png')
-fs.writeFileSync('public/favicon.svg', icoon({ schaal: 0.8 }))
+await maak(icoon({ schaal: 0.78 }), 192, 'public/icons/icon-192.png')
+await maak(icoon({ schaal: 0.78 }), 512, 'public/icons/icon-512.png')
+await maak(icoon({ rond: false, schaal: 0.62 }), 512, 'public/icons/maskable-512.png')
+await maak(icoon({ rond: false, schaal: 0.74 }), 180, 'public/icons/apple-touch-icon.png')
+await maak(icoon({ schaal: 0.86 }), 32, 'public/icons/favicon-32.png')
+fs.writeFileSync('public/favicon.svg', icoon({ schaal: 0.86 }))
 console.log('iconen klaar')

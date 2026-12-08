@@ -17,7 +17,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   const cloud = useCloud()
   const syncKleur = !cloud.gebruiker || !cloud.syncAan ? null : cloud.status === 'ok' ? 'bg-sage' : cloud.status === 'bezig' ? 'bg-gold-400' : cloud.status === 'offline' ? 'bg-sand-400' : 'bg-rust'
   const link = (actief: boolean) =>
-    `rounded-lg px-1.5 py-3 text-[0.85rem] sm:py-2 font-medium whitespace-nowrap transition sm:px-3 sm:text-sm ${actief ? 'text-ink' : 'text-ink-muted hover:text-ink'}`
+    `rounded-lg px-1.5 py-3 text-[0.85rem] sm:py-2 font-medium whitespace-nowrap transition sm:px-3 sm:text-sm ${actief ? 'font-semibold text-ink underline decoration-gold-400 decoration-[3px] underline-offset-[10px]' : 'text-ink-muted hover:text-ink'}`
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#inhoud" onClick={(e) => { e.preventDefault(); document.getElementById('inhoud')?.focus() }} className="sr-only z-50 rounded-lg bg-ink px-4 py-2 text-sand-50 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
@@ -25,7 +25,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       </a>
       <InAppBanner />
       {TEST_MODUS && <TestBanner />}
-      <header className="no-print sticky top-0 z-40 border-b border-sand-300/60 bg-sand-100/85 backdrop-blur-md supports-[backdrop-filter]:bg-sand-100/70">
+      <header className="no-print sticky top-0 z-40 bg-paper/95 shadow-[0_1px_0_rgba(18,38,58,.06)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:h-[4.5rem] sm:gap-3 sm:px-6">
           <a href="#/" className="rounded-lg">
             <span className="sm:hidden">
@@ -58,7 +58,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             >
               <Settings className="h-[1.15rem] w-[1.15rem]" />
               {syncKleur && (
-                <span className={`absolute top-2 right-0.5 h-2 w-2 rounded-full ring-2 ring-sand-100 sm:right-1.5 ${syncKleur}`} title={`Cloud: ${STATUS_TEKST[cloud.status]}`}>
+                <span className={`absolute top-2 right-0.5 h-2 w-2 rounded-full ring-2 ring-paper sm:right-1.5 ${syncKleur}`} title={`Cloud: ${STATUS_TEKST[cloud.status]}`}>
                   <span className="sr-only">Cloud: {STATUS_TEKST[cloud.status]}</span>
                 </span>
               )}
@@ -72,12 +72,13 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
               type="button"
               aria-label="Nieuw project"
               onClick={() => ga('/nieuw')}
-              className="ml-0.5 grid h-11 w-11 place-items-center rounded-xl bg-ink text-sand-50 shadow-[0_6px_18px_-10px_rgba(43,38,32,.7)] active:scale-95 sm:hidden"
+              className="ml-0.5 grid h-11 w-11 place-items-center rounded-xl bg-gold-400 text-ink shadow-[0_6px_18px_-10px_rgba(138,91,0,.75)] ring-1 ring-inset ring-gold-500/40 active:scale-95 sm:hidden"
             >
               <Plus className="h-5 w-5" />
             </button>
           </nav>
         </div>
+        <div className="duimstok" aria-hidden="true" />
       </header>
       <OpslagWaarschuwing />
       <BeoordeelDialoog />

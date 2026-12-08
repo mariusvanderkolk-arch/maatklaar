@@ -3,11 +3,12 @@ import { createPortal } from 'react-dom'
 import { Check, ChevronDown, CircleCheck, Info, X } from 'lucide-react'
 import { getal, leesGetal } from '../lib/format'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'gold' | 'danger'
+type Variant = 'primary' | 'dark' | 'secondary' | 'ghost' | 'gold' | 'danger'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-ink text-sand-50 hover:bg-[#3a332b] shadow-[0_6px_18px_-10px_rgba(43,38,32,.7)]',
-  gold: 'bg-gradient-to-b from-gold-300 to-gold-400 text-ink hover:from-gold-300 hover:to-gold-500 shadow-[0_6px_18px_-10px_rgba(156,123,67,.8)] ring-1 ring-inset ring-gold-500/30',
+  primary: 'bg-gold-400 font-semibold text-ink hover:bg-gold-300 shadow-[0_6px_18px_-10px_rgba(138,91,0,.75)] ring-1 ring-inset ring-gold-500/40',
+  dark: 'bg-ink text-white hover:bg-[#1d3a56] shadow-[0_6px_18px_-10px_rgba(18,38,58,.7)]',
+  gold: 'bg-gold-400 font-semibold text-ink hover:bg-gold-300 shadow-[0_6px_18px_-10px_rgba(138,91,0,.75)] ring-1 ring-inset ring-gold-500/40',
   secondary: 'bg-paper text-ink ring-1 ring-inset ring-sand-400/80 hover:bg-sand-50 hover:ring-gold-400',
   ghost: 'text-ink-soft hover:bg-sand-200/60 hover:text-ink',
   danger: 'text-rust hover:bg-rust/10',

@@ -31,7 +31,7 @@ export const vergelijkPagina = {
   meta: `Offerte-app voor aannemers kiezen? Maatklaar, Bouwo, Vakpilot en Vastlegg naast elkaar: prijs, opmeten, plattegrond, digitaal tekenen, opleverrapport en aanvraagformulier. Gecontroleerd op ${GECONTROLEERD}.`,
   h1: 'Maatklaar vergeleken met Bouwo, Vakpilot en Vastlegg',
   kruimel: [['Vergelijking']],
-  inhoud: `<style>.tabel{overflow-x:auto;margin:20px 0;-webkit-overflow-scrolling:touch}.tabel table{border-collapse:collapse;min-width:640px;font-size:.92rem;background:#fff;border-radius:12px}.tabel th,.tabel td{padding:10px 12px;border-bottom:1px solid #e3d9cc;text-align:left;vertical-align:top}.tabel thead th{background:#2B2623;color:#F5EFE6}.tabel tbody th{font-weight:600;min-width:150px}.nv{color:#7A6F66}.klein{font-size:.85rem;color:#7A6F66}</style>
+  inhoud: `<style>.tabel{overflow-x:auto;margin:20px 0;-webkit-overflow-scrolling:touch}.tabel table{border-collapse:collapse;min-width:640px;font-size:.92rem;background:#fff;border-radius:12px}.tabel th,.tabel td{padding:10px 12px;border-bottom:1px solid #DDD6C6;text-align:left;vertical-align:top}.tabel thead th{background:#12263A;color:#fff}.tabel tbody th{font-weight:600;min-width:150px}.nv{color:#566879}.klein{font-size:.85rem;color:#566879}</style>
 <p class="lead">Er zijn steeds meer apps voor aannemers en vakmensen om offertes, meerwerk en facturen te maken. Ze lijken op elkaar, maar ze zijn voor verschillende bedrijven gemaakt. Hieronder staan vier Nederlandse apps naast elkaar, met alleen wat de aanbieders zelf op hun website zetten.</p>
 ${tabel}
 <h2>Waar Maatklaar sterk in is</h2>

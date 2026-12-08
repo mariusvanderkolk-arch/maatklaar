@@ -1,15 +1,16 @@
 import { SnelstartKnop } from '../components/Snelstart'
+import { ProefKnop } from '../components/ProefKnop'
 import { VeiligVideo } from '../components/VeiligVideo'
 import { VEILIG_PUNTEN } from '../lib/veiligheid'
 import { Welkom } from '../components/Welkom'
 import { HeroDemo } from '../components/HeroDemo'
 import { HuisIllustratie } from '../components/HuisIllustratie'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { OpvolgBadge } from '../components/OpvolgBadge'
 import { ReviewsBlok } from '../components/Beoordeel'
 import { reviewDialoog, reviewStatus } from '../lib/reviews'
 import { Verhuiskaart } from '../components/Verhuiskaart'
-import { ArrowRight, Calculator, Camera, ChevronRight, ClipboardList, FileText, MapPin, PenLine, Ruler, PlayCircle, Plus, ShoppingCart, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Calculator, Camera, ChevronRight, FileText, MapPin, PenLine, Ruler, PlayCircle, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import { KopieerProjectKnop } from '../components/KopieerProject'
 import { Badge, Button, Eyebrow, Notice } from '../components/ui'
 import { APP_VERSIE_KORT } from '../lib/versie'
@@ -32,12 +33,6 @@ const HERO_STAPPEN = [
   { icon: PenLine, titel: 'Klant tekent', tekst: 'via WhatsApp, op zijn eigen telefoon' },
 ]
 
-const STAPPEN = [
-  { icon: ClipboardList, titel: 'Project', tekst: 'Klant en werkzaamheden vastleggen' },
-  { icon: Camera, titel: 'Opmeten', tekst: "Foto's en maten van de ruimte" },
-  { icon: Calculator, titel: 'Berekening', tekst: 'Oppervlakken en materialen' },
-  { icon: ShoppingCart, titel: 'Inkooplijst', tekst: 'Met je eigen prijslijst' },
-]
 
 
 function useGrootScherm() {
@@ -55,43 +50,34 @@ function useGrootScherm() {
 export function Home() {
   const projecten = useProjecten()
   const groot = useGrootScherm()
-  const heroVideo = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    // Op telefoons: eerst de poster, de video pas starten als de pagina geladen en rustig is.
-    const v = heroVideo.current
-    if (!v || groot || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    let klaar = false
-    const start = () => { if (klaar) return; klaar = true; v.preload = 'auto'; v.play().catch(() => {}) }
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
-    const naLaden = () => (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200))
-    if (document.readyState === 'complete') naLaden()
-    else window.addEventListener('load', naLaden, { once: true })
-    return () => window.removeEventListener('load', naLaden)
-  }, [groot])
   const gesorteerd = [...projecten].sort((a, b) => b.updatedAt - a.updatedAt)
   const bk = backupStatus.use()
   const cloud = useCloud()
   const [hintWeg, setHintWeg] = useState(() => Number(opslag.getItem(sleutel('apparaat-hint:v1')) || 0) > Date.now())
   const [vraagReview, setVraagReview] = useState(() => reviewStatus.moetVragen())
   const herinner = backupHerinnering({ projecten, laatsteBackup: bk.laatste, gesnoozed: bk.later })
+  const foto = (naam: string) => ({
+    src: `${import.meta.env.BASE_URL}foto/${naam}-1000.webp`,
+    srcSet: `${import.meta.env.BASE_URL}foto/${naam}-640.webp 640w, ${import.meta.env.BASE_URL}foto/${naam}-1000.webp 1000w`,
+  })
   return (
     <div className="bg-grain">
-      <div className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
+      <div className="mx-auto max-w-6xl px-4 pt-4 pb-16 sm:px-6 sm:pt-8">
         {/* Hero */}
-        <section className="card relative overflow-hidden">
-          <div className="relative grid lg:grid-cols-[1.15fr_1fr]">
-            <div className="relative z-10 self-center px-6 pt-8 pb-8 sm:px-10 sm:pt-12 lg:pb-12">
-              <Eyebrow>Offerte-app voor aannemers en vakmensen</Eyebrow>
-              <h1 className="mt-3 text-[2rem] leading-[1.08] font-semibold text-ink sm:text-[3rem]">
-                Maak bij de klant een offerte in <span className="text-gold-600 italic">5 minuten</span> en laat hem direct tekenen via WhatsApp.
+        <section className="card relative overflow-hidden" aria-labelledby="hero-titel">
+          <div className="grid lg:grid-cols-[1.05fr_1fr]">
+            <div className="order-2 self-center px-6 pt-6 pb-7 sm:px-10 sm:pt-10 lg:order-1 lg:pb-12">
+              <Eyebrow>Gratis offerte-app voor aannemers en vakmensen</Eyebrow>
+              <h1 id="hero-titel" className="mt-3 text-[2rem] leading-[1.06] font-extrabold text-balance text-ink sm:text-[2.9rem]">
+                Bij de klant opmeten. <mark className="rounded-md bg-gold-300 px-1.5 text-ink [box-decoration-break:clone]">Offerte klaar in 5 minuten.</mark>
               </h1>
-              <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-ink-soft" data-testid="hero-flow">
-                Opmeten <span aria-hidden="true">→</span> berekening <span aria-hidden="true">→</span> offerte <span aria-hidden="true">→</span> handtekening. Alles op je telefoon.
+              <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-ink-soft" data-testid="hero-flow">
+                Jij meet op, Maatklaar rekent materialen en prijs uit en je klant tekent via WhatsApp op zijn eigen telefoon. Gewoon op locatie, zonder gedoe achter de computer.
               </p>
-              <ol className="mt-5 grid gap-2.5" aria-label="Zo werkt het">
+              <ol className="mt-5 hidden gap-2.5 sm:grid" aria-label="Zo werkt het">
                 {HERO_STAPPEN.map((st, i) => (
                   <li key={st.titel} className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-700 ring-1 ring-gold-200">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-300 text-ink">
                       <st.icon className="h-5 w-5" />
                     </span>
                     <span className="text-[0.95rem] leading-snug text-ink">
@@ -101,106 +87,101 @@ export function Home() {
                 ))}
               </ol>
               <div className="mt-6 flex flex-wrap gap-2.5">
-                <SnelstartKnop className="w-full sm:w-auto" label="Probeer gratis je eerste offerte" />
+                <ProefKnop className="w-full sm:w-auto" />
               </div>
-              <p className="mt-2.5 text-[0.85rem] text-ink-muted" data-testid="hero-gerust">Gratis · geen account nodig</p>
+              <p className="mt-2.5 text-[0.85rem] text-ink-muted" data-testid="hero-gerust">Gratis · geen account nodig · je ziet direct een voorbeeld-offerte</p>
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-0">
-                <Button size="md" variant="ghost" className="lg:hidden -ml-3" icon={<Ruler className="h-4.5 w-4.5" />} onClick={() => document.getElementById('probeer-plattegrond')?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })} data-testid="naar-demo">
-                  Probeer de plattegrond
-                </Button>
-                <Button size="md" variant="ghost" className="max-lg:-ml-3 lg:-ml-3" icon={<PlayCircle className="h-4.5 w-4.5" />} onClick={() => ga('/demo')} data-testid="demo-knop">
+                <SnelstartKnop className="-ml-3" soort="eigen" />
+                <Button size="md" variant="ghost" className="-ml-3 sm:ml-0" icon={<PlayCircle className="h-4.5 w-4.5" />} onClick={() => ga('/demo')} data-testid="demo-knop">
                   Bekijk hoe het werkt
                 </Button>
-                <Button size="md" variant="ghost" className="max-sm:hidden" icon={<Plus className="h-4.5 w-4.5" />} onClick={() => ga('/nieuw')}>
-                  Nieuw project starten
-                </Button>
-              </div>
-              {gesorteerd[0] && (
-                <button type="button" onClick={() => ga(`/project/${gesorteerd[0].id}/berekening`)} className="mt-3 text-sm font-medium text-ink-soft underline underline-offset-4 hover:text-ink">
-                  Of bekijk eerst een voorbeeldproject
-                </button>
-              )}
-            </div>
-            {groot && (
-              <div className="relative hidden border-l border-sand-200 bg-[#f7f0de] lg:block">
-                <HeroDemo />
-              </div>
-            )}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden lg:pointer-events-auto lg:relative lg:inset-auto lg:min-h-[360px] lg:border-l lg:border-sand-200">
-              <div className="absolute inset-0 opacity-[0.15] [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_62%,black_76%,transparent_88%)] lg:opacity-100 lg:[mask-image:none] lg:bg-[#f7f0de]">
-              <div className="absolute inset-0 lg:inset-[5%]" data-hero-compact>
-              <img src={`${import.meta.env.BASE_URL}hero-loop-poster.webp`} alt="" width={600} height={634} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain object-bottom lg:object-contain lg:object-center" />
-              <video
-                ref={heroVideo}
-                className="absolute inset-0 h-full w-full object-contain object-bottom motion-reduce:hidden lg:object-contain lg:object-center"
-                autoPlay={groot}
-                muted
-                loop
-                playsInline
-                preload={groot ? 'metadata' : 'none'}
-                poster={`${import.meta.env.BASE_URL}hero-loop-poster.webp`}
-              >
-                <source src={`${import.meta.env.BASE_URL}hero-loop.webm`} type="video/webm" />
-                <source src={`${import.meta.env.BASE_URL}hero-loop.mp4`} type="video/mp4" />
-              </video>
-              </div>
-              </div>
-              <div className="absolute inset-x-0 top-[24%] px-10 opacity-[0.06] lg:hidden" data-woordmerk>
-                <svg viewBox="0 0 1000 230" className="block w-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-                  <text x="500" y="182" textAnchor="middle" textLength="760" lengthAdjust="spacingAndGlyphs" fill="#2b2620" fontFamily="'Cormorant Garamond', Georgia, serif" fontWeight="600" fontSize="195">
-                    Maatklaar
-                  </text>
-                </svg>
               </div>
             </div>
+            <figure className="relative order-1 h-44 sm:h-72 lg:order-2 lg:h-auto lg:min-h-[460px]" data-testid="hero-foto">
+              <img
+                {...foto('hero-vakman')}
+                sizes="(min-width: 1024px) 560px, 100vw"
+                width={1000}
+                height={750}
+                alt="Een vakman meet de muur van een badkamer in terwijl hij zijn telefoon vasthoudt"
+                fetchPriority="high"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-[35%_40%]"
+              />
+              <figcaption className="absolute right-2.5 bottom-2.5 rounded-md bg-ink/75 px-2 py-0.5 text-[0.68rem] text-white">Illustratiefoto (AI)</figcaption>
+            </figure>
           </div>
-          <ol className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-sand-200 px-6 py-6 sm:px-10 md:grid-cols-4">
-            {STAPPEN.map((s, i) => (
-              <li key={s.titel} className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-700 ring-1 ring-gold-200">
-                  <s.icon className="h-4 w-4" />
+          <div className="duimstok" aria-hidden="true" />
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-4 px-6 py-5 sm:px-10 md:grid-cols-4" aria-label="Waar je op kunt rekenen">
+            {[
+              { icon: Sparkles, t: 'Gratis', b: 'Beginnen kost niets' },
+              { icon: ShieldCheck, t: 'Geen account nodig', b: 'Gegevens blijven op je toestel' },
+              { icon: Calculator, t: 'Jouw prijzen', b: 'Eigen prijslijst en logo op de offerte' },
+              { icon: Camera, t: 'Op je telefoon', b: 'In de browser, zonder installatie' },
+            ].map((x) => (
+              <li key={x.t} className="flex items-start gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-700 ring-1 ring-gold-300">
+                  <x.icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">
-                    <span className="mr-1 text-gold-600">{i + 1}.</span>
-                    {s.titel}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-snug text-ink-muted">{s.tekst}</p>
+                  <p className="text-sm font-semibold text-ink">{x.t}</p>
+                  <p className="mt-0.5 text-xs leading-snug text-ink-muted">{x.b}</p>
                 </div>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
-        {!groot && (
-          <section id="probeer-plattegrond" className="card mt-6 scroll-mt-20 bg-[#f7f0de] p-5 lg:hidden" aria-label="Probeer de plattegrond">
-            <HeroDemo compact />
-          </section>
-        )}
+
         <div className="mt-6 empty:hidden">
-          <Verhuiskaart />
           <Welkom />
         </div>
 
+        {/* Probeer het zelf */}
+        <section id="probeer-plattegrond" className="mt-8 scroll-mt-20" aria-labelledby="probeer-titel">
+          <div className="grid gap-5 lg:grid-cols-[1fr_1.05fr] lg:items-stretch">
+            <div className="flex flex-col justify-center">
+              <Eyebrow>Probeer het zelf</Eyebrow>
+              <h2 id="probeer-titel" className="mt-2 text-[1.6rem] leading-tight font-extrabold text-balance text-ink sm:text-[2rem]">Verschuif een maat en zie de badkamer meebewegen</h2>
+              <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-ink-soft">Zo voelt Maatklaar op locatie: jij geeft de maten, de app doet de rest. Tik op + of − en kijk wat er met de oppervlakken gebeurt.</p>
+              <figure className="relative mt-5 hidden overflow-hidden rounded-2xl ring-1 ring-sand-300 lg:block">
+                <img {...foto('klant-tekent')} sizes="520px" width={1000} height={750} alt="Een vakman laat een stel in de keuken de offerte op zijn telefoon zien" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+                <figcaption className="absolute right-2.5 bottom-2.5 rounded-md bg-ink/75 px-2 py-0.5 text-[0.68rem] text-white">Illustratiefoto (AI)</figcaption>
+              </figure>
+            </div>
+            <div className="card bg-gold-100/60 p-1 sm:p-2">
+              <HeroDemo compact={!groot} />
+            </div>
+          </div>
+        </section>
+
         {/* Waarom Maatklaar */}
         <section className="mt-8" aria-labelledby="waarom-titel" data-waarom>
-          <div className="card p-5 sm:p-8">
-            <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-gold-700">Waarom Maatklaar</p>
-            <h2 id="waarom-titel" className="mt-1 text-xl font-semibold text-ink">Gemaakt voor de vakman op locatie, niet voor achter het bureau</h2>
-            <ul className="mt-5 grid gap-5 sm:grid-cols-3">
-              {[
-                { t: 'Eén flow, bij de klant', b: 'Opmeten, berekenen en offerte maken in één keer op je telefoon. Geen Excel-sheet, losse notities of foto’s in WhatsApp die je ’s avonds nog moet uitzoeken.' },
-                { t: 'Jouw prijzen, jouw offerte', b: 'Geen algemene rekenhulp met gemiddelde bedragen: Maatklaar rekent met je eigen prijslijst en zet je eigen logo op de offerte.' },
-                { t: 'Akkoord via WhatsApp', b: 'De klant opent de offerte op zijn telefoon en tekent direct. Geen zware software, installatie of cursus nodig. Gratis te proberen.' },
-              ].map((x) => (
-                <li key={x.t}>
-                  <p className="font-semibold text-ink">{x.t}</p>
-                  <p className="mt-1 text-[0.92rem] leading-snug text-ink-soft">{x.b}</p>
-                </li>
-              ))}
-            </ul>
-            <a href={`${import.meta.env.BASE_URL}zo-ziet-maatklaar-eruit/`} className="mt-5 inline-block text-sm font-medium text-gold-700 underline underline-offset-2 hover:text-ink">
-              Bekijk hoe Maatklaar eruitziet
-            </a>
+          <div className="card overflow-hidden">
+            <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
+              <figure className="relative h-56 lg:h-auto lg:min-h-[380px]">
+                <img {...foto('op-locatie')} sizes="(min-width: 1024px) 420px, 100vw" width={1000} height={750} alt="Een aannemer checkt op locatie tevreden zijn telefoon in een woonkamer die wordt verbouwd" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[40%_30%]" />
+                <figcaption className="absolute right-2.5 bottom-2.5 rounded-md bg-ink/75 px-2 py-0.5 text-[0.68rem] text-white">Illustratiefoto (AI)</figcaption>
+              </figure>
+              <div className="p-5 sm:p-8">
+                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-gold-700">Waarom Maatklaar</p>
+                <h2 id="waarom-titel" className="mt-1 text-[1.5rem] leading-tight font-extrabold text-balance text-ink">Gemaakt voor de vakman op locatie, niet voor achter het bureau</h2>
+                <ul className="mt-5 grid gap-5">
+                  {[
+                    { t: 'Eén flow, bij de klant', b: 'Opmeten, berekenen en offerte maken in één keer op je telefoon. Geen Excel-sheet, losse notities of foto’s in WhatsApp die je ’s avonds nog moet uitzoeken.' },
+                    { t: 'Jouw prijzen, jouw offerte', b: 'Geen algemene rekenhulp met gemiddelde bedragen: Maatklaar rekent met je eigen prijslijst en zet je eigen logo op de offerte.' },
+                    { t: 'Akkoord via WhatsApp', b: 'De klant opent de offerte op zijn telefoon en tekent direct. Geen zware software, installatie of cursus nodig. Gratis te proberen.' },
+                  ].map((x) => (
+                    <li key={x.t} className="border-l-4 border-gold-400 pl-4">
+                      <p className="font-semibold text-ink">{x.t}</p>
+                      <p className="mt-1 text-[0.92rem] leading-snug text-ink-soft">{x.b}</p>
+                    </li>
+                  ))}
+                </ul>
+                <a href={`${import.meta.env.BASE_URL}zo-ziet-maatklaar-eruit/`} className="mt-5 inline-block text-sm font-semibold text-ink underline decoration-gold-400 decoration-[3px] underline-offset-4 hover:decoration-gold-500">
+                  Bekijk hoe Maatklaar eruitziet
+                </a>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -253,7 +234,8 @@ export function Home() {
           </div>
         </section>
 
-        {/* Nieuw in deze versie */}
+        {/* Nieuw in deze versie: alleen voor wie al eigen projecten heeft; nieuwe bezoekers hebben dit niet nodig */}
+        {projecten.some((x) => !x.voorbeeld) && (
         <section className="mt-10">
           <div className="card overflow-hidden">
             <div className="flex flex-col gap-4 bg-gradient-to-br from-gold-100/50 via-sand-50 to-paper px-5 py-5 sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-6">
@@ -282,6 +264,7 @@ export function Home() {
             </div>
           </div>
         </section>
+        )}
 
         <ReviewsBlok className="mt-10" />
 
@@ -383,6 +366,10 @@ export function Home() {
             </div>
           )}
         </section>
+        {/* Alleen relevant voor wie Maatklaar eerder op het oude adres gebruikte: onderaan, niet tussen hero en inhoud. */}
+        <div className="mt-10 empty:hidden">
+          <Verhuiskaart />
+        </div>
       </div>
     </div>
   )
