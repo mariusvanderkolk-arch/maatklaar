@@ -58,7 +58,7 @@ export function leesBackup(tekst: string): Backup {
     throw new Error('Dit bestand is geen geldige back-up (geen JSON).')
   }
   if (!isObj(j) || (j.app !== 'slimmer-wonen' && j.app !== 'maatklaar')) throw new Error('Dit is geen back-up van Maatklaar.')
-  if (j.type === 'prijzen') throw new Error('Dit is een prijzenbestand. Importeer het via Prijzen beheren.')
+  if (j.type === 'prijzen') throw new Error('Dit is een prijzenbestand. Importeer het via Mijn prijslijst.')
   if (j.type !== 'backup' || !Array.isArray(j.projecten)) throw new Error('Dit bestand bevat geen projecten.')
   if (typeof j.versie !== 'number' || j.versie > BACKUP_VERSIE) throw new Error('Deze back-up is gemaakt met een nieuwere versie van de app. Ververs de pagina en probeer opnieuw.')
 

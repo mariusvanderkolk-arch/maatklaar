@@ -229,7 +229,7 @@ function PrijsMelding({ status, projectId }: { status: PrijsStatus; projectId: s
   const totaal = status.eigen + status.voorbeeld
   if (status.eigen > 0 && status.voorbeeld === 0) {
     return (
-      <Notice tone="sage" title={`Eigen prijzen, bijgewerkt op ${status.laatstBijgewerkt ? datum(Date.parse(status.laatstBijgewerkt)) : 'onbekende datum'}`} action={knop('Prijzen beheren')}>
+      <Notice tone="sage" title={`Eigen prijzen, bijgewerkt op ${status.laatstBijgewerkt ? datum(Date.parse(status.laatstBijgewerkt)) : 'onbekende datum'}`} action={knop('Mijn prijslijst')}>
         Alle prijzen in deze inkooplijst heb je zelf ingevoerd.
       </Notice>
     )
