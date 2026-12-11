@@ -10,7 +10,7 @@ export const KRAAN_KLEUREN: { id: KraanKleur; naam: string; kleur: string; ruw: 
   { id: 'mat-zwart', naam: 'Mat zwart', kleur: '#1F1E1D', ruw: 0.55, metaal: 0.3 },
   { id: 'messing', naam: 'Geborsteld messing', kleur: '#C9A25E', ruw: 0.32, metaal: 1 },
   { id: 'goud', naam: 'Goud glans', kleur: '#D9B45C', ruw: 0.12, metaal: 1 },
-  { id: 'antraciet', naam: 'Gunmetal / antraciet', kleur: '#4A4744', ruw: 0.35, metaal: 0.9 },
+  { id: 'antraciet', naam: 'Gunmetal / antraciet', kleur: '#57524D', ruw: 0.3, metaal: 0.95 },
   { id: 'rvs', naam: 'Geborsteld RVS', kleur: '#B9BDC0', ruw: 0.34, metaal: 1 },
 ]
 
