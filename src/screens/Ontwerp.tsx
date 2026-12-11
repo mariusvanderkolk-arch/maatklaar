@@ -576,7 +576,7 @@ export function OntwerpScherm({ p }: { p: Project }) {
         {/* plattegrond of 3D */}
         <div
           ref={vak}
-          className="relative h-[58vh] max-h-[640px] min-h-[340px] overflow-hidden rounded-2xl bg-[#FBF8F2] shadow-[0_18px_40px_-28px_rgba(59,48,38,.55)] ring-1 ring-sand-300/80"
+          className="relative h-[58svh] max-h-[640px] min-h-[340px] overflow-hidden overscroll-contain rounded-2xl bg-[#FBF8F2] shadow-[0_18px_40px_-28px_rgba(59,48,38,.55)] ring-1 ring-sand-300/80"
         >
           {weergave === '2d' || !webgl ? (
             <>
