@@ -2,7 +2,7 @@
  * Prijslaag van Maatklaar: één eigen prijslijst per aannemer (één prijs per artikel).
  *
  * LET OP: er zijn géén live prijzen gekoppeld. De voorbeeldprijzen hieronder zijn richtprijzen
- * (incl. btw) om de werking te tonen. Eigen prijzen (Prijzen beheren) gaan altijd voor.
+ * (incl. btw) om de werking te tonen. Eigen prijzen (Mijn prijslijst) gaan altijd voor.
  */
 import type { BasisId, ProductId } from './calc'
 import { DETAIL_ARTIKELEN } from './artikelen'
@@ -134,7 +134,19 @@ export const voorbeeldPrijsBron: PrijsBron = {
 const PER_M2: ProductId[] = ['wandtegel', 'vloertegel', 'vv-mat', 'laminaat', 'pvc', 'pvc-plafond']
 const AANBOUW_M2: ProductId[] = ['aanbouw-grondwerk', 'aanbouw-vloer', 'aanbouw-gevel', 'aanbouw-isolatie', 'aanbouw-dakisolatie', 'aanbouw-dak', 'aanbouw-kozijn']
 const AANBOUW_M1: ProductId[] = ['aanbouw-fundering', 'aanbouw-daktrim', 'aanbouw-doorbraak']
-export const prijsEenheid = (id: ProductId) => (PER_M2.includes(id) || AANBOUW_M2.includes(id) ? 'm²' : AANBOUW_M1.includes(id) ? 'm¹' : id === 'waterleiding' ? 'm' : id === 'afvalverwerking' || id.startsWith('stort-') ? 'm³' : 'st.')
+const PER_M3: ProductId[] = ['afvalverwerking', 'stort-puin', 'stort-hout', 'stort-grond']
+export const prijsEenheid = (id: ProductId) =>
+  PER_M2.includes(id) || AANBOUW_M2.includes(id)
+    ? 'm²'
+    : AANBOUW_M1.includes(id)
+      ? 'm¹'
+      : id === 'waterleiding'
+        ? 'm'
+        : PER_M3.includes(id)
+          ? 'm³'
+          : id === 'stort-kca'
+            ? 'keer'
+            : 'st.'
 
 /**
  * Winkels uit het oude prijsmodel (tot versie 1.2 kon je per winkel prijzen invullen).

@@ -25,7 +25,7 @@ const BLOKKEN = [
     badge: <Badge tone="gold">Voorbeeld of eigen</Badge>,
     actie: (
       <Button size="sm" variant="secondary" className="mt-3" onClick={() => ga('/prijzen')}>
-        Prijzen beheren
+        Mijn prijslijst
       </Button>
     ),
     tekst:
@@ -41,7 +41,7 @@ const BLOKKEN = [
       </Button>
     ),
     tekst:
-      "Foto's maken en bewaren werkt altijd (verkleind, alleen op dit apparaat). Met een eigen API-sleutel (gratis te proberen met Google Gemini, of betaald bij OpenAI/xAI) kan een AI-model je foto's beoordelen: elementen herkennen, werkzaamheden voorstellen en maten schatten. Dat zijn suggesties die je zelf overneemt; maten die de AI schat zijn grof, dus meet altijd na. Foto's gaan alleen naar die dienst als jij op Analyseer drukt.",
+      "Foto's maken en bewaren werkt altijd (verkleind op dit apparaat; met een account ook als beveiligde back-up in de EU). Met een eigen API-sleutel (gratis te proberen met Google Gemini, of betaald bij OpenAI/xAI) kan een AI-model je foto's beoordelen: elementen herkennen, werkzaamheden voorstellen en maten schatten. Dat zijn suggesties die je zelf overneemt; maten die de AI schat zijn grof, dus meet altijd na. Foto's gaan alleen naar die dienst als jij op Analyseer drukt.",
   },
   {
     icon: ScanLine,
@@ -53,9 +53,9 @@ const BLOKKEN = [
   {
     icon: Database,
     titel: 'Jouw gegevens',
-    badge: <Badge tone="sage">Lokaal</Badge>,
+    badge: <Badge tone="sage">Jij kiest</Badge>,
     tekst:
-      "Projecten, foto's, prijzen en bedrijfsgegevens worden alleen op dit apparaat opgeslagen (in de browser). Zonder account gaat er niets naar een server, behalve foto's die jij zelf laat analyseren door de AI-dienst die je kiest. Wis je de browsergegevens, dan is alles weg: maak dus regelmatig een back-up via Instellingen → Back-up. Wil je je gegevens op al je apparaten? Log dan (optioneel) in onder Account: projecten, facturen, prijzen en bedrijfsgegevens worden dan gesynchroniseerd. Foto’s blijven op het apparaat.",
+      "Zonder account blijft alles op dit apparaat (in de browser) en gaat er niets naar een server van Maatklaar, behalve foto's die jij zelf laat analyseren door de AI-dienst die je kiest. Wis je de browsergegevens, dan is alles weg: maak dus regelmatig een back-up via Instellingen → Back-up. Log je optioneel in, dan worden projecten, facturen, klanten, prijzen en bedrijfsgegevens gesynchroniseerd en foto's als beveiligde back-up in de EU (Ierland) bewaard. Gedeelde offertes staan dan ook beveiligd in de EU, zodat de klant kan tekenen.",
     actie: (
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={() => ga('/instellingen/backup')}>
@@ -96,6 +96,17 @@ export function About() {
           </Card>
         ))}
       </div>
+      <Card className="mt-6 p-5 sm:p-6">
+        <p className="font-semibold">Wie maakt Maatklaar?</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+          Maatklaar wordt gemaakt door Marius, voor aannemers en klussers. Vragen, een fout gevonden of een idee? Tik op de gele hulpknop rechtsonder;
+          daar kun je direct een vraag stellen of een bericht sturen.
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+          Op dit moment is Maatklaar gratis met alle functies en zonder betaalgegevens. Komt er later een betaalde versie, dan blijven je bestaande
+          projecten en gegevens van jou.
+        </p>
+      </Card>
       <ReviewsBlok className="mt-6" />
       <Card className="mt-6 flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:text-left">
         <Star className="h-10 w-10 shrink-0 fill-gold-200 text-gold-500" />
@@ -136,7 +147,7 @@ export function About() {
         >
           Korte rondleiding opnieuw bekijken
         </button>
-        <p className="mt-3 text-xs text-ink-muted">Maatklaar versie {APP_VERSIE} · gegevens blijven op dit apparaat</p>
+        <p className="mt-3 text-xs text-ink-muted">Maatklaar versie {APP_VERSIE} · gemaakt door Marius · zonder account blijven gegevens op dit apparaat</p>
       </div>
     </div>
   )

@@ -45,7 +45,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
               Facturen
             </a>
             <a href="#/prijzen" aria-current={route.naam === 'prijzen' ? 'page' : undefined} className={link(route.naam === 'prijzen')}>
-              Prijzen
+              <span className="sm:hidden">Prijslijst</span>
+              <span className="hidden sm:inline">Mijn prijslijst</span>
             </a>
             <a href="#/over" aria-current={route.naam === 'over' ? 'page' : undefined} className={`${link(route.naam === 'over')} hidden sm:block`}>
               Over
@@ -122,7 +123,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
               Voorwaarden
             </a>
           </p>
-          <p>{TEST_MODUS ? 'Voorbeeldprijzen, tenzij je eigen prijzen invult · gegevens blijven op dit apparaat' : 'Gratis · vul je eigen prijzen in · gegevens blijven op dit apparaat'}</p>
+          <p>{TEST_MODUS ? 'Voorbeeldprijzen, tenzij je eigen prijzen invult · zonder account blijven gegevens op dit apparaat' : 'Gemaakt door Marius · nu gratis · zonder account blijven gegevens op dit apparaat'}</p>
         </div>
       </footer>
     </div>

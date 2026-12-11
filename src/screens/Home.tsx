@@ -3,6 +3,7 @@ import { ProefKnop } from '../components/ProefKnop'
 import { VeiligVideo } from '../components/VeiligVideo'
 import { VEILIG_PUNTEN } from '../lib/veiligheid'
 import { Welkom } from '../components/Welkom'
+import { GRATIS_UITLEG, LandingVertrouwen } from '../components/LandingVertrouwen'
 import { HeroDemo } from '../components/HeroDemo'
 import { VoorNaSlider } from '../components/marketing/VoorNaSlider'
 import { HuisIllustratie } from '../components/HuisIllustratie'
@@ -52,6 +53,7 @@ export function Home() {
   const projecten = useProjecten()
   const groot = useGrootScherm()
   const gesorteerd = [...projecten].sort((a, b) => b.updatedAt - a.updatedAt)
+  const heeftEigen = projecten.some((x) => !x.voorbeeld)
   const bk = backupStatus.use()
   const cloud = useCloud()
   const [hintWeg, setHintWeg] = useState(() => Number(opslag.getItem(sleutel('apparaat-hint:v1')) || 0) > Date.now())
@@ -61,6 +63,105 @@ export function Home() {
     src: `${import.meta.env.BASE_URL}foto/${naam}-1000.webp`,
     srcSet: `${import.meta.env.BASE_URL}foto/${naam}-640.webp 640w, ${import.meta.env.BASE_URL}foto/${naam}-1000.webp 1000w`,
   })
+  const projectenSectie = (
+    <section className="mt-12">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div>
+          <Eyebrow>Overzicht</Eyebrow>
+          <h2 className="mt-1.5 text-[2rem] leading-none font-semibold">Je projecten</h2>
+        </div>
+        {projecten.length > 0 && <p className="pb-1 text-sm text-ink-muted">{projecten.length} {projecten.length === 1 ? 'project' : 'projecten'}</p>}
+      </div>
+      {vraagReview && (
+        <Notice
+          className="mb-5"
+          title="Bevalt Maatklaar?"
+          action={
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" onClick={() => { reviewStatus.later(); setVraagReview(false) }}>
+                Later
+              </Button>
+              <Button size="sm" variant="primary" onClick={() => { reviewStatus.later(); setVraagReview(false); reviewDialoog.open() }}>
+                Beoordeel Maatklaar
+              </Button>
+            </div>
+          }
+        >
+          Je hebt al een paar offertes gemaakt. Wil je de app kort beoordelen? Dat kost een halve minuut.
+        </Notice>
+      )}
+      {herinner && (
+        <Notice
+          className="mb-5"
+          title={bk.laatste ? 'Tijd voor een nieuwe back-up' : 'Maak een back-up van je projecten'}
+          action={
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" onClick={() => backupStatus.set({ ...bk, later: Date.now() + 7 * 24 * 3600e3 })}>
+                Later
+              </Button>
+              <Button size="sm" variant="primary" onClick={() => ga('/instellingen/backup')}>
+                Back-up maken
+              </Button>
+            </div>
+          }
+        >
+          Je projecten staan alleen in deze browser. Met een back-upbestand raak je niets kwijt als je browsergegevens wist of van toestel wisselt.
+        </Notice>
+      )}
+      {!herinner && !hintWeg && !cloud.gebruiker && projecten.some((x) => !x.voorbeeld) && (
+        <Notice
+          className="mb-5"
+          title="Je gegevens staan alleen op dit apparaat"
+          action={
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="ghost" onClick={() => { opslag.setItem(sleutel('apparaat-hint:v1'), String(Date.now() + 30 * 24 * 3600e3)); setHintWeg(true) }}>
+                Begrepen
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => ga('/instellingen/backup')}>
+                Back-up maken
+              </Button>
+              <Button size="sm" variant="primary" onClick={() => ga('/account')}>
+                Inloggen
+              </Button>
+            </div>
+          }
+        >
+          <span data-testid="apparaat-hint">
+            Projecten en foto's staan nu alleen in deze browser. Wis je je browsergegevens of raak je je telefoon kwijt, dan zijn ze weg. Log in om ze (ook foto's) veilig in je account te bewaren, of maak een back-up.
+            {typeof navigator !== 'undefined' && iosZonderBeginscherm(navigator.userAgent, (navigator as { standalone?: boolean }).standalone === true) && ' Op iPhone: zet de app op je beginscherm, anders kan Safari je gegevens na een tijd wissen.'}
+          </span>
+        </Notice>
+      )}
+      {gesorteerd.length === 0 ? (
+        <LeegOverzicht />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {gesorteerd.map((p) => (
+            <ProjectKaart key={p.id} p={p} />
+          ))}
+          <button
+            type="button"
+            onClick={() => ga('/nieuw')}
+            className="group flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sand-400/80 text-ink-muted transition hover:border-gold-400 hover:bg-paper/60 hover:text-ink"
+          >
+            {gesorteerd.every((p) => p.voorbeeld) ? (
+              <>
+                <HuisIllustratie className="h-auto w-full max-w-[260px]" />
+                <span className="flex items-center gap-1.5 text-sm font-medium"><Plus className="h-4 w-4 text-gold-600" /> Start je eerste eigen project</span>
+              </>
+            ) : (
+              <>
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-paper ring-1 ring-sand-300 transition group-hover:ring-gold-300">
+                  <Plus className="h-5 w-5 text-gold-600" />
+                </span>
+                <span className="text-sm font-medium">Nieuw project starten</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
+    </section>
+  )
   return (
     <div className="bg-grain">
       <div className="mx-auto max-w-6xl px-4 pt-4 pb-16 sm:px-6 sm:pt-8">
@@ -70,10 +171,10 @@ export function Home() {
             <div className="order-2 self-center px-6 pt-6 pb-7 sm:px-10 sm:pt-10 lg:order-1 lg:pb-12">
               <Eyebrow>Gratis offerte-app voor aannemers en vakmensen</Eyebrow>
               <h1 id="hero-titel" className="mt-3 text-[2rem] leading-[1.06] font-extrabold text-balance text-ink sm:text-[2.9rem]">
-                Bij de klant opmeten. <mark className="rounded-md bg-gold-300 px-1.5 text-ink [box-decoration-break:clone]">Offerte klaar in 5 minuten.</mark>
+                Bij de klant opmeten. <mark className="rounded-md bg-gold-300 px-1.5 text-ink [box-decoration-break:clone]">Eerste offerte in 5 minuten.</mark>
               </h1>
               <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-ink-soft" data-testid="hero-flow">
-                Jij meet op, Maatklaar rekent materialen en prijs uit en je klant tekent via WhatsApp op zijn eigen telefoon. Gewoon op locatie, zonder gedoe achter de computer.
+                Jij meet op, Maatklaar rekent materialen en prijs uit en je klant tekent via WhatsApp op zijn eigen telefoon. Daarna reken je met je eigen prijzen. Gewoon op locatie, zonder gedoe achter de computer.
               </p>
               <ol className="mt-5 hidden gap-2.5 sm:grid" aria-label="Zo werkt het">
                 {HERO_STAPPEN.map((st, i) => (
@@ -90,7 +191,9 @@ export function Home() {
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <ProefKnop className="w-full sm:w-auto" />
               </div>
-              <p className="mt-2.5 text-[0.85rem] text-ink-muted" data-testid="hero-gerust">Gratis · geen account nodig · je ziet direct een voorbeeld-offerte</p>
+              <p className="mt-2.5 max-w-md text-[0.85rem] leading-relaxed text-ink-muted" data-testid="hero-gerust">
+                Geen account nodig · je ziet direct een voorbeeld-offerte. {GRATIS_UITLEG}
+              </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-0">
                 <SnelstartKnop className="-ml-3" soort="eigen" />
                 <Button size="md" variant="ghost" className="-ml-3 sm:ml-0" icon={<PlayCircle className="h-4.5 w-4.5" />} onClick={() => ga('/demo')} data-testid="demo-knop">
@@ -115,8 +218,8 @@ export function Home() {
           <div className="duimstok" aria-hidden="true" />
           <ul className="grid grid-cols-2 gap-x-4 gap-y-4 px-6 py-5 sm:px-10 md:grid-cols-4" aria-label="Waar je op kunt rekenen">
             {[
-              { icon: Sparkles, t: 'Gratis', b: 'Beginnen kost niets' },
-              { icon: ShieldCheck, t: 'Geen account nodig', b: 'Gegevens blijven op je toestel' },
+              { icon: Sparkles, t: 'Nu gratis', b: 'Alle functies, geen betaalgegevens' },
+              { icon: ShieldCheck, t: 'Geen account nodig', b: 'Zonder account lokaal; delen of sync beveiligd in de EU' },
               { icon: Calculator, t: 'Jouw prijzen', b: 'Eigen prijslijst en logo op de offerte' },
               { icon: Camera, t: 'Op je telefoon', b: 'In de browser, zonder installatie' },
             ].map((x) => (
@@ -282,104 +385,14 @@ export function Home() {
 
         <ReviewsBlok className="mt-10" />
 
-        {/* Projecten */}
-        <section className="mt-12">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <div>
-              <Eyebrow>Overzicht</Eyebrow>
-              <h2 className="mt-1.5 text-[2rem] leading-none font-semibold">Je projecten</h2>
-            </div>
-            {projecten.length > 0 && <p className="pb-1 text-sm text-ink-muted">{projecten.length} {projecten.length === 1 ? 'project' : 'projecten'}</p>}
-          </div>
-          {vraagReview && (
-            <Notice
-              className="mb-5"
-              title="Bevalt Maatklaar?"
-              action={
-                <div className="flex gap-2">
-                  <Button size="sm" variant="ghost" onClick={() => { reviewStatus.later(); setVraagReview(false) }}>
-                    Later
-                  </Button>
-                  <Button size="sm" variant="primary" onClick={() => { reviewStatus.later(); setVraagReview(false); reviewDialoog.open() }}>
-                    Beoordeel Maatklaar
-                  </Button>
-                </div>
-              }
-            >
-              Je hebt al een paar offertes gemaakt. Wil je de app kort beoordelen? Dat kost een halve minuut.
-            </Notice>
-          )}
-          {herinner && (
-            <Notice
-              className="mb-5"
-              title={bk.laatste ? 'Tijd voor een nieuwe back-up' : 'Maak een back-up van je projecten'}
-              action={
-                <div className="flex gap-2">
-                  <Button size="sm" variant="ghost" onClick={() => backupStatus.set({ ...bk, later: Date.now() + 7 * 24 * 3600e3 })}>
-                    Later
-                  </Button>
-                  <Button size="sm" variant="primary" onClick={() => ga('/instellingen/backup')}>
-                    Back-up maken
-                  </Button>
-                </div>
-              }
-            >
-              Je projecten staan alleen in deze browser. Met een back-upbestand raak je niets kwijt als je browsergegevens wist of van toestel wisselt.
-            </Notice>
-          )}
-          {!herinner && !hintWeg && !cloud.gebruiker && projecten.some((x) => !x.voorbeeld) && (
-            <Notice
-              className="mb-5"
-              title="Je gegevens staan alleen op dit apparaat"
-              action={
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="ghost" onClick={() => { opslag.setItem(sleutel('apparaat-hint:v1'), String(Date.now() + 30 * 24 * 3600e3)); setHintWeg(true) }}>
-                    Begrepen
-                  </Button>
-                  <Button size="sm" variant="secondary" onClick={() => ga('/instellingen/backup')}>
-                    Back-up maken
-                  </Button>
-                  <Button size="sm" variant="primary" onClick={() => ga('/account')}>
-                    Inloggen
-                  </Button>
-                </div>
-              }
-            >
-              <span data-testid="apparaat-hint">
-                Projecten en foto's staan nu alleen in deze browser. Wis je je browsergegevens of raak je je telefoon kwijt, dan zijn ze weg. Log in om ze (ook foto's) veilig in je account te bewaren, of maak een back-up.
-                {typeof navigator !== 'undefined' && iosZonderBeginscherm(navigator.userAgent, (navigator as { standalone?: boolean }).standalone === true) && ' Op iPhone: zet de app op je beginscherm, anders kan Safari je gegevens na een tijd wissen.'}
-              </span>
-            </Notice>
-          )}
-          {gesorteerd.length === 0 ? (
-            <LeegOverzicht />
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {gesorteerd.map((p) => (
-                <ProjectKaart key={p.id} p={p} />
-              ))}
-              <button
-                type="button"
-                onClick={() => ga('/nieuw')}
-                className="group flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sand-400/80 text-ink-muted transition hover:border-gold-400 hover:bg-paper/60 hover:text-ink"
-              >
-                {gesorteerd.every((p) => p.voorbeeld) ? (
-                  <>
-                    <HuisIllustratie className="h-auto w-full max-w-[260px]" />
-                    <span className="flex items-center gap-1.5 text-sm font-medium"><Plus className="h-4 w-4 text-gold-600" /> Start je eerste eigen project</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-paper ring-1 ring-sand-300 transition group-hover:ring-gold-300">
-                      <Plus className="h-5 w-5 text-gold-600" />
-                    </span>
-                    <span className="text-sm font-medium">Nieuw project starten</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-        </section>
+        {heeftEigen ? (
+          <>
+            {projectenSectie}
+            <LandingVertrouwen />
+          </>
+        ) : (
+          <LandingVertrouwen />
+        )}
         {/* Alleen relevant voor wie Maatklaar eerder op het oude adres gebruikte: onderaan, niet tussen hero en inhoud. */}
         <div className="mt-10 empty:hidden">
           <Verhuiskaart />

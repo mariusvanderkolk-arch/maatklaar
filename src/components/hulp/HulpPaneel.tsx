@@ -40,7 +40,7 @@ const CHIPS: [string, string][] = [
 const CONTACT_MAIL = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) ?? ''
 
 const SCHERM: Record<string, string> = {
-  home: 'Projecten (start)', nieuw: 'Nieuw project', bewerken: 'Project bewerken', prijzen: 'Prijzen', instellingen: 'Instellingen',
+  home: 'Projecten (start)', nieuw: 'Nieuw project', bewerken: 'Project bewerken', prijzen: 'Mijn prijslijst', instellingen: 'Instellingen',
   facturen: 'Facturen', factuur: 'Factuur', account: 'Account', privacy: 'Privacy', over: 'Over de app', abonnement: 'Abonnement',
 }
 const schermNaam = (r: Route) => (r.naam === 'project' ? `Project, stap ${r.stap}` : SCHERM[r.naam] ?? r.naam)
