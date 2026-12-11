@@ -17,19 +17,19 @@ const M = 0.01 // cm → m
 function maakMaterialen() {
   const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o)
   return {
-    keramiek: new THREE.MeshPhysicalMaterial({ color: '#FBFAF7', roughness: 0.22, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.12 }),
+    keramiek: new THREE.MeshPhysicalMaterial({ color: '#FBFAF7', roughness: 0.16, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.08, envMapIntensity: 1.15 }),
     water: new THREE.MeshPhysicalMaterial({ color: '#E3EDF1', roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 }),
     goud: std({ color: '#C9A25E', metalness: 1, roughness: 0.28 }),
-    chroom: std({ color: '#E4E7EA', metalness: 1, roughness: 0.12 }),
-    glas: new THREE.MeshPhysicalMaterial({ color: '#E6F0F3', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }),
-    spiegel: std({ color: '#EEF3F5', metalness: 0.85, roughness: 0.07, emissive: '#7F8E96', emissiveIntensity: 0.35 }),
+    chroom: std({ color: '#E4E7EA', metalness: 1, roughness: 0.08, envMapIntensity: 1.25 }),
+    glas: new THREE.MeshPhysicalMaterial({ color: '#E6F0F3', metalness: 0, roughness: 0.03, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 }),
+    spiegel: std({ color: '#EEF3F5', metalness: 0.95, roughness: 0.05, emissive: '#7F8E96', emissiveIntensity: 0.3, envMapIntensity: 1.3 }),
     front: std({ color: '#E3DACB', roughness: 0.62 }),
     plint: std({ color: '#5E554D', roughness: 0.8 }),
     zwartGlas: new THREE.MeshPhysicalMaterial({ color: '#141312', roughness: 0.08, metalness: 0.1, clearcoat: 1 }),
-    antraciet: std({ color: '#3F3B38', metalness: 0.4, roughness: 0.45 }),
+    antraciet: std({ color: '#45413E', metalness: 0.65, roughness: 0.38, envMapIntensity: 1.1 }),
     radiatorWit: std({ color: '#F6F4F0', roughness: 0.35 }),
     deur: std({ color: '#F6F2EB', roughness: 0.48 }),
-    staal: std({ color: '#C9CDD0', metalness: 0.9, roughness: 0.3 }),
+    staal: std({ color: '#C9CDD0', metalness: 0.95, roughness: 0.24, envMapIntensity: 1.15 }),
     koelkast: std({ color: '#E9E2D6', roughness: 0.55 }),
     pleister: std({ color: PLEISTER, roughness: 0.92 }),
     wandRand: std({ color: '#E7DFD2', roughness: 0.9 }),
@@ -568,7 +568,7 @@ function bouwWanden(k: Kamer, o: Ontwerp, mat: Mats, renderer: THREE.WebGLRender
     if (k.tegelH > 0) banden.push([0, k.tegelH])
     else if (keuken && o.items.some((it) => ITEMS[it.type].groep === 'keuken' && wandVan(it, k) === s.wand)) banden.push([90, 145])
     const tex = wandTextuur(o.wand, s.len, H, banden, renderer, 11 + i * 7)
-    const binnen = new THREE.MeshStandardMaterial({ map: tex, roughness: kleurRuwheid(o.wand), metalness: 0 })
+    const binnen = new THREE.MeshPhysicalMaterial({ map: tex, roughness: kleurRuwheid(o.wand), metalness: 0, clearcoat: kleurRuwheid(o.wand) < 0.4 ? 0.45 : 0.12, clearcoatRoughness: 0.25, envMapIntensity: 0.9 })
     const mesh = new THREE.Mesh(geo, [binnen, mat.wandRand])
     mesh.receiveShadow = true
     mesh.castShadow = true
@@ -598,7 +598,7 @@ function bouwWanden(k: Kamer, o: Ontwerp, mat: Mats, renderer: THREE.WebGLRender
 }
 
 function kleurRuwheid(af: Afwerking) {
-  return af.kleur === 'marmer' || af.kleur === 'calacatta' || af.kleur === 'salie' || af.kleur === 'terracotta' ? 0.22 : af.kleur === 'eiken' ? 0.6 : 0.5
+  return af.kleur === 'marmer' || af.kleur === 'calacatta' || af.kleur === 'nero' || af.kleur === 'salie' || af.kleur === 'terracotta' || af.kleur === 'oudroze' || af.kleur === 'nachtblauw' || af.kleur === 'olijf' ? 0.2 : af.kleur === 'travertin' ? 0.34 : af.kleur === 'eiken' ? 0.6 : 0.46
 }
 
 // ——— viewer ——————————————————————————————————————————————————————
@@ -622,9 +622,9 @@ export function maakViewer(houder: HTMLElement): Viewer {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.86
+  renderer.toneMappingExposure = 0.92
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.domElement.style.display = 'block'
   renderer.domElement.style.width = '100%'
   renderer.domElement.style.height = '100%'
@@ -636,7 +636,7 @@ export function maakViewer(houder: HTMLElement): Viewer {
   const pmrem = new THREE.PMREMGenerator(renderer)
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
   scene.environment = env
-  scene.environmentIntensity = 0.45
+  scene.environmentIntensity = 0.55
 
   const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 100)
   const controls = new OrbitControls(camera, renderer.domElement)
@@ -652,13 +652,17 @@ export function maakViewer(houder: HTMLElement): Viewer {
   const zon = new THREE.DirectionalLight('#FFF0DA', 1.7)
   zon.castShadow = true
   zon.shadow.mapSize.set(2048, 2048)
-  zon.shadow.radius = 5
+  zon.shadow.radius = 8
   zon.shadow.bias = -0.0004
   zon.shadow.normalBias = 0.02
   scene.add(zon)
   scene.add(zon.target)
   const binnenLicht = new THREE.PointLight('#FFE6C2', 0.9, 0, 2)
   scene.add(binnenLicht)
+  // warm invullicht tegenover de zon: haalt harde contrasten weg zoals plafondspots in een echte badkamer
+  const invul = new THREE.DirectionalLight('#FFE9CF', 0.45)
+  scene.add(invul)
+  scene.add(invul.target)
 
   // zachte schaduw op de 'tafel' rondom
   const grond = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: '#7A6A55', opacity: 0.12 }))
@@ -786,7 +790,7 @@ export function maakViewer(houder: HTMLElement): Viewer {
 
     // vloer
     const vloerTex = textuurVan(o.vloer, k.L, k.B, renderer, 7)
-    const vloer = new THREE.Mesh(new THREE.PlaneGeometry(L, B), new THREE.MeshStandardMaterial({ map: vloerTex, roughness: Math.min(0.85, kleurRuwheid(o.vloer) + 0.22), metalness: 0 }))
+    const vloer = new THREE.Mesh(new THREE.PlaneGeometry(L, B), new THREE.MeshPhysicalMaterial({ map: vloerTex, roughness: Math.min(0.8, kleurRuwheid(o.vloer) + 0.16), metalness: 0, clearcoat: kleurRuwheid(o.vloer) < 0.4 ? 0.55 : 0.15, clearcoatRoughness: 0.2, envMapIntensity: 0.95 }))
     vloer.rotation.x = -Math.PI / 2
     vloer.position.set(L / 2, 0, B / 2)
     vloer.receiveShadow = true
@@ -814,8 +818,8 @@ export function maakViewer(houder: HTMLElement): Viewer {
       const t = textuurVan({ kleur: fk.id === 'noten' ? 'notelaar' : 'eiken', formaat: 'plank', verband: 'recht' }, 120, 60, renderer, 4, 512)
       t.wrapS = t.wrapT = THREE.RepeatWrapping
       extraTex.push(t)
-      meubelMat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 })
-    } else meubelMat = new THREE.MeshStandardMaterial({ color: fk.kleur, roughness: 0.6 })
+      meubelMat = new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.9 })
+    } else meubelMat = new THREE.MeshPhysicalMaterial({ color: fk.kleur, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.9 })
     const tex = {
       meubel: meubelMat,
       hout: new THREE.MeshStandardMaterial({ map: houtTex, roughness: 0.55 }),
@@ -828,6 +832,19 @@ export function maakViewer(houder: HTMLElement): Viewer {
       scene.add(w.laag)
     }
     wandItems = []
+    // zachte contactschaduw onder vloeritems (goedkope AO): grondt objecten zoals in een render
+    const blobCanvas = document.createElement('canvas')
+    blobCanvas.width = blobCanvas.height = 128
+    const bctx = blobCanvas.getContext('2d')!
+    const grad = bctx.createRadialGradient(64, 64, 8, 64, 64, 64)
+    grad.addColorStop(0, 'rgba(60,48,36,0.34)')
+    grad.addColorStop(0.7, 'rgba(60,48,36,0.16)')
+    grad.addColorStop(1, 'rgba(60,48,36,0)')
+    bctx.fillStyle = grad
+    bctx.fillRect(0, 0, 128, 128)
+    const blobTex = new THREE.CanvasTexture(blobCanvas)
+    extraTex.push(blobTex)
+    const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })
     for (const it of o.items) {
       if (ITEMS[it.type].montage === 'in') continue
       const obj = bouwItem(it, mat, tex, san)
@@ -835,6 +852,14 @@ export function maakViewer(houder: HTMLElement): Viewer {
       obj.position.set(it.x * M, 0, it.y * M)
       obj.rotation.y = (-it.rot * Math.PI) / 180
       inhoud.add(obj)
+      if (ITEMS[it.type].z === 0 && it.type !== 'vloerkleed') {
+        const blob = new THREE.Mesh(new THREE.PlaneGeometry(it.w * M * 1.35, it.d * M * 1.35), blobMat)
+        blob.rotation.x = -Math.PI / 2
+        blob.rotation.z = (it.rot * Math.PI) / 180
+        blob.position.set(it.x * M, 0.003, it.y * M)
+        blob.renderOrder = 1
+        inhoud.add(blob)
+      }
       const plat = it.type === 'spiegel' || it.type === 'handdoekradiator' || it.type === 'radiator' || it.type === 'bovenkast'
       const w = plat ? wandVan(it, k) : null
       if (w) wandItems.push({ obj, wand: w })
@@ -855,6 +880,8 @@ export function maakViewer(houder: HTMLElement): Viewer {
     sc.far = 20
     sc.updateProjectionMatrix()
     binnenLicht.position.set(L / 2, k.H * M * 0.92, B / 2)
+    invul.position.set(L + r * 0.8, k.H * M * 1.6, -r * 0.6)
+    invul.target.position.set(L / 2, 0.4, B / 2)
     if (eerste) herstelCamera()
     vraagRender()
   }
@@ -902,7 +929,7 @@ export function maakViewer(houder: HTMLElement): Viewer {
     const H = kamer.H * M
     const marge = 0.22
     const binnen = (v: THREE.Vector3) => v.set(THREE.MathUtils.clamp(v.x, marge, L - marge), v.y, THREE.MathUtils.clamp(v.z, marge, B - marge))
-    const oog = Math.min(1.6, H * 0.68)
+    const oog = Math.min(1.55, H * 0.66)
     const midden = new THREE.Vector3(L / 2, 0, B / 2)
     if (sp === 'overzicht') {
       camera.fov = 34
@@ -921,7 +948,7 @@ export function maakViewer(houder: HTMLElement): Viewer {
       const dp = d ? new THREE.Vector3(d.x * M, 0, d.y * M) : new THREE.Vector3(L * 0.5, 0, B)
       const richting = midden.clone().sub(dp).setY(0).normalize()
       // net buiten de deuropening: die wand wordt laag getekend, zo zie je de hele ruimte
-      pos = dp.clone().addScaledVector(richting, -0.7)
+      pos = dp.clone().addScaledVector(richting, -0.95)
       pos.y = oog
       // kijk naar het punt in de kamer het verst van de deur, iets onder ooghoogte
       doel = binnen(dp.clone().addScaledVector(richting, Math.hypot(L, B)))
@@ -934,12 +961,12 @@ export function maakViewer(houder: HTMLElement): Viewer {
       // camera in de hoek die het verst van het item ligt
       const hoeken = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(L, 0, 0), new THREE.Vector3(0, 0, B), new THREE.Vector3(L, 0, B)]
       hoeken.sort((a, b) => b.distanceTo(ip) - a.distanceTo(ip))
-      pos = hoeken[0].clone().add(hoeken[0].clone().sub(midden).setY(0).normalize().multiplyScalar(0.6))
+      pos = hoeken[0].clone().add(hoeken[0].clone().sub(midden).setY(0).normalize().multiplyScalar(0.8))
       pos.y = oog
       doel = ip.clone()
       doel.y = sp === 'douche' ? H * 0.42 : 0.55
     }
-    camera.fov = aspect >= 1 ? 50 : 62
+    camera.fov = aspect >= 1 ? 54 : 66
     camera.aspect = aspect
     camera.updateProjectionMatrix()
     camera.position.copy(pos)
@@ -953,18 +980,19 @@ export function maakViewer(houder: HTMLElement): Viewer {
     renderer.getSize(oud)
     const ratio = renderer.getPixelRatio()
     const bewaard = { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, aspect: camera.aspect }
-    const licht = { exp: renderer.toneMappingExposure, envI: scene.environmentIntensity, hemi: hemi.intensity, zon: zon.intensity, binnen: binnenLicht.intensity, bg: (scene.background as THREE.Color).clone() }
+    const licht = { exp: renderer.toneMappingExposure, envI: scene.environmentIntensity, hemi: hemi.intensity, zon: zon.intensity, binnen: binnenLicht.intensity, invul: invul.intensity, bg: (scene.background as THREE.Color).clone() }
     const binnenOog = sp !== 'overzicht'
     renderer.setPixelRatio(1)
     renderer.setSize(breedte, hoogte, false)
     let url: string | null = null
     if (zetStandpunt(sp, breedte / hoogte)) {
       // impressie-licht: helderder, zachter, warmer 'plafondlicht'
-      renderer.toneMappingExposure = binnenOog ? 0.9 : 0.92
-      scene.environmentIntensity = 0.55
-      hemi.intensity = 0.75
-      zon.intensity = 1.8
-      binnenLicht.intensity = binnenOog ? 1.4 : 1.2
+      renderer.toneMappingExposure = binnenOog ? 0.98 : 1.0
+      scene.environmentIntensity = 0.65
+      hemi.intensity = 0.85
+      zon.intensity = 2.0
+      binnenLicht.intensity = binnenOog ? 1.8 : 1.5
+      invul.intensity = 0.6
       ;(scene.background as THREE.Color).set('#F3ECE1')
       werkWandenBij()
       renderer.render(scene, camera)
@@ -975,6 +1003,7 @@ export function maakViewer(houder: HTMLElement): Viewer {
     hemi.intensity = licht.hemi
     zon.intensity = licht.zon
     binnenLicht.intensity = licht.binnen
+    invul.intensity = licht.invul
     ;(scene.background as THREE.Color).copy(licht.bg)
     camera.position.copy(bewaard.pos)
     camera.quaternion.copy(bewaard.q)
