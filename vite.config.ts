@@ -51,6 +51,7 @@ export function cspPlugin(): Plugin {
           "object-src 'none'",
           "base-uri 'self'",
           "form-action 'self'",
+          'upgrade-insecure-requests',
         ].join('; ')
         return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`)
       },

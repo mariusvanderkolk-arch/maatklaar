@@ -1,0 +1,5 @@
+Contact: https://maatklaar.nl/
+Expires: 2027-12-12T00:00:00.000Z
+Preferred-Languages: nl, en
+Canonical: https://maatklaar.nl/.well-known/security.txt
+Policy: https://maatklaar.nl/
