@@ -37,6 +37,8 @@ interface Props {
   onSelecteer?: (sleutel: string | null) => void
   /** schaal voor afdrukken (1:n); zet breedte/hoogte in mm */
   afdrukSchaal?: number
+  /** deur draait naar buiten open (homepage-illustratie); extra ruimte onder de tekening */
+  deurNaarBuiten?: boolean
   svgRef?: Ref<SVGSVGElement>
 }
 
@@ -44,7 +46,7 @@ interface Props {
 export function Plattegrond({
   afmetingen, scope, vloertegel, type = 'badkamer', className = '', bg = '#FFFFFF',
   schilderWanden, geselecteerdeWand, onWand,
-  posities, bewerkbaar, onPositie, geselecteerd, onSelecteer, afdrukSchaal, svgRef,
+  posities, bewerkbaar, onPositie, geselecteerd, onSelecteer, afdrukSchaal, deurNaarBuiten, svgRef,
 }: Props) {
   const uid = useId().replace(/:/g, '')
   const arc = `arcering-${uid}`
@@ -60,7 +62,8 @@ export function Plattegrond({
   const { L, B } = ind
   const aanb = ind.aanbouw
   const g = planGeometrie(ind, schilder)
-  const { S, t, x0, y0, W, H, vbW, vbH, ov, band } = g
+  const { S, t, x0, y0, W, H, vbW, ov, band } = g
+  const vbH = g.vbH + (deurNaarBuiten ? 0.95 * S : 0)
   const px = (m: number) => m * S
 
   const planken = type === 'vloer' && !!scope.legvloer
@@ -124,7 +127,8 @@ export function Plattegrond({
     )
   }
   const deurAssen = (o: PlanOpening) => {
-    const n = o.wand === 'onder' ? [0, -1] : o.wand === 'boven' ? [0, 1] : o.wand === 'links' ? [1, 0] : [-1, 0]
+    const binnen = o.wand === 'onder' ? [0, -1] : o.wand === 'boven' ? [0, 1] : o.wand === 'links' ? [1, 0] : [-1, 0]
+    const n = deurNaarBuiten ? binnen.map((v) => -v) : binnen
     const langs = o.wand === 'onder' || o.wand === 'boven' ? [1, 0] : [0, 1]
     const u = o.scharnier === 'begin' ? langs : langs.map((v) => -v)
     const s = px(o.scharnier === 'begin' ? o.start : o.start + o.breedte)
