@@ -36,8 +36,9 @@ function Kladje({ vbW, vbH, x0, y0, S }: { vbW: number; vbH: number; x0: number;
         <path d={wiebel(x0 + L, y0, x0 + L, y0 + B, -2)} />
         <path d={wiebel(x0 + L, y0 + B, x0, y0 + B)} />
         <path d={wiebel(x0, y0 + B, x0, y0, 2.4)} />
-        {/* deur: krabbel */}
-        <path d={`M${x0 + 0.3 * S} ${y0 + B}A${0.8 * S} ${0.8 * S} 0 0 1 ${x0 + 1.05 * S} ${y0 + B - 0.72 * S}`} strokeDasharray="4 3" strokeWidth={1.1} />
+        {/* deur: krabbel, draait naar buiten */}
+        <path d={`M${x0 + 0.3 * S} ${y0 + B}L${x0 + 0.3 * S} ${y0 + B + 0.8 * S}`} strokeWidth={1.6} />
+        <path d={`M${x0 + 0.3 * S} ${y0 + B + 0.8 * S}A${0.8 * S} ${0.8 * S} 0 0 0 ${x0 + 1.1 * S} ${y0 + B}`} strokeDasharray="4 3" strokeWidth={1.1} />
         {/* douche */}
         <path d={`M${x0 + L - 0.95 * S} ${y0 + 2}L${x0 + L - 0.9 * S} ${y0 + 1.2 * S}L${x0 + L - 2} ${y0 + 1.22 * S}`} strokeWidth={1.2} />
         <path d={`M${x0 + L - 0.7 * S} ${y0 + 0.4 * S}l${0.5 * S} ${0.5 * S}M${x0 + L - 0.2 * S} ${y0 + 0.4 * S}l${-0.5 * S} ${0.5 * S}`} strokeWidth={0.9} />
@@ -61,7 +62,8 @@ function Kladje({ vbW, vbH, x0, y0, S }: { vbW: number; vbH: number; x0: number;
 export function VoorNaSlider() {
   const [v, setV] = useState(50)
   const id = useId()
-  const g = useMemo(() => planGeometrie(maakIndeling({ afmetingen: MATEN, scope: SCOPE, type: 'badkamer', posities: POS })), [])
+  const basis = useMemo(() => planGeometrie(maakIndeling({ afmetingen: MATEN, scope: SCOPE, type: 'badkamer', posities: POS })), [])
+  const g = { ...basis, vbH: basis.vbH + 0.95 * basis.S }
   return (
     <figure className="m-0">
       <div className="mb-2 flex items-center justify-between text-[0.72rem] font-semibold" aria-hidden="true">
@@ -69,7 +71,7 @@ export function VoorNaSlider() {
         <span className="rounded-full bg-gold-400 px-2.5 py-0.5 text-ink">Maatklaar</span>
       </div>
       <div className="relative overflow-hidden rounded-2xl bg-[#FAF7F1] ring-1 ring-sand-300" style={{ aspectRatio: `${g.vbW} / ${g.vbH}` }} data-testid="voor-na">
-        <Plattegrond type="badkamer" afmetingen={MATEN} scope={SCOPE} posities={POS} bg="#FAF7F1" className="absolute inset-0 block h-full w-full" />
+        <Plattegrond type="badkamer" afmetingen={MATEN} scope={SCOPE} posities={POS} bg="#FAF7F1" deurNaarBuiten className="absolute inset-0 block h-full w-full" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - v}% 0 0)` }}>
           <Kladje vbW={g.vbW} vbH={g.vbH} x0={g.x0} y0={g.y0} S={g.S} />
         </div>
