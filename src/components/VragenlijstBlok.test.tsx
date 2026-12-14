@@ -37,7 +37,7 @@ describe('vragenlijst voor vakmensen', () => {
     expect(tekst).toContain('Wat heb je per maand over')
     expect(tekst).toContain('Illustratiefoto (AI)')
     const img = el.querySelector('img')
-    expect(img?.getAttribute('src')).toContain('foto/op-locatie-1000.webp')
+    expect(img?.getAttribute('src')).toContain('foto/vragenlijst-marius-1000.webp')
   })
 
   it('versturen kan pas na een antwoord en telt alleen een anoniem event', () => {
