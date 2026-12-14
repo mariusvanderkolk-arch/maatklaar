@@ -45,12 +45,12 @@ export function VragenlijstBlok() {
         <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <figure className="relative min-h-56 lg:min-h-full">
             <img
-              src={`${import.meta.env.BASE_URL}foto/op-locatie-1000.webp?v=2`}
-              srcSet={`${import.meta.env.BASE_URL}foto/op-locatie-640.webp?v=2 640w, ${import.meta.env.BASE_URL}foto/op-locatie-1000.webp?v=2 1000w`}
+              src={`${import.meta.env.BASE_URL}foto/vragenlijst-marius-1000.webp`}
+              srcSet={`${import.meta.env.BASE_URL}foto/vragenlijst-marius-640.webp 640w, ${import.meta.env.BASE_URL}foto/vragenlijst-marius-1000.webp 1000w`}
               sizes="(min-width: 1024px) 460px, 100vw"
               width={1000}
               height={750}
-              alt="Marius als vakman op locatie met zijn telefoon"
+              alt="Marius als vakman met een klembord"
               loading="lazy"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-[40%_30%]"
