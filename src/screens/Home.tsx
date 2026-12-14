@@ -60,8 +60,8 @@ export function Home() {
   const [vraagReview, setVraagReview] = useState(() => reviewStatus.moetVragen())
   const herinner = backupHerinnering({ projecten, laatsteBackup: bk.laatste, gesnoozed: bk.later })
   const foto = (naam: string) => ({
-    src: `${import.meta.env.BASE_URL}foto/${naam}-1000.webp`,
-    srcSet: `${import.meta.env.BASE_URL}foto/${naam}-640.webp 640w, ${import.meta.env.BASE_URL}foto/${naam}-1000.webp 1000w`,
+    src: `${import.meta.env.BASE_URL}foto/${naam}-1000.webp?v=2`,
+    srcSet: `${import.meta.env.BASE_URL}foto/${naam}-640.webp?v=2 640w, ${import.meta.env.BASE_URL}foto/${naam}-1000.webp?v=2 1000w`,
   })
   const projectenSectie = (
     <section className="mt-12">
