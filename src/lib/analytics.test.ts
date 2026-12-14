@@ -75,6 +75,19 @@ describe('funnel-events', () => {
     expect(b.map((e) => e.detail)).toEqual([null, 'lengte', null, null, null, 'whatsapp', null])
     for (const e of b) expect(Object.keys(e).sort()).toEqual(['detail', 'device', 'inapp', 'name', 'path', 'referrer_host', 'session', 'site'])
   })
+  it('vragenlijst-event laat alleen vaste detailwaarde door, geen antwoorden of persoonsgegevens', async () => {
+    _zetOmgeving({ actief: true, dnt: false, fetch: okFetch() })
+    track('vragenlijst_ingevuld', { detail: 'verstuurd' })
+    track('vragenlijst_ingevuld', { detail: 'Jan loodgieter Rotterdam' })
+    track('chat_question_unanswered', { detail: 'bel mij op 06 12345678 over facturen' })
+    flush(); await wacht()
+    const b = calls[0].body as Record<string, unknown>[]
+    expect(b.map((e) => [e.name, e.detail])).toEqual([
+      ['vragenlijst_ingevuld', 'verstuurd'],
+      ['vragenlijst_ingevuld', null],
+      ['chat_question_unanswered', 'bel mij op [nummer] over facturen'],
+    ])
+  })
   it('EVENT_NAMEN en VASTE_DETAILS komen overeen met de RLS-policy in supabase/analytics.sql', async () => {
     const { EVENT_NAMEN, VASTE_DETAILS } = await import('./analytics')
     const sql = (await import('../../supabase/analytics.sql?raw')).default
