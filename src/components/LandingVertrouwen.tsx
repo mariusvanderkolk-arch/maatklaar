@@ -1,6 +1,7 @@
 import { BadgeCheck, Link2, MessageCircleQuestion, PenLine, PlayCircle, Send } from 'lucide-react'
 import { Button, Eyebrow } from './ui'
 import { ProefKnop } from './ProefKnop'
+import { VragenlijstBlok } from './VragenlijstBlok'
 import { ga } from '../lib/router'
 
 export const GRATIS_UITLEG =
@@ -121,6 +122,8 @@ export function LandingVertrouwen() {
           </div>
         </div>
       </section>
+
+      <VragenlijstBlok />
 
       <section className="mt-8" aria-labelledby="maker-titel" data-testid="landing-maker">
         <div className="card overflow-hidden bg-ink text-sand-50">

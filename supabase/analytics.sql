@@ -29,7 +29,7 @@ create policy events_insert_only on public.events for insert to anon, authentica
   name in ('page_view','project_created','offerte_shared','offerte_printed','factuur_created','design_opened',
            'chat_opened','chat_question_unanswered','feedback_opened','signup','review_submitted',
            'opmeten_gestart','maat_ingevuld','offerte_bekeken','snelstart_gestart','snelstart_offerte_klaar',
-           'demo_bekeken','demo_interactie','demo_cta','spraak_gestart')
+           'demo_bekeken','demo_interactie','demo_cta','spraak_gestart','vragenlijst_ingevuld')
   and coalesce(length(path), 0) <= 100
   and coalesce(length(referrer_host), 0) <= 100
   and coalesce(length(session), 0) <= 16
@@ -42,7 +42,8 @@ create policy events_insert_only on public.events for insert to anon, authentica
     or (name = 'demo_interactie' and detail in ('maat','onderdeel'))
     or (name = 'spraak_gestart' and detail in ('snelstart','geen_support'))
     or (name = 'offerte_shared' and detail in ('whatsapp','herinnering','ingetrokken'))
-    or (name = 'factuur_created' and detail in ('na_tekenen')))
+    or (name = 'factuur_created' and detail in ('na_tekenen'))
+    or (name = 'vragenlijst_ingevuld' and detail in ('verstuurd')))
 );
 -- Geen SELECT-policy: niemand kan events via de API lezen.
 

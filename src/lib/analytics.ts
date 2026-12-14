@@ -13,6 +13,8 @@ export const EVENT_NAMEN = [
   'opmeten_gestart', 'maat_ingevuld', 'offerte_bekeken', 'snelstart_gestart', 'snelstart_offerte_klaar',
   // homepage-demo + spraak (testsite; live pas na Supabase-allowlist, zie docs/analytics-demo-events.md)
   'demo_bekeken', 'demo_interactie', 'demo_cta', 'spraak_gestart',
+  // vragenlijst voor vakmensen (alleen tellen dat hij verstuurd is, geen antwoorden/persoonsgegevens)
+  'vragenlijst_ingevuld',
 ] as const
 export type EventNaam = (typeof EVENT_NAMEN)[number]
 
@@ -26,6 +28,7 @@ export const VASTE_DETAILS: Partial<Record<EventNaam, readonly string[]>> = {
   factuur_created: ['na_tekenen'],
   demo_interactie: ['maat', 'onderdeel'],
   spraak_gestart: ['snelstart', 'geen_support'],
+  vragenlijst_ingevuld: ['verstuurd'],
 }
 
 export interface Event {
