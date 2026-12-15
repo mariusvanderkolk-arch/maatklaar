@@ -3,7 +3,7 @@ import { schilderKamers, schilderM2, schilderVlakId, kleurTekst, ZIJDE_NAAM } fr
 import type { Project } from './types'
 import type { ArbeidRegel, MateriaalRegel } from './calc'
 export type AfwerkSoort = 'wand' | 'plafond' | 'hout' | 'overig'
-export interface AfwerkVlak { id: string; soort: AfwerkSoort; naam: string; m2: number; ondergrond: string; voorbereiding: boolean; afwerking: string; lagen: number; dikte: number; verbruik: number; urenPerM2: number; btw: 'auto' | '21'; kleur?: string; verpakking?: number; eigenPrijs?: boolean; prijs?: number; product?: string }
+export interface AfwerkVlak { id: string; soort: AfwerkSoort; naam: string; m2: number; ondergrond: string; voorbereiding: boolean; afwerking: string; lagen: number; dikte: number; verbruik: number; urenPerM2: number; btw: 'auto' | '9' | '21'; kleur?: string; verpakking?: number; eigenPrijs?: boolean; prijs?: number; product?: string }
 export interface AfwerkSpec { woning: boolean; ouderDan2: boolean; locatie: 'binnen' | 'buiten'; vlakken: AfwerkVlak[] }
 export const isAfwerking = (p: Pick<Project, 'type'>) => p.type === 'stucwerk' || p.type === 'schilderwerk'
 export const BTW_BRON = 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/tarieven_en_vrijstellingen/diensten_9_btw/werkzaamheden_aan_woningen/'
@@ -19,7 +19,7 @@ export function afwerkingVan(p: Pick<Project, 'type' | 'afmetingen' | 'afwerking
   return { woning: basis.woning === true, ouderDan2: basis.ouderDan2 === true, locatie: basis.locatie === 'buiten' ? 'buiten' : 'binnen', vlakken: effectieveVlakken(p, Array.isArray(basis.vlakken) ? basis.vlakken : standaard.vlakken).slice(0, 30).map((v, i) => {
     const soort = (['wand', 'plafond', 'hout', 'overig'] as const).find((s) => s === v?.soort) ?? 'overig'
     const d = nieuwVlak(p.type === 'stucwerk', soort, `vlak-${i}`)
-    return { ...d, id: String(v?.id ?? d.id).slice(0, 60), naam: String(v?.naam ?? d.naam).slice(0, 100), soort, m2: positief(v?.m2), ondergrond: String(v?.ondergrond ?? '').slice(0, 200), voorbereiding: v?.voorbereiding === true, afwerking: String(v?.afwerking ?? '').slice(0, 150), ...(v?.kleur ? { kleur: String(v.kleur).slice(0, 180) } : {}), verpakking: Math.max(.1, positief(v?.verpakking ?? (p.type === 'stucwerk' ? 20 : 2.5), 1000)), eigenPrijs: v?.eigenPrijs === true, prijs: positief(v?.prijs), product: String(v?.product ?? '').slice(0, 80), lagen: Math.max(1, Math.round(positief(v?.lagen, 10))), dikte: positief(v?.dikte, 100), verbruik: positief(v?.verbruik, 20), urenPerM2: positief(v?.urenPerM2, 100), btw: v?.btw === '21' || soort === 'overig' ? '21' : 'auto' }
+    return { ...d, id: String(v?.id ?? d.id).slice(0, 60), naam: String(v?.naam ?? d.naam).slice(0, 100), soort, m2: positief(v?.m2), ondergrond: String(v?.ondergrond ?? '').slice(0, 200), voorbereiding: v?.voorbereiding === true, afwerking: String(v?.afwerking ?? '').slice(0, 150), ...(v?.kleur ? { kleur: String(v.kleur).slice(0, 180) } : {}), verpakking: Math.max(.1, positief(v?.verpakking ?? (p.type === 'stucwerk' ? 20 : 2.5), 1000)), eigenPrijs: v?.eigenPrijs === true, prijs: positief(v?.prijs), product: String(v?.product ?? '').slice(0, 80), lagen: Math.max(1, Math.round(positief(v?.lagen, 10))), dikte: positief(v?.dikte, 100), verbruik: positief(v?.verbruik, 20), urenPerM2: positief(v?.urenPerM2, 100), btw: soort === 'overig' ? '21' : v?.btw === '9' ? '9' : v?.btw === '21' ? '21' : 'auto' }
   }) }
 }
 function effectieveVlakken(p: Pick<Project, 'type' | 'schilderPlan'>, vlakken: AfwerkVlak[]): AfwerkVlak[] {
@@ -30,7 +30,8 @@ function effectieveVlakken(p: Pick<Project, 'type' | 'schilderPlan'>, vlakken: A
     return { ...nieuwVlak(false, w.zijde === 'plafond' ? 'plafond' : 'wand', id), ...oud, id, naam: `${k.naam} · ${ZIJDE_NAAM[w.zijde]}`, m2: schilderM2(k, w), kleur: kleurTekst(w.kleur) }
   })), ...vlakken.filter((v) => !String(v.id ?? '').startsWith('plan-') && (v.soort === 'hout' || v.soort === 'overig'))]
 }
-export const vlakBtw = (s: AfwerkSpec, v: AfwerkVlak): 9 | 21 => s.woning && s.ouderDan2 && v.btw === 'auto' && v.soort !== 'overig' ? 9 : 21
+/** Per regel expliciet 9% of 21% te zetten; 'auto' volgt de projectkeuze (woning + ouder dan 2 jaar). Ander werk blijft 21%. */
+export const vlakBtw = (s: AfwerkSpec, v: AfwerkVlak): 9 | 21 => v.soort === 'overig' || v.btw === '21' ? 21 : v.btw === '9' || (s.woning && s.ouderDan2) ? 9 : 21
 export const afwerkId = (v: AfwerkVlak) => `afwerk-${v.id}`
 export function afwerkMaterialen(p: Project): MateriaalRegel[] {
   if (!(p.type === 'stucwerk' ? p.scope.stucwerk : p.scope.sauswerk)) return []

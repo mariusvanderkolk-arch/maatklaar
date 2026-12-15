@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bedragVan, bonNummer, leesMeerwerkInfo, maakMeerwerkData, meerwerkFactuurRegels, meerwerkStatus, meerwerkTotaal, metTeken, volgendNr, voorstelVanPlanning, waarschuwing, type MeerwerkItem } from './meerwerk'
+import { bedragVan, bonNummer, leesMeerwerkInfo, maakMeerwerkData, meerwerkFactuurRegels, meerwerkStatus, meerwerkTotaal, metTeken, projectBtwTarief, volgendNr, voorstelVanPlanning, waarschuwing, type MeerwerkItem } from './meerwerk'
 import { leesOfferte, codeerOfferte, decodeerOfferte } from './offerte'
 import { maakFactuur, maakTermijnen } from './factuur'
 import { standaardBedrijf } from './bedrijf'
@@ -44,6 +44,18 @@ describe('meerwerk', () => {
     const r = meerwerkFactuurRegels(pp, () => 'id')
     expect(r.map((x) => x.excl)).toEqual([200, -100])
     expect(r[0].omschrijving).toMatch(/^Meerwerk:/)
+  })
+  it('btw-keuze op de bon: standaard projecttarief, 9% reist mee en rekent op de factuur', () => {
+    expect(projectBtwTarief(p)).toBe(21)
+    expect(projectBtwTarief({ ...p, arbeid9: true })).toBe(9)
+    const stuc = { ...nieuwProject({ type: 'stucwerk' as const }), afwerking: { woning: true, ouderDan2: true, locatie: 'binnen' as const, vlakken: [] } }
+    expect(projectBtwTarief(stuc)).toBe(9)
+    const d = maakMeerwerkData(p, item({ btw: 9, bedrag: 109 }), standaardBedrijf(), 'OF-1')
+    expect(d.tarieven?.mat).toEqual([9])
+    expect(leesOfferte(JSON.parse(JSON.stringify(d))).mw?.btw).toBe(9)
+    const r = meerwerkFactuurRegels({ ...p, meerwerk: [getekend({ btw: 9, bedrag: 109 })] }, () => 'id')
+    expect(r[0]).toMatchObject({ excl: 100, btw: 9 })
+    expect(leesMeerwerkInfo({ soort: 'meer', btw: 5 })?.btw).toBeUndefined()
   })
   it('termijnen: extra regels alleen op de laatste termijn', () => {
     const d = maakMeerwerkData(p, item(), standaardBedrijf(), 'OF-1')

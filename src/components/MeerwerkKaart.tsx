@@ -14,12 +14,12 @@ import { uid } from '../lib/defaults'
 import { vandaag } from '../lib/planning'
 import { projectMarge } from '../lib/marge'
 import {
-  bedragVan, bonNummer, maakMeerwerkData, meerwerkStatus, meerwerkTotaal, metTeken, STATUS_TEKST, volgendNr, waarschuwing,
+  bedragVan, bonNummer, maakMeerwerkData, meerwerkBtw, meerwerkStatus, meerwerkTotaal, metTeken, projectBtwTarief, STATUS_TEKST, volgendNr, waarschuwing,
   type MeerwerkItem, type MeerwerkSoort,
 } from '../lib/meerwerk'
 import type { Project } from '../lib/types'
 
-const leeg = (p: Project): MeerwerkItem => ({ id: uid(), nr: volgendNr(p), datum: vandaag(), soort: 'meer', omschrijving: '', reden: '', modus: 'bedrag', bedrag: 0, materiaal: 0, uren: 0 })
+const leeg = (p: Project): MeerwerkItem => ({ id: uid(), nr: volgendNr(p), datum: vandaag(), soort: 'meer', omschrijving: '', reden: '', modus: 'bedrag', btw: projectBtwTarief(p), bedrag: 0, materiaal: 0, uren: 0 })
 export const meerwerkWhatsapp = (klant: string, project: string, bon: string, link: string) =>
   `Hoi${klant.trim() ? ` ${klant.trim()}` : ''}, hierbij meerwerkbon ${bon} voor ${project.trim() || 'je project'}. Bekijk hem hier en geef akkoord met je handtekening: ${link}`
 
@@ -103,7 +103,7 @@ export function MeerwerkKaart({ p, d }: { p: Project; d: OfferteData }) {
                   <p className="tabnum text-[0.72rem] font-semibold tracking-[0.12em] text-gold-700 uppercase">
                     {m.soort === 'meer' ? 'Meerwerk' : 'Minderwerk'} · {bonNummer(d.nr, m.nr)}
                   </p>
-                  <p className="mt-0.5 line-clamp-2 text-[0.92rem] font-medium text-ink">{m.omschrijving || '(geen omschrijving)'}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[0.92rem] font-medium text-ink">{m.omschrijving || '(geen omschrijving)'} <span className="text-[0.78rem] font-normal text-ink-muted">· {meerwerkBtw(m)}% btw</span></p>
                 </div>
                 <p className={`tabnum shrink-0 text-[1rem] font-semibold ${b < 0 ? 'text-sage' : 'text-ink'}`}>
                   {b < 0 ? '− ' : '+ '}
@@ -194,6 +194,10 @@ function BonFormulier({ p, m: start, onClose, onSave }: { p: Project; m: Meerwer
         </div>
         <TextField label="Omschrijving" value={m.omschrijving} onChange={(v) => zet({ omschrijving: v.slice(0, 400) })} placeholder="Bijv. extra stopcontact naast de spiegel" />
         <TextField label="Reden" value={m.reden} onChange={(v) => zet({ reden: v.slice(0, 600) })} placeholder="Bijv. op verzoek van de klant / rot hout aangetroffen" />
+        <div>
+          <SelectField label="Btw-tarief" value={String(meerwerkBtw(m))} onChange={(v) => zet({ btw: v === '9' ? 9 : 21 })} options={[{ value: '21', label: '21% btw — standaard' }, { value: '9', label: '9% btw — woning ouder dan 2 jaar' }]} />
+          <p className="mt-1.5 text-xs leading-snug text-ink-muted">Standaard volgt de bon het project ({projectBtwTarief(p)}%). Zet hier bewust 9% of 21% voor dit werk.</p>
+        </div>
         <SelectField label="Prijs" value={m.modus} onChange={(v) => zet({ modus: v })} options={[{ value: 'bedrag', label: 'Vast bedrag' }, { value: 'berekend', label: 'Materiaal + uren' }]} />
         {m.modus === 'bedrag' ? (
           <NumberField label="Bedrag (incl. btw)" unit="€" value={m.bedrag} onChange={(v) => zet({ bedrag: v })} />

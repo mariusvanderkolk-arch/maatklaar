@@ -15,6 +15,7 @@ import { compact, kamerVan, type Ontwerp } from './ontwerp/model'
 
 type Berekening = ReturnType<typeof berekenAlles>
 
+export const AFWERKING9_TEKST = '9% btw geldt voor schilder-/stucwerk inclusief materiaal aan een woning die ouder is dan 2 jaar; overig werk is 21%.'
 export const ARBEID9_TEKST = 'Arbeid is gerekend met 9% btw (renovatie of herstel van een woning die ouder is dan 2 jaar); materialen met 21%. Het uurtarief is inclusief 9% btw.'
 
 export const SANITAIR_KLANT_TEKST = 'Sanitair (toilet, wastafel, douche, bad en kranen) wordt door de klant geleverd en is niet in deze prijs inbegrepen; montage wel.'
@@ -96,7 +97,7 @@ export function maakOfferteData(p: Project, b: Berekening, bedrijf: Bedrijf, dat
     ...(onvPct > 0 ? { onv: [onvPct, onvBedrag] as [number, number] } : {}),
     totaal: Math.round((matTotaal + arbTotaal + onvBedrag) * 100) / 100,
     notities: p.notities,
-    ...(isAfwerking(p) ? { aannames: `${p.schilderPlan ? KLEUR_DISCLAIMER + '\n' : ''}Netto oppervlakken en verbruik zijn ramingen; controleer ondergrond en productblad. Alle bedragen en het uurtarief zijn inclusief het per regel gekozen btw-tarief. Onvoorzien volgt naar verhouding de btw-tarieven van de werkzaamheden. Apart meerwerk standaard 21%; controleer dit voor akkoord. Niet-kwalificerende werkzaamheden en losse extra artikelen zijn 21%.\n${aannamesVoor(p)}` } : aannamesTekst ? { aannames: aannamesTekst } : {}),
+    ...(isAfwerking(p) ? { aannames: `${p.schilderPlan ? KLEUR_DISCLAIMER + '\n' : ''}${[...matTarieven, ...arbTarieven].includes(9) ? AFWERKING9_TEKST + '\n' : ''}Netto oppervlakken en verbruik zijn ramingen; controleer ondergrond en productblad. Alle bedragen en het uurtarief zijn inclusief het per regel gekozen btw-tarief. Onvoorzien volgt naar verhouding de btw-tarieven van de werkzaamheden. Meerwerk krijgt het btw-tarief van de meerwerkbon. Niet-kwalificerende werkzaamheden en losse extra artikelen zijn 21%.\n${aannamesVoor(p)}` } : aannamesTekst ? { aannames: aannamesTekst } : {}),
     betaaltermijn: bedrijf.betaaltermijn.trim(),
     ...(p.offerte?.prijsSoort === 'richt' || p.offerte?.prijsSoort === 'vast' ? { prijsSoort: p.offerte.prijsSoort } : {}),
     ...(p.offerte?.uitvoering?.trim() ? { uitvoering: p.offerte.uitvoering.trim().slice(0, 160) } : {}),

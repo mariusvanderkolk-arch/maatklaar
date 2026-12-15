@@ -1,4 +1,4 @@
-import { offerteBtwTekst } from '../lib/offerte'
+import { offerteBtwSpecificatie, offerteBtwTekst } from '../lib/offerte'
 import { qrSvg } from '../lib/qr'
 import { LogoMark } from './Logo'
 import { euro, getal } from '../lib/format'
@@ -311,6 +311,14 @@ export function OfferteDocument({ d, logo, className = '', beeld3d, interactief3
               {h && h.verschil !== 0 && <p className="tabnum mt-1 text-xs text-sand-300">vorige versie {euro(h.vorige.totaal)} ({plus(h.verschil)})</p>}
             </div>
           </div>
+          <dl className="tabnum mt-4 space-y-1 border-t border-white/15 pt-3 text-[0.8rem] text-sand-200" data-testid="btw-specificatie">
+            {offerteBtwSpecificatie(d).map((r) => (
+              <div key={r.tarief} className="flex flex-wrap justify-between gap-x-4">
+                <dt>Waarvan {r.tarief}% btw</dt>
+                <dd>grondslag {euro(r.grondslag)} · btw {euro(r.btw)} · incl. {euro(r.incl)}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <div className="avoid-break mt-6 grid gap-4 sm:grid-cols-2">

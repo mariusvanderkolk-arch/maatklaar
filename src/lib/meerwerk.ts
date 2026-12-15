@@ -1,6 +1,6 @@
 /**
  * Meer- en minderwerk (meerwerkbon). Pure functies, getest in meerwerk.test.ts.
- * Bedragen incl. 21% btw (zoals de rest van de app). Een meerwerkbon wordt via dezelfde beveiligde
+ * Bedragen incl. btw; het tarief (9% of 21%) staat per bon in `btw` en volgt standaard het project. Een meerwerkbon wordt via dezelfde beveiligde
  * deel-/tekenflow als de offerte ter ondertekening aangeboden (snapshot met veld `mw`); er is geen databasewijziging nodig.
  * Waarschuwingsplicht (HR 2022): de klant ziet vóór het tekenen duidelijk dat de prijs stijgt (of daalt) en met hoeveel.
  */
@@ -9,6 +9,7 @@ import type { Bedrijf } from './bedrijf'
 import type { FactuurRegel } from './factuur'
 import type { ExtraKost, OfferteStatus, Project, UrenLog } from './types'
 import { projectMarge } from './marge'
+import { afwerkingVan, isAfwerking } from './afwerking'
 
 export type MeerwerkSoort = 'meer' | 'minder'
 type Teken = NonNullable<OfferteStatus['teken']>
@@ -24,6 +25,8 @@ export interface MeerwerkItem {
   reden: string
   /** 'bedrag' = vast bedrag; 'berekend' = materiaal (inkoop, met projectmarge) + uren × uurtarief */
   modus: 'bedrag' | 'berekend'
+  /** btw-tarief van deze bon; ontbreekt = 21% (oude bonnen) */
+  btw?: 9 | 21
   bedrag: number
   materiaal: number
   uren: number
@@ -43,12 +46,21 @@ export interface MeerwerkInfo {
   bedrag: number
   materiaal?: number
   uren?: number
+  /** btw-tarief van de bon; ontbreekt = 21% */
+  btw?: 9 | 21
   offerteNr: string
   foto?: string
 }
 
 const cent = (n: number) => Math.round(n * 100) / 100
 const pos = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.max(0, n) : 0)
+
+/** Standaard btw-tarief voor een nieuwe bon: 9% als het project daarvoor kwalificeert, anders 21%. */
+export function projectBtwTarief(p: Project): 9 | 21 {
+  if (isAfwerking(p)) { const s = afwerkingVan(p); return s.woning && s.ouderDan2 ? 9 : 21 }
+  return p.arbeid9 ? 9 : 21
+}
+export const meerwerkBtw = (m: Pick<MeerwerkItem, 'btw'>): 9 | 21 => (m.btw === 9 ? 9 : 21)
 
 /** Grootte van het bedrag (altijd ≥ 0), incl. btw. */
 export function bedragVan(m: Pick<MeerwerkItem, 'modus' | 'bedrag' | 'materiaal' | 'uren'>, p: Pick<Project, 'uurtarief' | 'marge'>): number {
@@ -103,6 +115,7 @@ export function maakMeerwerkData(p: Project, m: MeerwerkItem, bedrijf: Bedrijf, 
     project: p.naam,
     ruimte: '',
     maten: '',
+    tarieven: { mat: [meerwerkBtw(m)], arb: [] },
     werk: [[label, m.omschrijving]],
     opp: [],
     mat: [[`${label}: ${m.omschrijving}`.slice(0, 160), '', bedrag, 0]],
@@ -112,6 +125,7 @@ export function maakMeerwerkData(p: Project, m: MeerwerkItem, bedrijf: Bedrijf, 
     arbTotaal: 0,
     totaal: bedrag,
     notities: m.reden,
+    ...(meerwerkBtw(m) === 9 ? { aannames: 'Deze bon is gerekend met 9% btw (woning ouder dan 2 jaar). Controleer of dit werk daarvoor in aanmerking komt.' } : {}),
     betaaltermijn: bedrijf.betaaltermijn?.trim() ?? '',
     prijsTekst: '',
     mw: {
@@ -120,6 +134,7 @@ export function maakMeerwerkData(p: Project, m: MeerwerkItem, bedrijf: Bedrijf, 
       reden: m.reden,
       bedrag,
       ...(m.modus === 'berekend' ? { materiaal: cent(pos(m.materiaal) * (1 + projectMarge(p) / 100)), uren: pos(m.uren) } : {}),
+      btw: meerwerkBtw(m),
       offerteNr,
       ...(m.foto ? { foto: m.foto } : {}),
     },
@@ -142,20 +157,21 @@ export function leesMeerwerkInfo(ruw: unknown): MeerwerkInfo | undefined {
     bedrag: g(o.bedrag) ?? 0,
     ...(g(o.materiaal) != null ? { materiaal: g(o.materiaal) } : {}),
     ...(g(o.uren) != null ? { uren: g(o.uren) } : {}),
+    ...(o.btw === 9 || o.btw === 21 ? { btw: o.btw } : {}),
     offerteNr: s(o.offerteNr, 40),
     ...(isFoto(o.foto) ? { foto: o.foto } : {}),
   }
 }
 
-/** Factuurregels voor goedgekeurd meer-/minderwerk (excl. btw, 21%). */
+/** Factuurregels voor goedgekeurd meer-/minderwerk (excl. btw, tarief van de bon). */
 export function meerwerkFactuurRegels(p: Project, uid: () => string): FactuurRegel[] {
   return (p.meerwerk ?? []).filter(goedgekeurd).map((m) => ({
     id: uid(),
     soort: 'materiaal' as const,
     omschrijving: `${m.soort === 'meer' ? 'Meerwerk' : 'Minderwerk'}: ${m.omschrijving}`.slice(0, 160),
     detail: `bon ${bonNummer(p.offerte?.nummer, m.nr)}, getekend ${m.teken!.getekend!.op.slice(0, 10)}`,
-    excl: cent(metTeken(m, p) / 1.21),
-    btw: 21 as const,
+    excl: cent(metTeken(m, p) / (1 + meerwerkBtw(m) / 100)),
+    btw: meerwerkBtw(m),
   }))
 }
 
