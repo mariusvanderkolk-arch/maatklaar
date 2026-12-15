@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const box = vi.hoisted(() => ({ track: vi.fn(), ga: vi.fn(), voegToe: vi.fn(), mag: true }))
 vi.mock('../lib/analytics', () => ({ track: (...a: unknown[]) => box.track(...a) }))
 vi.mock('../lib/router', () => ({ ga: (...a: unknown[]) => box.ga(...a) }))
-vi.mock('../lib/store', () => ({ projectStore: { voegToe: (...a: unknown[]) => box.voegToe(...a) } }))
+vi.mock('../lib/store', () => ({ projectStore: { voegToe: (...a: unknown[]) => box.voegToe(...a), alle: () => [] } }))
 vi.mock('../lib/billing/store', () => ({ useProjectToegang: () => ({ mag: box.mag }) }))
 
 import { ProefKnop } from './ProefKnop'

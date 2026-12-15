@@ -97,8 +97,8 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
                       >
                         {i + 1}
                       </span>
-                      <span className="sm:hidden">{s.kort}</span>
-                      <span className="hidden sm:inline">{s.label}</span>
+                      <span className="lg:hidden">{s.kort}</span>
+                      <span className="hidden lg:inline">{s.label}</span>
                       {actief && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gold-500" />}
                     </a>
                   </li>
