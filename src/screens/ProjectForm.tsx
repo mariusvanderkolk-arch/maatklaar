@@ -140,7 +140,7 @@ export function ProjectForm({ id }: { id?: string }) {
           <CardHeader title="Projectgegevens" sub="Wordt gebruikt op de inkooplijst en de offerte." action={<InsprekenKnop type={type} onToepassen={toepassen} />} />
           <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
             <div className="sm:col-span-2">
-              <TextField label="Projectnaam" value={naam} onChange={setNaam} placeholder="Bijv. Badkamer Jansen" autoFocus={!bestaand} />
+              <TextField label="Projectnaam" value={naam} onChange={setNaam} placeholder="Bijv. Badkamer Jansen" autoFocus={!bestaand && typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px) and (pointer: fine)').matches} />
             </div>
             <KlantKiezer naam={klant} gekozenId={klantId} onNaam={setKlant} onKies={kiesKlant} />
             <TextField label="Adres (optioneel)" value={adres} onChange={setAdres} placeholder="Straat en plaats" />
@@ -236,7 +236,7 @@ export function ProjectForm({ id }: { id?: string }) {
                       {item.label}
                       {item.optioneel && <span className="text-[0.75rem] font-medium text-ink-muted">optioneel</span>}
                     </span>
-                    <span className="block truncate text-xs text-ink-muted">{item.omschrijving}</span>
+                    <span className="block text-xs leading-snug text-ink-muted">{item.omschrijving}</span>
                   </span>
                   <span
                     className={`grid h-5.5 w-5.5 shrink-0 place-items-center rounded-md border transition ${

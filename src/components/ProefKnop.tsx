@@ -3,7 +3,7 @@ import { Button } from './ui'
 import { track } from '../lib/analytics'
 import { projectStore } from '../lib/store'
 import { useProjectToegang } from '../lib/billing/store'
-import { proefProject } from '../lib/proefProject'
+import { bestaandProefProject, proefProject } from '../lib/proefProject'
 import { ga } from '../lib/router'
 
 /** Dé hoofdknop op de homepage: direct een voorbeeld-offerte zien, zonder account en zonder typen. */
@@ -18,9 +18,12 @@ export function ProefKnop({ className = '', label = 'Probeer gratis zonder accou
       onClick={() => {
         track('snelstart_gestart')
         if (!toegang.mag) return ga('/nieuw') // bestaande betaalmuur/inlog
-        const p = proefProject()
-        projectStore.voegToe(p)
-        track('project_created')
+        const bestaand = bestaandProefProject(projectStore.alle())
+        const p = bestaand ?? proefProject()
+        if (!bestaand) {
+          projectStore.voegToe(p)
+          track('project_created')
+        }
         ga(`/project/${p.id}/offerte`)
       }}
     >

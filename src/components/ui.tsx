@@ -86,7 +86,7 @@ export function PageTitle({ eyebrow, title, sub, action }: { eyebrow?: ReactNode
 }
 
 const inputBase =
-  'w-full rounded-xl border border-sand-300 bg-white/80 px-3.5 text-[0.95rem] text-ink placeholder:text-ink-muted/60 transition focus:border-gold-400 focus:bg-white focus:ring-4 focus:ring-gold-200/50 focus:outline-none'
+  'w-full rounded-xl border border-sand-300 bg-white/80 px-3.5 text-base sm:text-[0.95rem] text-ink placeholder:text-ink-muted/60 transition focus:border-gold-400 focus:bg-white focus:ring-4 focus:ring-gold-200/50 focus:outline-none'
 
 export function TextField({
   label,

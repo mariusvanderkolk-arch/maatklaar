@@ -300,7 +300,7 @@ export function Measure({ p }: { p: Project }) {
                           className={`flex items-center gap-2.5 rounded-xl p-2 text-left ring-1 transition ${act ? 'bg-ink text-sand-50 ring-ink shadow-md' : 'bg-white/80 text-ink ring-sand-300 hover:ring-gold-400'}`}>
                           <span aria-hidden className="h-9 w-9 shrink-0 rounded-lg shadow-inner ring-1 ring-black/10" style={{ background: bg }} />
                           <span className="min-w-0">
-                            <span className="block truncate text-[0.8rem] font-semibold">{w.naam}</span>
+                            <span className="block text-[0.8rem] leading-tight font-semibold">{w.naam}</span>
                             <span className={`block text-[0.7rem] ${act ? 'text-gold-300' : 'text-ink-soft'}`}>€ {w.prijs}/m² · {w.montage === 'tegel' ? 'tegelen' : w.montage === 'stuc' ? 'in lagen' : 'op maat'}</span>
                           </span>
                         </button>

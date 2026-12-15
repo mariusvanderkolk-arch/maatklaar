@@ -8,7 +8,7 @@ import { track } from '../../lib/analytics'
 const HulpPaneel = laadLater(() => import('./HulpPaneel').then((m) => m.HulpPaneel))
 
 /** Schermen met een vaste balk onderaan: knop daarboven zetten. */
-const MET_BALK = new Set(['project', 'nieuw', 'bewerken'])
+const MET_BALK = new Set(['project', 'nieuw', 'bewerken', 'demo', 'offerte-tekenen'])
 
 export function HulpKnop({ route }: { route: Route }) {
   const [open, setOpen] = useState(false)

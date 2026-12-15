@@ -7,6 +7,7 @@ export const WAAIERS = [
   { id: 'sikkens', naam: 'Sikkens 5051 / ACC', bron: 'https://www.sikkens.nl/nl/kleurcollecties/sikkens-5051-kleuren' },
   { id: 'flexa', naam: 'Flexa Mengcollectie', bron: 'https://www.flexa.nl/nl/producten/flexa-mengcollectie-kleurenwaaier' },
   { id: 'sigma', naam: 'Sigma Voice of Colour', bron: 'https://www.sigma.nl/kleur/over-onze-kleuren/sigma-voice-of-colour' },
+  { id: 'histor', naam: 'Histor', bron: 'https://www.histor.nl/kleuren' },
   { id: 'eigen', naam: 'Andere waaier / eigen kleur', bron: '' },
 ] as const
 export type Waaier = typeof WAAIERS[number]['id']

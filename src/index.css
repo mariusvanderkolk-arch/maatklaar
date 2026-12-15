@@ -54,6 +54,14 @@
   input, select, textarea, button {
     font: inherit;
   }
+  /* iOS zoomt in op velden kleiner dan 16px; dat laat de pagina verspringen bij elke tik. */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']):not([type='file']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;

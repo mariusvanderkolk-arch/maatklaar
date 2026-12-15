@@ -12,5 +12,10 @@ export function proefProject(nu = Date.now()): Project {
   const m = standaardMarge()
   const basis = metVoorbeeldMaten(nieuwProject({ type: 'badkamer', ...(m > 0 ? { marge: m } : {}) }))
   const { lengte, breedte } = basis.afmetingen
-  return { ...basis, naam: `Badkamer ${lengte.toLocaleString('nl-NL')}×${breedte.toLocaleString('nl-NL')} m`, createdAt: nu, updatedAt: nu }
+  return { ...basis, voorbeeldId: 'proef', naam: `Badkamer ${lengte.toLocaleString('nl-NL')}×${breedte.toLocaleString('nl-NL')} m`, createdAt: nu, updatedAt: nu }
+}
+
+/** Onaangeroerd proefproject van een eerdere klik: hergebruiken in plaats van stapelen. */
+export function bestaandProefProject(projecten: Project[]): Project | undefined {
+  return projecten.find((p) => p.voorbeeldId === 'proef' && !p.klant.trim())
 }

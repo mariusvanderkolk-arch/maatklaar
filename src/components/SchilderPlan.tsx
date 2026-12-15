@@ -36,7 +36,7 @@ export function SchilderPlan({ p }: { p: Project }) {
           <TextField label="Kleurcode (van fysieke waaier)" value={w.kleur.code} onChange={(code) => zetWand({ kleur: { ...w.kleur, code } })} />
           <TextField label="Kleurnaam / notitie" value={w.kleur.naam} onChange={(naam) => zetWand({ kleur: { ...w.kleur, naam } })} />
           <label className="space-y-1 text-sm">Eigen illustratieve schetskleur (niet gekalibreerd)<input type="color" className="block h-11 w-full rounded-lg" value={w.kleur.hex} onChange={(e) => zetWand({ kleur: { ...w.kleur, hex: e.target.value } })} /></label>
-          <p className="text-sm text-ink-muted">Voorbeeldvlakken zijn eigen Maatklaar-illustraties, geen officiële digitale waaierwaarden of gegarandeerde kleurmatch. Voor NCS, Sikkens, Sigma en Flexa kun je elke eigen waaiercode noteren; deze wordt niet als bestaande kleur gevalideerd. Merknamen zijn alleen referenties.</p>
+          <p className="text-sm text-ink-muted">Voorbeeldvlakken zijn eigen Maatklaar-illustraties, geen officiële digitale waaierwaarden of gegarandeerde kleurmatch. Voor NCS, Sikkens, Sigma, Flexa en Histor kun je elke eigen waaiercode noteren; deze wordt niet als bestaande kleur gevalideerd. Merknamen zijn alleen referenties.</p>
         </div>
         <div className="flex flex-wrap gap-3 text-sm">{WAAIERS.filter((f) => f.bron).map((f) => <a key={f.id} href={f.bron} target="_blank" rel="noreferrer" className="underline">Bron: {f.naam}</a>)}</div>
         <Button variant="ghost" size="sm" icon={<Trash2 className="h-4 w-4" />} onClick={() => { if (window.confirm(`Alle schilderwanden van ${k.naam} uit de berekening verwijderen?`)) zetKamers(kamers.filter((x) => x.id !== k.id)) }}>Ruimte verwijderen</Button>

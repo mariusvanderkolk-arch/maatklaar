@@ -29,10 +29,10 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       <header className="no-print sticky top-0 z-40 bg-paper/95 shadow-[0_1px_0_rgba(18,38,58,.06)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:h-[4.5rem] sm:gap-3 sm:px-6">
           <a href="#/" className="rounded-lg">
-            <span className="sm:hidden">
+            <span className="lg:hidden">
               <Logo compact />
             </span>
-            <span className="hidden sm:block">
+            <span className="hidden lg:block">
               <Logo />
             </span>
             <span className="sr-only">, naar projecten</span>
@@ -45,10 +45,10 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
               Facturen
             </a>
             <a href="#/prijzen" aria-current={route.naam === 'prijzen' ? 'page' : undefined} className={link(route.naam === 'prijzen')}>
-              <span className="sm:hidden">Prijslijst</span>
-              <span className="hidden sm:inline">Mijn prijslijst</span>
+              <span className="lg:hidden">Prijslijst</span>
+              <span className="hidden lg:inline">Mijn prijslijst</span>
             </a>
-            <a href="#/over" aria-current={route.naam === 'over' ? 'page' : undefined} className={`${link(route.naam === 'over')} hidden sm:block`}>
+            <a href="#/over" aria-current={route.naam === 'over' ? 'page' : undefined} className={`${link(route.naam === 'over')} hidden lg:block`}>
               Over
             </a>
             <a
@@ -65,7 +65,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
                 </span>
               )}
             </a>
-            <span className="ml-1.5 hidden sm:block">
+            <span className="ml-1.5 hidden lg:block">
               <Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => ga('/nieuw')}>
                 Nieuw project
               </Button>
@@ -74,7 +74,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
               type="button"
               aria-label="Nieuw project"
               onClick={() => ga('/nieuw')}
-              className="ml-0.5 grid h-11 w-11 place-items-center rounded-xl bg-gold-400 text-ink shadow-[0_6px_18px_-10px_rgba(138,91,0,.75)] ring-1 ring-inset ring-gold-500/40 active:scale-95 sm:hidden"
+              className="ml-0.5 grid h-11 w-11 place-items-center rounded-xl bg-gold-400 text-ink shadow-[0_6px_18px_-10px_rgba(138,91,0,.75)] ring-1 ring-inset ring-gold-500/40 active:scale-95 lg:hidden"
             >
               <Plus className="h-5 w-5" />
             </button>
