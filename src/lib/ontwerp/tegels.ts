@@ -1,5 +1,5 @@
 /** Procedurele tegeltexturen (canvas). Wordt gebruikt voor de 2D-vloer én de 3D-wanden en -vloer. */
-import { formaatVan, kleurVan, voegKleur, type Afwerking, type Kleur } from './model'
+import { formaatVan, kleurVan, paneelVan, voegKleur, type Afwerking, type Kleur, type PaneelType } from './model'
 
 /** Kleine, voorspelbare random-generator zodat de textuur niet verspringt bij elke render. */
 export function rng(seed: number) {
@@ -227,3 +227,48 @@ export function vloerAfbeelding(af: Afwerking, L: number, B: number): string | n
 }
 
 export const PLEISTER = '#F3EEE6'
+
+/**
+ * Akoestische lattenpanelen op een wandvlak: viltachtergrond met verticale latten
+ * (lat 2,7 cm, tussenruimte 1,3 cm), paneelnaden om de 60 cm en lichte houtnerf.
+ */
+export function tekenPanelen(ctx: CanvasRenderingContext2D, type: PaneelType, x0: number, y0: number, w: number, h: number, ppc: number, seed = 1) {
+  const p = paneelVan(type)
+  const rnd = rng(seed + 41)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(x0, y0, w, h)
+  ctx.clip()
+  ctx.fillStyle = p.vilt
+  ctx.fillRect(x0, y0, w, h)
+  // viltstructuur
+  for (let i = 0; i < Math.round((w * h) / (ppc * ppc)) * 0.05; i++) {
+    ctx.fillStyle = `rgba(${rnd() > 0.5 ? '255,255,255' : '0,0,0'},${0.03 + rnd() * 0.04})`
+    ctx.fillRect(x0 + rnd() * w, y0 + rnd() * h, Math.max(1, 0.12 * ppc), Math.max(1, 0.12 * ppc))
+  }
+  const latW = 2.7 * ppc
+  const stap = 4 * ppc
+  for (let x = x0 + 0.65 * ppc; x < x0 + w; x += stap) {
+    // lat met lichte kleurvariatie en schaduwrand rechts (diepte)
+    ctx.fillStyle = varieer(p.lat, (rnd() - 0.5) * 0.1)
+    ctx.fillRect(x, y0, latW, h)
+    ctx.fillStyle = 'rgba(255,255,255,0.13)'
+    ctx.fillRect(x, y0, Math.max(1, 0.25 * ppc), h)
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'
+    ctx.fillRect(x + latW - Math.max(1, 0.3 * ppc), y0, Math.max(1, 0.3 * ppc), h)
+    // houtnerf: een paar verticale lijnen per lat
+    for (let i = 0; i < 3; i++) {
+      ctx.strokeStyle = rgba(p.lat, 0.35)
+      ctx.lineWidth = Math.max(0.5, 0.08 * ppc)
+      const lx = x + latW * (0.2 + rnd() * 0.6)
+      ctx.beginPath()
+      ctx.moveTo(lx, y0)
+      ctx.bezierCurveTo(lx + (rnd() - 0.5) * ppc, y0 + h * 0.33, lx + (rnd() - 0.5) * ppc, y0 + h * 0.66, lx, y0 + h)
+      ctx.stroke()
+    }
+  }
+  // paneelnaden om de 60 cm
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'
+  for (let x = x0 + 60 * ppc; x < x0 + w; x += 60 * ppc) ctx.fillRect(x - Math.max(0.5, 0.1 * ppc), y0, Math.max(1, 0.2 * ppc), h)
+  ctx.restore()
+}

@@ -25,6 +25,8 @@ import {
   ITEM_TYPES,
   kamerVan,
   KLEUREN,
+  MUURKLEUREN,
+  PANELEN,
   VERBANDEN,
   VOEGEN,
   kleurVan,
@@ -37,6 +39,9 @@ import {
   type ItemType,
   type Ontwerp,
   type OntwerpItem,
+  type PaneelType,
+  type Wand,
+  type WandAfwerking,
 } from '../lib/ontwerp/model'
 import { bewaarOntwerp, ontwerpStore, useOntwerp } from '../lib/ontwerp/store'
 import { vloerAfbeelding } from '../lib/ontwerp/tegels'
@@ -447,6 +452,11 @@ export function OntwerpScherm({ p }: { p: Project }) {
 
   // ——— afwerking ———
   const zetAfwerking = (wat: 'vloer' | 'wand', a: Partial<Afwerking>) => commit({ ...ontwerp, [wat]: { ...ontwerp[wat], ...a } })
+  const zetWandAfwerking = (a: Partial<WandAfwerking>) => {
+    const nieuw: WandAfwerking = { ...ontwerp.wandAfwerking, ...a }
+    for (const k of Object.keys(nieuw) as (keyof WandAfwerking)[]) if (nieuw[k] === undefined) delete nieuw[k]
+    commit({ ...ontwerp, wandAfwerking: Object.keys(nieuw).length ? nieuw : undefined })
+  }
   const tegelsInBerekening = () => {
     const v = formaatVan(ontwerp.vloer.formaat)
     const w = formaatVan(ontwerp.wand.formaat)
@@ -768,6 +778,11 @@ export function OntwerpScherm({ p }: { p: Project }) {
               )}
             </div>
           </div>
+        </Card>
+
+        <Card>
+          <CardHeader title="Muurkleur & akoestische panelen" sub="Sauswerk-kleur en lattenpanelen — zichtbaar in 3D en de impressie" />
+          <WandAfwerkingKiezer wa={ontwerp.wandAfwerking ?? {}} onChange={zetWandAfwerking} />
         </Card>
 
         <Card>
@@ -1136,6 +1151,140 @@ function SanitairKiezer({ deel, s, badkamer, onChange }: { deel: 'kleur' | 'kran
       </>
       )}
       <p className="text-[0.76rem] text-ink-muted">Impressie van het uiterlijk; merk en type spreek je af met de klant.</p>
+    </div>
+  )
+}
+
+const WAND_NAMEN: { id: Wand; naam: string }[] = [
+  { id: 'boven', naam: 'Boven' },
+  { id: 'rechts', naam: 'Rechts' },
+  { id: 'onder', naam: 'Onder' },
+  { id: 'links', naam: 'Links' },
+]
+
+function KleurChips({ waarde, onKies }: { waarde?: string; onKies: (kleur: string) => void }) {
+  const groepen: [string, typeof MUURKLEUREN][] = [
+    ['Populair / RAL', MUURKLEUREN.filter((k) => !k.code || k.code.startsWith('RAL'))],
+    ['NCS', MUURKLEUREN.filter((k) => k.code?.startsWith('NCS'))],
+    ['Flexa', MUURKLEUREN.filter((k) => k.code === 'Flexa')],
+    ['Histor', MUURKLEUREN.filter((k) => k.code === 'Histor')],
+  ]
+  return (
+    <div className="mt-2 space-y-2.5">
+      {groepen.map(([label, lijst]) => (
+        <div key={label}>
+          <p className="text-[0.72rem] font-medium text-ink-muted">{label}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {lijst.map((k) => (
+        <button
+          key={k.id}
+          type="button"
+          aria-pressed={waarde?.toUpperCase() === k.kleur}
+          onClick={() => onKies(k.kleur)}
+          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[0.76rem] font-medium ring-1 transition ${waarde?.toUpperCase() === k.kleur ? 'bg-ink text-sand-50 ring-ink' : 'bg-paper text-ink-soft ring-sand-300 hover:ring-gold-400'}`}
+        >
+          <span className="h-3.5 w-3.5 rounded-full ring-1 ring-sand-300" style={{ background: k.kleur }} />
+              {k.naam}
+              {k.code ? <span className="opacity-60">{k.code}</span> : null}
+            </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function WandChips({ waarde, onKies }: { waarde?: Wand; onKies: (w: Wand | undefined) => void }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      <button
+        type="button"
+        aria-pressed={!waarde}
+        onClick={() => onKies(undefined)}
+        className={`h-8 rounded-full px-2.5 text-[0.76rem] font-medium ring-1 transition ${!waarde ? 'bg-ink text-sand-50 ring-ink' : 'bg-paper text-ink-soft ring-sand-300 hover:ring-gold-400'}`}
+      >
+        Geen
+      </button>
+      {WAND_NAMEN.map((w) => (
+        <button
+          key={w.id}
+          type="button"
+          aria-pressed={waarde === w.id}
+          onClick={() => onKies(w.id)}
+          className={`h-8 rounded-full px-2.5 text-[0.76rem] font-medium ring-1 transition ${waarde === w.id ? 'bg-ink text-sand-50 ring-ink' : 'bg-paper text-ink-soft ring-sand-300 hover:ring-gold-400'}`}
+        >
+          {w.naam}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function WandAfwerkingKiezer({ wa, onChange }: { wa: WandAfwerking; onChange: (a: Partial<WandAfwerking>) => void }) {
+  return (
+    <div className="space-y-5 p-5">
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold">Muurkleur (sauswerk)</p>
+          {wa.kleur && (
+            <button type="button" onClick={() => onChange({ kleur: undefined })} className="text-[0.76rem] font-medium text-ink-muted underline underline-offset-2">
+              Standaard pleister
+            </button>
+          )}
+        </div>
+        <KleurChips waarde={wa.kleur} onKies={(kleur) => onChange({ kleur })} />
+        <label className="mt-2.5 inline-flex h-8 cursor-pointer items-center gap-2 rounded-full px-2.5 text-[0.76rem] font-medium ring-1 ring-sand-300 transition hover:ring-gold-400">
+          <input
+            key={wa.kleur ?? 'standaard'}
+            type="color"
+            defaultValue={wa.kleur ?? '#F3EEE6'}
+            onBlur={(e) => onChange({ kleur: e.target.value.toUpperCase() })}
+            className="h-5 w-7 cursor-pointer rounded border-0 bg-transparent p-0"
+            aria-label="Eigen muurkleur kiezen"
+          />
+          Eigen kleur
+        </label>
+      </div>
+      <div>
+        <p className="text-sm font-semibold">Accentwand</p>
+        <p className="mt-0.5 text-[0.76rem] text-ink-muted">Eén wand in een andere kleur (wanden zoals in de plattegrond).</p>
+        <WandChips waarde={wa.accentWand} onKies={(w) => onChange(w ? { accentWand: w, accentKleur: wa.accentKleur ?? '#C07A57' } : { accentWand: undefined, accentKleur: undefined })} />
+        {wa.accentWand && <KleurChips waarde={wa.accentKleur} onKies={(accentKleur) => onChange({ accentKleur })} />}
+      </div>
+      <div>
+        <p className="text-sm font-semibold">Akoestische panelen</p>
+        <p className="mt-0.5 text-[0.76rem] text-ink-muted">Lattenpanelen op één wand, over de hele wandhoogte.</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            aria-pressed={!wa.paneel}
+            onClick={() => onChange({ paneel: undefined, paneelWand: undefined })}
+            className={`h-8 rounded-full px-2.5 text-[0.76rem] font-medium ring-1 transition ${!wa.paneel ? 'bg-ink text-sand-50 ring-ink' : 'bg-paper text-ink-soft ring-sand-300 hover:ring-gold-400'}`}
+          >
+            Geen
+          </button>
+          {PANELEN.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={wa.paneel === p.id}
+              onClick={() => onChange({ paneel: p.id as PaneelType, paneelWand: wa.paneelWand ?? 'boven' })}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[0.76rem] font-medium ring-1 transition ${wa.paneel === p.id ? 'bg-ink text-sand-50 ring-ink' : 'bg-paper text-ink-soft ring-sand-300 hover:ring-gold-400'}`}
+            >
+              <span className="h-3.5 w-3.5 rounded-full ring-1 ring-sand-300" style={{ background: `repeating-linear-gradient(90deg, ${p.lat} 0 2px, ${p.vilt} 2px 4px)` }} />
+              {p.naam}
+            </button>
+          ))}
+        </div>
+        {wa.paneel && (
+          <>
+            <p className="mt-3 text-[0.8rem] font-medium text-ink-soft">Op welke wand?</p>
+            <WandChips waarde={wa.paneelWand} onKies={(w) => onChange(w ? { paneelWand: w } : { paneel: undefined, paneelWand: undefined })} />
+          </>
+        )}
+      </div>
+      <p className="text-[0.76rem] text-ink-muted">Kleurweergave is een indruk; scherm en licht kunnen afwijken van de echte verf of panelen.</p>
     </div>
   )
 }
