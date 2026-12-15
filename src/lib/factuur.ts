@@ -1,10 +1,10 @@
 /**
  * Facturen: aangemaakt vanuit een offerte, met eigen nummering (los van offertenummers),
- * btw-specificatie (21% en optioneel 9% op arbeid) en betaalstatus. Pure functies (testbaar).
+ * btw-specificatie per tarief (9% en/of 21%) en betaalstatus. Pure functies (testbaar).
  *
  * Offertebedragen zijn inclusief het per regel vastgelegde btw-tarief (oude offertes: 21%). Op de factuur bewaren we per regel het bedrag
- * excl. btw; het btw-tarief wordt daarover berekend. Zet je arbeid op 9%, dan blijft de prijs
- * excl. btw gelijk en daalt het btw-bedrag.
+ * excl. btw; het btw-tarief wordt daarover berekend. Bij schilder-/stucwerk kan ook materiaal op 9% staan
+ * (woning ouder dan 2 jaar); bij andere projecten geldt 9% alleen voor arbeid en blijven materialen 21%.
  */
 import type { OfferteData } from './offerte'
 import { plusDagen } from './planning'

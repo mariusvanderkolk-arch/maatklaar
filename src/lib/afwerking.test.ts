@@ -8,7 +8,7 @@ import { berekenArbeid, berekenMaterialen } from './calc'
 import { voorbeeldPrijsBron } from './prices'
 import { standaardBedrijf } from './bedrijf'
 import { maakOfferteData } from './offerteMaken'
-import { codeerOfferte, decodeerOfferte, leesOfferte, offerteBtwTekst } from './offerte'
+import { codeerOfferte, decodeerOfferte, leesOfferte, offerteBtwSpecificatie, offerteBtwTekst } from './offerte'
 import { btwOverzicht, maakFactuur, maakTermijnen } from './factuur'
 import { nieuweSchilderKamer, schilderKamers, schilderM2, KLEUR_SELECTIE, KLEUR_DISCLAIMER, leesKleur } from './schilderplan'
 import { AfwerkingForm } from '../components/AfwerkingForm'
@@ -118,6 +118,23 @@ describe('btw veilig en per regel', () => {
     const terug = leesOfferte({ ...d, mat: [null, ...d.mat], tarieven: { mat: [21, 9, 21], arb: [9], onv: [[9, 9999]] } })
     expect(terug.tarieven?.mat).toEqual([9, 21])
     expect(terug.tarieven?.onv).toBeUndefined()
+  })
+  it('per regel expliciet 9% kiezen werkt ook zonder projectvinkjes; ander werk blijft 21%', () => {
+    for (const type of ['stucwerk', 'schilderwerk'] as const) {
+      const p = maak(type); p.afwerking!.woning = false; p.afwerking!.ouderDan2 = false
+      p.afwerking!.vlakken[0].btw = '9'
+      p.afwerking!.vlakken.push({ ...nieuwVlak(type === 'stucwerk', 'overig', 'x', 2), btw: '9' })
+      const s = afwerkingVan(p)
+      expect(vlakBtw(s, s.vlakken[0])).toBe(9)
+      expect(vlakBtw(s, s.vlakken[1])).toBe(21)
+      const d = quote(p)
+      expect(d.tarieven?.arb).toEqual([9, 21])
+      expect(d.aannames).toContain('9% btw geldt voor schilder-/stucwerk inclusief materiaal aan een woning die ouder is dan 2 jaar')
+      const spec = offerteBtwSpecificatie(d)
+      expect(spec.map((r) => r.tarief)).toEqual([9, 21])
+      expect(Math.abs(spec.reduce((som, r) => som + r.incl, 0) - d.totaal)).toBeLessThanOrEqual(0.02)
+      for (const r of spec) expect(Math.abs(r.grondslag + r.btw - r.incl)).toBeLessThanOrEqual(0.01)
+    }
   })
   it('slechte tariefmetadata valt terug op 21%', () => {
     const d = quote(maak())

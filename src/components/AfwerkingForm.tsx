@@ -1,19 +1,45 @@
 import { SchilderPlan } from './SchilderPlan'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button, Card, CardHeader, NumberField, SelectField, TextField } from './ui'
-import { afwerkingVan, nieuwVlak, vlakBtw, BTW_BRON, type AfwerkSpec, type AfwerkVlak, type AfwerkSoort } from '../lib/afwerking'
+import { afwerkingVan, afwerkRegelBtw, nieuwVlak, vlakBtw, BTW_BRON, type AfwerkSpec, type AfwerkVlak, type AfwerkSoort } from '../lib/afwerking'
 import { uid } from '../lib/defaults'
 import { projectStore } from '../lib/store'
+import { euro } from '../lib/format'
+import { margeRegels } from '../lib/marge'
+import { useBerekening } from '../lib/useCalc'
 import type { Project } from '../lib/types'
 
 export function AfwerkingForm({ p }: { p: Project }) {
   const s = afwerkingVan(p), stuc = p.type === 'stucwerk'
+  const b = useBerekening(p)
+  const tariefKeuze: 9 | 21 = s.woning && s.ouderDan2 ? 9 : 21
+  const incl9 = margeRegels(p, b.inkoop.regels).reduce((som, r) => som + (afwerkRegelBtw(p, r.sleutel) === 9 ? r.verkoop : 0), 0)
+    + b.arbeid.reduce((som, a) => som + (afwerkRegelBtw(p, a.scope) === 9 ? a.uren * p.uurtarief : 0), 0)
+  const totaalIncl = margeRegels(p, b.inkoop.regels).reduce((som, r) => som + r.verkoop, 0) + b.arbeidKosten
+  const incl21 = Math.max(0, totaalIncl - incl9)
   const zet = (patch: Partial<AfwerkSpec>) => projectStore.werkBij(p.id, (x) => ({ ...x, afwerking: { ...afwerkingVan(x), ...patch } }))
   const vlak = (id: string, patch: Partial<AfwerkVlak>) => zet({ vlakken: s.vlakken.map((v) => v.id === id ? { ...v, ...patch } : v) })
   return <div className="space-y-5">
     {!stuc && <SchilderPlan p={p} />}
-    <Card><CardHeader title={`${stuc ? 'Stucwerk' : 'Schilderwerk'} · btw-keuze`} sub="Standaard 21%. Bevestig beide voorwaarden voor 9% op kwalificerend werk." />
+    <Card><CardHeader title={`${stuc ? 'Stucwerk' : 'Schilderwerk'} · btw-keuze`} sub="Woning ouder dan 2 jaar? Dan 9% in plaats van 21%." />
       <div className="space-y-4 p-5 sm:p-6">
+        <div>
+          <span className="mb-1.5 block text-[0.8rem] font-medium text-ink-soft">Btw-tarief voor dit werk</span>
+          <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Btw-tarief" data-testid="btw-keuze">
+            {([21, 9] as const).map((t) => (
+              <button key={t} type="button" aria-pressed={tariefKeuze === t} data-testid={`btw-${t}`}
+                onClick={() => zet(t === 9 ? { woning: true, ouderDan2: true } : { woning: false, ouderDan2: false })}
+                className={`min-h-11 rounded-xl px-3 py-2 text-left ring-1 ring-inset transition ${tariefKeuze === t ? 'bg-ink text-sand-50 ring-ink' : 'bg-white/70 text-ink-soft ring-sand-300 hover:ring-gold-400'}`}>
+                <span className="block text-[0.95rem] font-semibold">{t}% btw</span>
+                <span className={`block text-[0.72rem] leading-snug ${tariefKeuze === t ? 'text-sand-300' : 'text-ink-muted'}`}>{t === 21 ? 'Standaard' : 'Alleen woning ouder dan 2 jaar, incl. materiaal'}</span>
+              </button>
+            ))}
+          </div>
+          <p className="tabnum mt-2.5 rounded-xl bg-sand-50 px-3.5 py-2.5 text-[0.82rem] leading-snug text-ink-soft ring-1 ring-sand-200" data-testid="btw-splitsing">
+            Nu gerekend: <strong>9% over {euro(incl9)}</strong> (arbeid + materiaal) · <strong>21% over {euro(incl21)}</strong> · totaal incl. btw <strong>{euro(totaalIncl)}</strong>.
+            {' '}Je prijzen zijn incl. btw: het totaal blijft gelijk, alleen de btw-splitsing verandert. Wil je het voordeel aan de klant doorgeven, verlaag dan je uurtarief of prijzen.
+          </p>
+        </div>
         <label className="flex items-start gap-3"><input type="checkbox" checked={s.woning} onChange={(e) => zet({ woning: e.target.checked })} className="mt-1 h-5 w-5" /><span>Dit werk betreft een woning bestemd voor permanente bewoning door particulieren (bij gemengd gebruik: alleen het woongedeelte).</span></label>
         <label className="flex items-start gap-3"><input type="checkbox" checked={s.ouderDan2} onChange={(e) => zet({ ouderDan2: e.target.checked })} className="mt-1 h-5 w-5" /><span>De woning is bij uitvoering ouder dan 2 jaar, gerekend vanaf het eerste gebruik als woning. Controleer dit bijvoorbeeld via BAG of een schriftelijke verklaring.</span></label>
         <p className="text-sm text-ink-muted">9% geldt bij deze voorwaarden voor {stuc ? 'stukadoren' : 'schilderen'}, bijbehorende voorbereiding én gebruikte materialen. Nieuwbouw, bedrijfsruimte en onbekende status: 21%. Niet-kwalificerend werk apart op 21% zetten. {stuc ? 'Gipswanden plaatsen, tegelwerk en vloeren vallen hier niet onder.' : 'Bijvoorbeeld kozijnen vervangen, houten inzetstukken, constructief kitwerk, glas plaatsen en wrapfolie vallen hier niet onder.'}</p>
@@ -30,7 +56,7 @@ export function AfwerkingForm({ p }: { p: Project }) {
         {!v.id.startsWith('plan-') && <SelectField label="Soort werk" value={v.soort} onChange={(soort) => vlak(v.id, { soort, ...(soort === 'overig' ? { btw: '21' as const } : {}) })} options={[{ value: 'wand', label: 'Wanden' }, { value: 'plafond', label: 'Plafond' }, ...(!stuc ? [{ value: 'hout' as const, label: 'Houtwerk / kozijnen schilderen' }] : []), { value: 'overig', label: 'Ander werk: arbeid 21%, materiaal zelf toevoegen' }]} />}
         <TextField label="Ondergrond / staat" value={v.ondergrond} onChange={(ondergrond) => vlak(v.id, { ondergrond })} />
         <TextField label={stuc ? 'Afwerking (bijv. saus- of behangklaar)' : 'Verfsysteem (bijv. muurverf, lak of beits)'} value={v.afwerking} onChange={(afwerking) => vlak(v.id, { afwerking })} />
-        <SelectField label="Btw voor deze regel" value={v.btw} onChange={(btw) => vlak(v.id, { btw })} options={[{ value: 'auto', label: s.woning && s.ouderDan2 && v.soort !== 'overig' ? '9% — kwalificerend werk, inclusief materiaal' : '21% — voorwaarden niet bevestigd / ander werk' }, { value: '21', label: '21% — uitgesloten werk of handmatige correctie' }]} />
+        <div><SelectField label="Btw voor deze regel" value={String(vlakBtw(s, v))} onChange={(btw) => vlak(v.id, { btw: btw as '9' | '21' })} options={[{ value: '9', label: `9% — woning ouder dan 2 jaar (${stuc ? 'stucwerk' : 'schilderwerk'} incl. materiaal)` }, { value: '21', label: '21% — standaard / uitgesloten werk' }]} /><p className="mt-1.5 text-xs leading-snug text-ink-muted">{v.soort === 'overig' ? 'Ander werk is altijd 21%.' : 'De projectkeuze hierboven zet alle regels tegelijk; hier zet je deze regel apart op 9% of 21%.'}</p></div>
         <label className="flex items-center gap-3 text-sm"><input type="checkbox" className="h-5 w-5" checked={v.voorbereiding} onChange={(e) => vlak(v.id, { voorbereiding: e.target.checked })} />{stuc ? 'Voorbehandelen / voorstrijk' : 'Voorbereiden, schuren / grondlaag'}</label>
         <NumberField label="Arbeidsnorm (incl. voorbereiding)" unit="uur/m²" value={v.urenPerM2} onChange={(urenPerM2) => vlak(v.id, { urenPerM2 })} />
         {v.soort !== 'overig' && <>

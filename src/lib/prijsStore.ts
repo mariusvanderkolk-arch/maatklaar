@@ -80,9 +80,9 @@ if (typeof window !== 'undefined') {
   })
 }
 
-export const useEigenPrijzen = () => useSyncExternalStore(abonneer, () => eigen)
+export const useEigenPrijzen = () => useSyncExternalStore(abonneer, () => eigen, () => eigen)
 /** De prijsbron die de hele app gebruikt: eigen prijzen gaan vóór voorbeeldprijzen. */
-export const usePrijsBron = () => useSyncExternalStore(abonneer, () => bron)
+export const usePrijsBron = () => useSyncExternalStore(abonneer, () => bron, () => bron)
 
 export function omzetMelding(): OmzetMelding | null {
   const m = leesJson(MELDING_SLEUTEL) as OmzetMelding | null

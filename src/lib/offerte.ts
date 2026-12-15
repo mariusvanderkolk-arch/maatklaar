@@ -196,6 +196,19 @@ function leesTarieven(x: unknown, mat: number[], arb: number[], onvBedrag: numbe
   const onv: [9 | 21, number][] = Array.isArray(o.onv) ? o.onv.filter((r): r is [9 | 21, number] => Array.isArray(r) && (r[0] === 9 || r[0] === 21) && isNum(r[1]) && r[1] >= 0).slice(0, 2) : []
   return { mat: mat.map((i) => Array.isArray(o.mat) && o.mat[i] === 9 ? 9 : 21), arb: arb.map((i) => Array.isArray(o.arb) && o.arb[i] === 9 ? 9 : 21), ...(onv.length && Math.abs(onv.reduce((s, r) => s + r[1], 0) - onvBedrag) < .005 ? { onv } : {}) }
 }
+export interface OfferteBtwRegel { tarief: 9 | 21; incl: number; grondslag: number; btw: number }
+/** Btw-specificatie van de offerte: per tarief het bedrag incl. btw, de grondslag (excl.) en het btw-bedrag. */
+export function offerteBtwSpecificatie(d: OfferteData): OfferteBtwRegel[] {
+  const incl: Record<9 | 21, number> = { 9: 0, 21: 0 }
+  d.mat.forEach((r, i) => { incl[d.tarieven?.mat[i] ?? 21] += r[2] })
+  d.arb.forEach((r, i) => { incl[d.tarieven?.arb[i] ?? 21] += r[1] * d.tarief })
+  if (d.onv && d.onv[1] > 0) for (const [tarief, bedrag] of d.tarieven?.onv ?? [[21, d.onv[1]] as [9 | 21, number]]) incl[tarief] += bedrag
+  const cent = (n: number) => Math.round(n * 100) / 100
+  return ([9, 21] as const).filter((t) => Math.abs(incl[t]) > 0.004).map((tarief) => {
+    const grondslag = cent(incl[tarief] / (1 + tarief / 100))
+    return { tarief, incl: cent(incl[tarief]), grondslag, btw: cent(incl[tarief] - grondslag) }
+  })
+}
 export function offerteBtwTekst(d: OfferteData): string {
   if (!d.tarieven) return 'incl. 21% btw'
   const tarieven = new Set([...d.tarieven.mat, ...d.tarieven.arb, ...(d.onv?.[1] ? d.tarieven.onv?.map((r) => r[0]) ?? [21] : [])])

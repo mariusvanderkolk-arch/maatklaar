@@ -148,6 +148,7 @@ export function FactuurScherm({ id }: { id: string }) {
   }
   const arbeid = f.regels.filter((r) => r.soort === 'arbeid')
   const alles9 = arbeid.length > 0 && arbeid.every((r) => r.btw === 9)
+  const afwerkingFactuur = f.regels.some((r) => r.soort === 'materiaal' && r.btw === 9)
   const totaal = factuurBtw(f).totaalIncl
 
   return (
@@ -260,16 +261,20 @@ export function FactuurScherm({ id }: { id: string }) {
                 )}
               </div>
             )}
-            {arbeid.length > 0 && !f.btwVerlegd && (
+            {arbeid.length > 0 && !f.btwVerlegd && afwerkingFactuur && (
+              <p className="mt-4 rounded-xl bg-sand-50 p-3.5 text-[0.8rem] leading-snug text-ink-muted ring-1 ring-sand-200">
+                Schilder-/stucwerk: arbeid én materiaal staan al op het tarief van de offerte (9% bij een woning ouder dan 2 jaar, anders 21%). Per regel aanpassen kan hieronder bij de regels.
+              </p>
+            )}
+            {arbeid.length > 0 && !f.btwVerlegd && !afwerkingFactuur && (
               <div className="mt-4 rounded-xl bg-sand-50 p-3.5 ring-1 ring-sand-200">
-                <label className="flex items-center justify-between gap-3 text-sm font-medium">
-                  9% btw op alle arbeid
-                  <Switch
-                    label="9% btw op alle arbeid"
-                    checked={alles9}
-                    onChange={(v) => concept && upd((x) => ({ ...x, regels: x.regels.map((r) => (r.soort === 'arbeid' ? { ...r, btw: v ? 9 : 21 } : r)) }))}
-                  />
-                </label>
+                <span className="text-sm font-medium">Btw op alle arbeid</span>
+                <div className="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Btw op alle arbeid">
+                  {([21, 9] as const).map((tarief) => {
+                    const actief = (alles9 ? 9 : 21) === tarief
+                    return <button key={tarief} type="button" disabled={!concept} aria-pressed={actief} onClick={() => concept && upd((x) => ({ ...x, regels: x.regels.map((r) => (r.soort === 'arbeid' ? { ...r, btw: tarief } : r)) }))} className={`min-h-11 rounded-xl px-3 py-2 text-left ring-1 ring-inset disabled:opacity-60 ${actief ? 'bg-ink text-sand-50 ring-ink' : 'bg-white/70 text-ink-soft ring-sand-300'}`}><span className="block text-[0.95rem] font-semibold">{tarief}% btw</span><span className={`block text-[0.72rem] ${actief ? 'text-sand-300' : 'text-ink-muted'}`}>{tarief === 21 ? 'Standaard' : 'Woning ouder dan 2 jaar'}</span></button>
+                  })}
+                </div>
                 <ul className="mt-2 space-y-1.5">
                   {arbeid.map((r) => (
                     <li key={r.id} className="flex items-center justify-between gap-3 text-[0.8rem] text-ink-soft">

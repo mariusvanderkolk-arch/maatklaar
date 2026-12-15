@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MargeKaart } from '../components/MargeKaart'
+import { nieuwProject } from './defaults'
 import { begrens, margeOverzicht, margeRegels, projectMarge, regelMarge, verkoopPrijs } from './marge'
 import type { InkoopRegel } from './shopping'
 
@@ -21,6 +25,16 @@ describe('marge op materiaal', () => {
     expect(begrens(-5)).toBe(0)
     expect(begrens(999)).toBe(200)
     expect(begrens(NaN)).toBe(0)
+  })
+  it('UI: één margeveld voor al het materiaal, geen velden per regel', () => {
+    const p = { ...nieuwProject(), marge: 15, margeRegels: { a: 20, b: 10 } }
+    const b = { inkoop: { regels: [r('a', 100), r('b', 50)] }, arbeidKosten: 500 } as never
+    const html = renderToStaticMarkup(createElement(MargeKaart, { p, b }))
+    expect(html).toContain('Marge op al het materiaal')
+    expect(html).not.toContain('Marge per materiaal')
+    expect((html.match(/<input/g) ?? []).length).toBe(1)
+    expect(html).toContain('oude, afwijkende marges per materiaalregel')
+    expect(html).toContain('Alles op 15% zetten')
   })
   it('overzicht: verdiensten = marge + arbeid', () => {
     const o = margeOverzicht(margeRegels({ marge: 20 }, [r('a', 100), r('b', 50)]), 500)

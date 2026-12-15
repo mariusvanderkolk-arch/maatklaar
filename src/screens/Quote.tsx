@@ -242,20 +242,24 @@ export function Quote({ p }: { p: Project }) {
           )}
           {metArbeid && !isAfwerking(p) && (
             <div className="mt-3 rounded-xl bg-sand-50 px-3.5 py-3 ring-1 ring-sand-200">
-              <label className="flex cursor-pointer items-center justify-between gap-3">
-                <span className="text-sm font-medium">Woning ouder dan 2 jaar: 9% btw op arbeid</span>
-                <Switch
-                  label="9% btw op arbeid"
-                  checked={!!p.arbeid9}
-                  onChange={(v) =>
-                    projectStore.werkBij(p.id, (x) => ({ ...x, arbeid9: v || undefined, uurtarief: Math.round((x.uurtarief * (v ? 1.09 / 1.21 : 1.21 / 1.09)) * 100) / 100 }))
-                  }
-                />
-              </label>
+              <span className="text-sm font-medium">Btw op arbeid</span>
+              <div className="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Btw op arbeid" data-testid="btw-keuze-arbeid">
+                {([21, 9] as const).map((tarief) => {
+                  const actief = (p.arbeid9 ? 9 : 21) === tarief
+                  return (
+                    <button key={tarief} type="button" aria-pressed={actief} data-testid={`btw-arbeid-${tarief}`}
+                      onClick={() => { const v = tarief === 9; if (v !== !!p.arbeid9) projectStore.werkBij(p.id, (x) => ({ ...x, arbeid9: v || undefined, uurtarief: Math.round((x.uurtarief * (v ? 1.09 / 1.21 : 1.21 / 1.09)) * 100) / 100 })) }}
+                      className={`min-h-11 rounded-xl px-3 py-2 text-left ring-1 ring-inset transition ${actief ? 'bg-ink text-sand-50 ring-ink' : 'bg-white/70 text-ink-soft ring-sand-300 hover:ring-gold-400'}`}>
+                      <span className="block text-[0.95rem] font-semibold">{tarief}% btw</span>
+                      <span className={`block text-[0.72rem] leading-snug ${actief ? 'text-sand-300' : 'text-ink-muted'}`}>{tarief === 21 ? 'Standaard' : 'Alleen arbeid, woning ouder dan 2 jaar'}</span>
+                    </button>
+                  )
+                })}
+              </div>
               <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-muted" data-testid="arbeid9-uitleg">
                 {p.arbeid9
-                  ? 'Het uurtarief is omgerekend naar 9% btw, zodat je prijs excl. btw gelijk blijft. Materialen blijven 21%. Controleer zelf of je klus hiervoor in aanmerking komt.'
-                  : 'Het verlaagde tarief geldt alleen voor arbeid bij renovatie of herstel van een woning die ouder is dan 2 jaar. Materialen blijven 21%.'}
+                  ? 'Het uurtarief is omgerekend naar 9% btw, zodat je prijs excl. btw gelijk blijft en het totaal daalt. Materialen blijven 21%. Controleer zelf of je klus hiervoor in aanmerking komt.'
+                  : 'Standaard 21%. Het verlaagde tarief van 9% geldt alleen voor arbeid bij renovatie of herstel van een woning die ouder is dan 2 jaar. Materialen blijven 21%.'}
               </p>
             </div>
           )}
