@@ -32,7 +32,7 @@ export interface TegelMaat {
 
 export const SCOPE_KEYS: ScopeKey[] = [
   'sloopwerk', 'container', 'dekvloer', 'egaliseren', 'leidingwerk', 'elektra', 'waterdicht', 'vloerverwarming', 'radiator', 'wandtegels', 'vloertegels',
-  'spatwand', 'legvloer', 'ondervloer', 'plinten', 'inloopdouche', 'bad', 'toilet', 'wastafelmeubel', 'fontein', 'ventilatie', 'kitwerk', 'stucwerk', 'plafond', 'deur',
+  'spatwand', 'legvloer', 'ondervloer', 'plinten', 'inloopdouche', 'bad', 'toilet', 'wastafelmeubel', 'fontein', 'ventilatie', 'kitwerk', 'stucwerk', 'sauswerk', 'behang', 'plafond', 'deur',
 ]
 const TYPES: ProjectType[] = ['badkamer', 'toilet', 'keuken', 'vloer', 'aanbouw', 'stucwerk', 'schilderwerk']
 const MATEN: ContainerMaat[] = [3, 6, 10, 15]
@@ -106,8 +106,8 @@ const TREFWOORDEN: [RegExp, ScopeKey[]][] = [
   [/\b(fontein\w*)\b/, ['fontein']],
   [/\b(ventilat\w*|afzuig\w*|mechanische afzuiging)\b/, ['ventilatie']],
   [/\b(kitten|kitwerk|kit)\b/, ['kitwerk']],
-  [/\b(stuc\w*|schilder\w*|sauzen)\b/, ['stucwerk']],
-  [/\b(saus\w*|sauz\w*)\b/, ['sauswerk']],
+  [/\bstuc\w*\b/, ['stucwerk']],
+  [/\b(schilder\w*|verven|sauzen|saus\w*|sauz\w*)\b/, ['sauswerk']],
   [/\bbehang\w*\b/, ['behang']],
   [/\b(pvc[- ]?plafond|plafondpanelen|plafondplaten)\b/, ['plafond']],
   [/\b(deur|dorpel)\b/, ['deur']],
