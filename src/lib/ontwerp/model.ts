@@ -218,11 +218,98 @@ export interface Afwerking {
   voeg?: Voeg
 }
 
+// ——— muurkleur (sauswerk) en akoestische panelen ——————————————————
+
+/** Populaire muurkleuren: RAL waar de benadering klopt, plus selecties veelgebruikte NCS-, Flexa- en Histor-tinten (hex is benaderend). */
+export const MUURKLEUREN: { id: string; naam: string; code?: string; kleur: string }[] = [
+  { id: 'wit', naam: 'Wit', code: 'RAL 9016', kleur: '#F1F0EA' },
+  { id: 'gebroken-wit', naam: 'Gebroken wit', code: 'RAL 9001', kleur: '#EDE6D6' },
+  { id: 'lichtgrijs', naam: 'Lichtgrijs', code: 'RAL 7035', kleur: '#CBD0CC' },
+  { id: 'greige', naam: 'Greige', kleur: '#C9BFB2' },
+  { id: 'zand', naam: 'Zand', code: 'RAL 1015', kleur: '#E6D2B0' },
+  { id: 'salie', naam: 'Saliegroen', code: 'RAL 6021', kleur: '#9DB29A' },
+  { id: 'zacht-blauw', naam: 'Zacht blauw', code: 'RAL 5014', kleur: '#6C7F9C' },
+  { id: 'terracotta', naam: 'Terracotta', kleur: '#C07A57' },
+  { id: 'ncs-0500-n', naam: 'Wit', code: 'NCS S 0500-N', kleur: '#F2F2F0' },
+  { id: 'ncs-0502-y', naam: 'Warm wit', code: 'NCS S 0502-Y', kleur: '#F7F3E8' },
+  { id: 'ncs-1502-y50r', naam: 'Licht roze-beige', code: 'NCS S 1502-Y50R', kleur: '#EDE0D4' },
+  { id: 'ncs-1002-y50r', naam: 'Licht beige', code: 'NCS S 1002-Y50R', kleur: '#E9DCCB' },
+  { id: 'ncs-2002-y', naam: 'Licht warmgrijs', code: 'NCS S 2002-Y', kleur: '#E3DDD0' },
+  { id: 'ncs-2005-y20r', naam: 'Greige licht', code: 'NCS S 2005-Y20R', kleur: '#D6C2A8' },
+  { id: 'ncs-3005-y20r', naam: 'Greige', code: 'NCS S 3005-Y20R', kleur: '#BFA98C' },
+  { id: 'ncs-3502-y', naam: 'Grijs-beige', code: 'NCS S 3502-Y', kleur: '#B8B0A0' },
+  { id: 'ncs-4005-y50r', naam: 'Taupe', code: 'NCS S 4005-Y50R', kleur: '#A98A6D' },
+  { id: 'ncs-5005-y50r', naam: 'Donker taupe', code: 'NCS S 5005-Y50R', kleur: '#8A6F57' },
+  { id: 'ncs-6005-y20r', naam: 'Donker greige', code: 'NCS S 6005-Y20R', kleur: '#6B5D4F' },
+  { id: 'ncs-7005-y20r', naam: 'Warm antraciet', code: 'NCS S 7005-Y20R', kleur: '#4A423A' },
+  { id: 'ncs-3005-g80y', naam: 'Saliegroen grijs', code: 'NCS S 3005-G80Y', kleur: '#A8B09A' },
+  { id: 'ncs-4010-g70y', naam: 'Olijfgroen', code: 'NCS S 4010-G70Y', kleur: '#7E8F76' },
+  { id: 'ncs-4020-r90b', naam: 'Duifblauw', code: 'NCS S 4020-R90B', kleur: '#46586E' },
+  { id: 'ncs-5020-b10g', naam: 'Donker petrol', code: 'NCS S 5020-B10G', kleur: '#3E5C5A' },
+  { id: 'ncs-2020-y40r', naam: 'Zand terracotta', code: 'NCS S 2020-Y40R', kleur: '#D9A679' },
+  { id: 'ncs-4040-y70r', naam: 'Terracotta diep', code: 'NCS S 4040-Y70R', kleur: '#B45F3C' },
+  { id: 'flexa-wit', naam: 'Wit', code: 'Flexa', kleur: '#F7F7F2' },
+  { id: 'flexa-broken-white', naam: 'Broken White', code: 'Flexa', kleur: '#F1EDE3' },
+  { id: 'flexa-roomwit', naam: 'Roomwit', code: 'Flexa', kleur: '#EFE9DC' },
+  { id: 'flexa-greige', naam: 'Greige', code: 'Flexa', kleur: '#C4B8A6' },
+  { id: 'flexa-zand', naam: 'Zand', code: 'Flexa', kleur: '#DCC7A3' },
+  { id: 'flexa-saliegroen', naam: 'Saliegroen', code: 'Flexa', kleur: '#A9B49E' },
+  { id: 'flexa-zachtblauw', naam: 'Zachtblauw', code: 'Flexa', kleur: '#A8BCC4' },
+  { id: 'flexa-klei', naam: 'Klei', code: 'Flexa', kleur: '#B98A6E' },
+  { id: 'histor-wit', naam: 'Wit', code: 'Histor', kleur: '#F6F5F0' },
+  { id: 'histor-ivoor', naam: 'Ivoor', code: 'Histor', kleur: '#F0E8D8' },
+  { id: 'histor-greige', naam: 'Greige', code: 'Histor', kleur: '#BFB2A0' },
+  { id: 'histor-zandsteen', naam: 'Zandsteen', code: 'Histor', kleur: '#D3BC96' },
+  { id: 'histor-salie', naam: 'Salie', code: 'Histor', kleur: '#9AA690' },
+  { id: 'histor-mistblauw', naam: 'Mistblauw', code: 'Histor', kleur: '#9FB4BC' },
+  { id: 'histor-leem', naam: 'Leem', code: 'Histor', kleur: '#A98A6D' },
+  { id: 'histor-antraciet', naam: 'Antraciet', code: 'Histor', kleur: '#3F3C3A' },
+]
+
+export type PaneelType = 'eiken-zwart' | 'walnoot-zwart' | 'eiken-grijs' | 'wit-vilt' | 'grijs-vilt'
+export const PANELEN: { id: PaneelType; naam: string; lat: string; vilt: string }[] = [
+  { id: 'eiken-zwart', naam: 'Eiken latten op zwart vilt', lat: '#C49A6C', vilt: '#211E1C' },
+  { id: 'walnoot-zwart', naam: 'Walnoot latten op zwart vilt', lat: '#7E5A3E', vilt: '#211E1C' },
+  { id: 'eiken-grijs', naam: 'Eiken latten op grijs vilt', lat: '#C49A6C', vilt: '#6E6A64' },
+  { id: 'wit-vilt', naam: 'Witte latten op licht vilt', lat: '#EFE9DC', vilt: '#CFC6B4' },
+  { id: 'grijs-vilt', naam: 'Grijze latten op donker vilt', lat: '#9A9A96', vilt: '#4C4C4A' },
+]
+export const paneelVan = (id: PaneelType) => PANELEN.find((p) => p.id === id) ?? PANELEN[0]
+
+/** Sauswerk-kleur (alle wanden + optionele accentwand) en akoestische panelen op één wand. */
+export interface WandAfwerking {
+  /** hexkleur voor alle wanden; ontbreekt = standaard pleisterkleur */
+  kleur?: string
+  accentWand?: Wand
+  accentKleur?: string
+  paneelWand?: Wand
+  paneel?: PaneelType
+}
+
+const HEX = /^#[0-9a-f]{6}$/i
+const WANDEN: Wand[] = ['boven', 'rechts', 'onder', 'links']
+export function normWandAfwerking(x: unknown): WandAfwerking | undefined {
+  if (!isObj(x)) return undefined
+  const uit: WandAfwerking = {}
+  if (typeof x.kleur === 'string' && HEX.test(x.kleur)) uit.kleur = x.kleur.toUpperCase()
+  if (WANDEN.includes(x.accentWand as Wand) && typeof x.accentKleur === 'string' && HEX.test(x.accentKleur)) {
+    uit.accentWand = x.accentWand as Wand
+    uit.accentKleur = x.accentKleur.toUpperCase()
+  }
+  if (WANDEN.includes(x.paneelWand as Wand) && PANELEN.some((p) => p.id === x.paneel)) {
+    uit.paneelWand = x.paneelWand as Wand
+    uit.paneel = x.paneel as PaneelType
+  }
+  return Object.keys(uit).length ? uit : undefined
+}
+
 export interface Ontwerp {
   v: 1
   items: OntwerpItem[]
   vloer: Afwerking
   wand: Afwerking
+  /** muurkleur (sauswerk), accentwand en akoestische panelen (ontbreekt = standaard) */
+  wandAfwerking?: WandAfwerking
   /** ontwerp tonen op de offerte en in de klantlink */
   inOfferte: boolean
   bijgewerkt: number
@@ -501,6 +588,7 @@ export function normaliseerOntwerp(x: unknown, type: ProjectType): Ontwerp {
     items: (Array.isArray(x.items) ? x.items : []).slice(0, 80).map(normItem).filter((i): i is OntwerpItem => i != null),
     vloer: normAfwerking(x.vloer, basis.vloer),
     wand: normAfwerking(x.wand, basis.wand),
+    ...(normWandAfwerking(x.wandAfwerking) ? { wandAfwerking: normWandAfwerking(x.wandAfwerking) } : {}),
     inOfferte: x.inOfferte !== false,
     bijgewerkt: isNum(x.bijgewerkt) ? x.bijgewerkt : 0,
     ...(normSanitair(x.sanitair) ? { sanitair: normSanitair(x.sanitair) } : {}),
@@ -516,6 +604,8 @@ export interface CompactOntwerp {
   v: [string, string, Verband] | [string, string, Verband, Voeg]
   w: [string, string, Verband] | [string, string, Verband, Voeg]
   s?: CompactSanitair
+  /** muurkleur/accent/paneel: [kleur, accentWand, accentKleur, paneelWand, paneel], leeg = niet gekozen */
+  m?: [string, string, string, string, string]
 }
 
 const afTuple = (a: Afwerking): [string, string, Verband] | [string, string, Verband, Voeg] =>
@@ -533,6 +623,17 @@ export function compact(o: Ontwerp, k: Kamer): CompactOntwerp {
     v: afTuple(o.vloer),
     w: afTuple(o.wand),
     ...(o.sanitair ? { s: sanitairTuple(o.sanitair) } : {}),
+    ...(o.wandAfwerking
+      ? {
+          m: [
+            o.wandAfwerking.kleur ?? '',
+            o.wandAfwerking.accentWand ?? '',
+            o.wandAfwerking.accentKleur ?? '',
+            o.wandAfwerking.paneelWand ?? '',
+            o.wandAfwerking.paneel ?? '',
+          ] as [string, string, string, string, string],
+        }
+      : {}),
   }
 }
 
@@ -556,7 +657,16 @@ export function uitCompact(c: unknown): { ontwerp: Ontwerp; kamer: Kamer } | nul
   const basis = leegOntwerp(type)
   return {
     kamer,
-    ontwerp: { ...basis, items, vloer: normAfwerking(af(c.v), basis.vloer), wand: normAfwerking(af(c.w), basis.wand), ...(uitSanitairTuple(c.s) ? { sanitair: uitSanitairTuple(c.s) } : {}) },
+    ontwerp: {
+      ...basis,
+      items,
+      vloer: normAfwerking(af(c.v), basis.vloer),
+      wand: normAfwerking(af(c.w), basis.wand),
+      ...(uitSanitairTuple(c.s) ? { sanitair: uitSanitairTuple(c.s) } : {}),
+      ...(Array.isArray(c.m) && normWandAfwerking({ kleur: c.m[0], accentWand: c.m[1], accentKleur: c.m[2], paneelWand: c.m[3], paneel: c.m[4] })
+        ? { wandAfwerking: normWandAfwerking({ kleur: c.m[0], accentWand: c.m[1], accentKleur: c.m[2], paneelWand: c.m[3], paneel: c.m[4] }) }
+        : {}),
+    },
   }
 }
 

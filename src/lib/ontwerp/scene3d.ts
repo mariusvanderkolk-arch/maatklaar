@@ -6,9 +6,9 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { ITEMS, WAND_DIKTE, wandVan, type Afwerking, type Kamer, type Ontwerp, type OntwerpItem, type Wand } from './model'
+import { ITEMS, WAND_DIKTE, wandVan, type Afwerking, type Kamer, type Ontwerp, type OntwerpItem, type PaneelType, type Wand } from './model'
 import { frontKleurVan, kraanKleurVan, sanitairVan, STANDAARD_SANITAIR, type DoucheKraan, type Sanitair, type WastafelKraan } from './sanitair'
-import { kiesPpc, PLEISTER, rng, tekenTegels } from './tegels'
+import { kiesPpc, PLEISTER, rng, tekenPanelen, tekenTegels } from './tegels'
 
 const M = 0.01 // cm → m
 
@@ -57,14 +57,17 @@ function textuurVan(af: Afwerking, wCm: number, hCm: number, renderer: THREE.Web
   return canvasTextuur(c, renderer)
 }
 
-/** Wandtextuur: tegels van de vloer tot tegelhoogte (of een band achter de keuken), daarboven pleisterwerk. */
-function wandTextuur(af: Afwerking, len: number, H: number, banden: [number, number][], renderer: THREE.WebGLRenderer, seed: number) {
+/**
+ * Wandtextuur: sauswerk-kleur als basis, tegels van de vloer tot tegelhoogte
+ * (of een band achter de keuken), en eventueel akoestische panelen over de hele wand.
+ */
+function wandTextuur(af: Afwerking, len: number, H: number, banden: [number, number][], renderer: THREE.WebGLRenderer, seed: number, muurkleur?: string, paneel?: PaneelType) {
   const ppc = kiesPpc(len, H, 2048, 4)
   const c = document.createElement('canvas')
   c.width = Math.max(2, Math.round(len * ppc))
   c.height = Math.max(2, Math.round(H * ppc))
   const ctx = c.getContext('2d')!
-  ctx.fillStyle = PLEISTER
+  ctx.fillStyle = muurkleur ?? PLEISTER
   ctx.fillRect(0, 0, c.width, c.height)
   // zachte pleisterstructuur
   const rnd = rng(seed + 99)
@@ -81,6 +84,8 @@ function wandTextuur(af: Afwerking, len: number, H: number, banden: [number, num
     ctx.fillStyle = 'rgba(201,162,94,0.9)'
     ctx.fillRect(0, y1 - Math.max(1, 0.4 * ppc), c.width, Math.max(1, 0.4 * ppc))
   }
+  // akoestische panelen als wandafwerking over de hele wand (ook over de tegelband)
+  if (paneel) tekenPanelen(ctx, paneel, 0, 0, c.width, c.height, ppc, seed)
   const t = canvasTextuur(c, renderer)
   // UV's van de ExtrudeGeometry zijn de vormcoördinaten in meters
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
@@ -567,8 +572,12 @@ function bouwWanden(k: Kamer, o: Ontwerp, mat: Mats, renderer: THREE.WebGLRender
     const banden: [number, number][] = []
     if (k.tegelH > 0) banden.push([0, k.tegelH])
     else if (keuken && o.items.some((it) => ITEMS[it.type].groep === 'keuken' && wandVan(it, k) === s.wand)) banden.push([90, 145])
-    const tex = wandTextuur(o.wand, s.len, H, banden, renderer, 11 + i * 7)
-    const binnen = new THREE.MeshPhysicalMaterial({ map: tex, roughness: kleurRuwheid(o.wand), metalness: 0, clearcoat: kleurRuwheid(o.wand) < 0.4 ? 0.45 : 0.12, clearcoatRoughness: 0.25, envMapIntensity: 0.9 })
+    const wa = o.wandAfwerking
+    const muurkleur = wa?.accentWand === s.wand && wa.accentKleur ? wa.accentKleur : wa?.kleur
+    const paneel = wa?.paneelWand === s.wand ? wa.paneel : undefined
+    const tex = wandTextuur(o.wand, s.len, H, banden, renderer, 11 + i * 7, muurkleur, paneel)
+    const ruw = paneel ? 0.85 : banden.length ? kleurRuwheid(o.wand) : 0.92
+    const binnen = new THREE.MeshPhysicalMaterial({ map: tex, roughness: ruw, metalness: 0, clearcoat: !paneel && banden.length && kleurRuwheid(o.wand) < 0.4 ? 0.45 : 0.05, clearcoatRoughness: 0.25, envMapIntensity: 0.9 })
     const mesh = new THREE.Mesh(geo, [binnen, mat.wandRand])
     mesh.receiveShadow = true
     mesh.castShadow = true
