@@ -3,6 +3,7 @@ import { Button, Eyebrow } from './ui'
 import { ProefKnop } from './ProefKnop'
 import { VoorbeeldOfferteBlok } from './VoorbeeldOfferteBlok'
 import { VragenlijstBlok } from './VragenlijstBlok'
+import { VergelijkingBlok } from './VergelijkingBlok'
 import { ga } from '../lib/router'
 
 export const GRATIS_UITLEG =
@@ -64,6 +65,35 @@ export const LANDING_FAQ: { vraag: string; antwoord: string }[] = [
       'Dan blijft de offerte gewoon in je project staan. Je kunt de link opnieuw sturen, intrekken of een aangepaste versie delen. Wijzig je de offerte na het delen, stuur dan een nieuwe tekenlink zodat duidelijk is welke versie de klant tekent.',
   },
   {
+    vraag: 'Zijn die prijzen in Maatklaar wel echt?',
+    antwoord:
+      'Nee, en dat zeggen we er eerlijk bij: de prijzen waar Maatklaar mee start zijn voorbeeldprijzen, fictief als startpunt. Je past ze aan naar je eigen inkoopprijzen en uurtarief, en daarna rekent de app met jouw prijzen. Zolang een prijs nog een voorbeeld is, staat dat er duidelijk bij. Controleer voorbeeldprijzen altijd voordat je een offerte naar een klant stuurt.',
+  },
+  {
+    vraag: 'Wat als ik geen tijd heb om al mijn prijzen in te vullen?',
+    antwoord:
+      'Begin klein: je uurtarief, je marge en de materialen die je het vaakst gebruikt. De rest blijft een gemarkeerde voorbeeldprijs tot je hem aanpast. Loop je vast, tik dan op de gele hulpknop: je krijgt hulp van de maker zelf, geen anonieme helpdesk.',
+  },
+  {
+    vraag: 'Ik doe het al jaren in Excel. Waarom overstappen?',
+    antwoord:
+      'Excel werkt, tot je om 22:00 uur nog een offerte zit te typen, een rekenfout je winst kost of meerwerk discussie geeft. Maatklaar meet in bij de klant, rekent met je eigen prijzen en legt het akkoord vast. Je hoeft niets weg te gooien: probeer het gratis naast je huidige manier en vergelijk zelf.',
+  },
+  {
+    vraag: 'Kan Maatklaar naast mijn boekhoudpakket?',
+    antwoord:
+      'Ja. Maatklaar is geen boekhouding en wil dat ook niet zijn. Je maakt de offerte en factuur in Maatklaar en deelt ze als pdf; je boekhouding blijft gewoon staan waar hij staat.',
+  },
+  {
+    vraag: 'Werkt het op mijn telefoon?',
+    antwoord:
+      'Ja. Maatklaar werkt in de browser op je telefoon, zonder installatie en zonder account. Je kunt hem ook als app op je beginscherm zetten als je dat handiger vindt.',
+  },
+  {
+    vraag: 'Wat gebeurt er als Maatklaar later betaald wordt?',
+    antwoord: `${GRATIS_UITLEG} Je zit nergens aan vast: er zijn geen betaalgegevens van je bekend en je kunt je gegevens altijd exporteren als back-up.`,
+  },
+  {
     vraag: 'Kan ik mijn gegevens meenemen of verwijderen?',
     antwoord:
       'Ja. Met een back-up exporteer je je projecten, prijzen, facturen en bedrijfsgegevens als bestand. Lokale gegevens wis je via je browser; cloudgegevens en je account verwijder je onder Account.',
@@ -103,6 +133,8 @@ export function LandingVertrouwen() {
           </div>
         </div>
       </section>
+
+      <VergelijkingBlok />
 
       <section className="mt-8" aria-labelledby="faq-titel" data-testid="landing-faq">
         <div className="card p-5 sm:p-8">
