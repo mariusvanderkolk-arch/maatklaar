@@ -1,6 +1,7 @@
 import { BadgeCheck, Link2, MessageCircleQuestion, PenLine, PlayCircle, Send } from 'lucide-react'
 import { Button, Eyebrow } from './ui'
 import { ProefKnop } from './ProefKnop'
+import { VoorbeeldOfferteBlok } from './VoorbeeldOfferteBlok'
 import { VragenlijstBlok } from './VragenlijstBlok'
 import { ga } from '../lib/router'
 
@@ -73,6 +74,8 @@ export const LANDING_FAQ: { vraag: string; antwoord: string }[] = [
 export function LandingVertrouwen() {
   return (
     <>
+      <VoorbeeldOfferteBlok />
+
       <section className="mt-8" aria-labelledby="tekenen-titel" data-testid="landing-tekenen">
         <div className="card overflow-hidden">
           <div className="p-5 sm:p-8">
