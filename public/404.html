@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Doorsturen naar Maatklaar</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      /* GitHub Pages-404: oude padlinks (bijv. /demo/offerte?utm_source=x) doorsturen naar de
+         hash-route van de app (/?utm_source=x#/demo/offerte). Geen tracking, geen externe verzoeken. */
+      (function () {
+        try {
+          var l = window.location
+          var pad = l.pathname
+          // Basis: '/' op maatklaar.nl; op github.io staat de app onder /maatklaar/ of /maatklaar-test/.
+          var basis = '/'
+          var m = /\.github\.io$/i.test(l.hostname) ? /^\/(maatklaar(?:-test)?)(\/|$)/.exec(pad) : null
+          if (m) basis = '/' + m[1] + '/'
+          var rest = pad.slice(basis.length).replace(/^\/+/, '').replace(/\/+$/, '')
+          var doel
+          if (l.hash && l.hash.indexOf('#/') === 0) doel = basis + l.search + l.hash
+          else if (rest) doel = basis + l.search + '#/' + rest
+          window.mkDoel = doel || basis
+          if (doel) l.replace(doel)
+        } catch (e) {}
+      })()
+    </script>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #fffbeb; color: #1c1917; text-align: center; padding: 24px; box-sizing: border-box; }
+      main { max-width: 420px; }
+      h1 { font-size: 22px; margin: 0 0 8px; }
+      p { margin: 0 0 20px; color: #57534e; line-height: 1.5; }
+      a { display: inline-block; background: #ffc41f; color: #1c1917; font-weight: 600; text-decoration: none; padding: 12px 20px; border-radius: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Even doorsturen…</h1>
+      <p>Deze pagina is verhuisd. Gebeurt er niets? Klik dan op de knop hieronder.</p>
+      <a id="link" href="/">Ga naar Maatklaar</a>
+    </main>
+    <script>
+      try { if (window.mkDoel) document.getElementById('link').setAttribute('href', window.mkDoel) } catch (e) {}
+    </script>
+  </body>
+</html>
