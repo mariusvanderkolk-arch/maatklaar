@@ -1,11 +1,12 @@
 // Genereert statische, vooraf gerenderde SEO-pagina's (de app zelf gebruikt #-routes die Google slecht indexeert),
 // plus sitemap.xml en robots.txt. Wordt aangeroepen vanuit vite.config.ts (seoPlugin).
-import { MERK_CSS, kopHtml } from './merk.mjs'
+import { MERK_CSS, kopHtml, merkVoetHtml } from './merk.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { onderwerpen } from './onderwerpen.mjs'
 import { vergelijkPagina } from './vergelijk.mjs'
 import { badkamerAppPagina } from './badkamer-app.mjs'
+import { vakpaginaBadkamer, VAKPAGINA_BADKAMER_PAD } from './vakpagina-badkamer.mjs'
 import { landingPaginas, landingLinks } from './landing/index.mjs'
 import { provincies as prov0, steden as st0 } from './regio.mjs'
 import { stadExtra, provExtra } from './regio-extra.mjs'
@@ -22,6 +23,7 @@ export function seoPaginas() {
   const ond = Object.fromEntries(onderwerpen.map((o) => [o.slug, o]))
   const ondLinks = onderwerpen.map((o) => [`${o.slug}/`, o.kort])
   for (const o of onderwerpen) {
+    if (`${o.slug}/` === VAKPAGINA_BADKAMER_PAD) continue
     pag.push({
       pad: `${o.slug}/`, titel: `${o.titel} | Maatklaar`, meta: o.meta, h1: o.h1, kruimel: [[o.kort]],
       inhoud: `<p class="lead">${o.intro}</p>` + o.secties.map(([h, t]) => `<h2>${h}</h2>${t}`).join(''),
@@ -215,6 +217,7 @@ ${praktijk(s)}`,
     ],
     links: [['Lees ook', [['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['badkamer-offerte-maken/', 'Badkamer offerte maken'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['tegelzetter-offerte/', 'Offerte voor tegelzetters']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
   })
+  pag.push(vakpaginaBadkamer())
   pag.push(badkamerAppPagina())
   pag.push(...landingPaginas())
   pag.push({
@@ -261,15 +264,17 @@ ${test ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="ca
 ${(p.ld ? p.ld(url, SITE) : []).map((o) => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
 <style>${MERK_CSS}</style>
 </head><body>
-${kopHtml(a(''), a('#/demo'))}
+${kopHtml(a(''), p.kopKnop ? a(p.kopKnop[1]) : a('#/demo'), p.kopKnop ? p.kopKnop[0] : undefined)}
 <main>
-<nav class="kruimel" aria-label="Kruimelpad"><a href="${a('')}">Maatklaar</a> › ${p.kruimel.map((k) => (k.length === 2 ? `<a href="${a(k[0])}">${esc(k[1])}</a>` : esc(k[0]))).join(' › ')}</nav>
+${p.vakpagina ? '' : `<nav class="kruimel" aria-label="Kruimelpad"><a href="${a('')}">Maatklaar</a> › ${p.kruimel.map((k) => (k.length === 2 ? `<a href="${a(k[0])}">${esc(k[1])}</a>` : esc(k[0]))).join(' › ')}</nav>`}
+${p.voorH1 ?? ''}
 <h1>${esc(p.h1)}</h1>
-${p.inhoud.replaceAll('href="@/', `href="${base}`)}
-<div class="blok"><h2 style="margin-top:0">Probeer Maatklaar gratis</h2><p>Opmeten, ontwerpen in 2D en 3D, materialen berekenen en een offerte die je klant digitaal tekent. Zonder installatie, in je browser.</p><a class="cta" href="${a('#/demo')}">Bekijk de demo</a><a class="cta licht" href="${a('')}">Start gratis</a></div>
+${p.inhoud.replaceAll('href="@/', `href="${base}`).replaceAll('src="@/', `src="${base}`)}
+${p.vakpagina ? '' : `<div class="blok"><h2 style="margin-top:0">Probeer Maatklaar gratis</h2><p>Opmeten, ontwerpen in 2D en 3D, materialen berekenen en een offerte die je klant digitaal tekent. Zonder installatie, in je browser.</p><a class="cta" href="${a('#/demo')}">Bekijk de demo</a><a class="cta licht" href="${a('')}">Start gratis</a></div>`}
 <h2>Veelgestelde vragen</h2>
-${p.faq.map(([q, an]) => `<details><summary>${esc(q)}</summary><p>${esc(an)}</p></details>`).join('\n')}
+${p.vakpagina ? p.faq.map(([q, an]) => `<h3>${esc(q)}</h3><p>${esc(an)}</p>`).join('\n') : p.faq.map(([q, an]) => `<details><summary>${esc(q)}</summary><p>${esc(an)}</p></details>`).join('\n')}
 ${p.links.map(([kop, ls]) => `<h2>${esc(kop)}</h2><ul class="links">${ls.map(([h, t]) => `<li><a href="${a(h)}">${esc(t)}</a></li>`).join('')}</ul>`).join('\n')}
+${p.vakpagina ? merkVoetHtml(a('')) : ''}
 </main>
 <footer><p><a href="${a('offerte-maken/')}">Alle gidsen en regio's</a> · <a href="${a('gratis-offerte-app/')}">Gratis offerte-app voor aannemers</a> · <a href="${a('offerte-badkamer-app/')}">Badkamer</a> · <a href="${a('badkamer-offerte-maken-app/')}">Badkamer offerte maken app</a> · <a href="${a('gratis-offerte-app-keuken/')}">Keuken</a> · <a href="${a('gratis-offerte-app-meerwerk/')}">Meerwerkbon</a> · ${landingLinks().map(([h, t]) => `<a href="${a(h)}">${esc(t)}</a>`).join(' · ')} · <a href="${a('totaalrenovatie-offerte/')}">Totaalrenovatie</a> · ${onderwerpen.map((o) => `<a href="${a(o.slug + '/')}">${esc(o.kort)}</a>`).join(' · ')}</p><p>© 2026 Maatklaar · gemaakt door het Maatklaar-team · <a href="${a('#/privacy')}">Privacy</a></p></footer>
 </body></html>

@@ -113,6 +113,10 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
               Gratis offerte-app voor aannemers
             </a>{' '}
             ·{' '}
+            <a href={`${import.meta.env.BASE_URL}badkamer-offerte-maken/`} className="inline-block py-3 underline underline-offset-2 hover:text-ink sm:py-0">
+              Badkamer offerte maken
+            </a>{' '}
+            ·{' '}
             <a href={`${import.meta.env.BASE_URL}badkamer-offerte-maken-app/`} className="inline-block py-3 underline underline-offset-2 hover:text-ink sm:py-0">
               Badkamer offerte maken app
             </a>{' '}
