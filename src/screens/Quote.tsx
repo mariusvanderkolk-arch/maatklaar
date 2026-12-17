@@ -7,6 +7,7 @@ import { meerwerkFactuurRegels } from '../lib/meerwerk'
 import { ArtikelToevoegenKnop } from '../components/Artikelen'
 import { VergeetCheck } from '../components/VergeetCheck'
 import { bestaandeTekenLink, maakTekenLink, TekenKaart, zelfdeVersie } from '../components/TekenKaart'
+import { OfferteKaart } from '../components/OfferteKaart'
 import { MAX_QR_LENGTE } from '../lib/qr'
 import { reviewStatus } from '../lib/reviews'
 import { useEffect, useMemo, useState } from 'react'
@@ -231,6 +232,7 @@ export function Quote({ p }: { p: Project }) {
         </Card>
 
         <TekenKaart p={p} d={data} voorActie={poort.vraag} />
+        <OfferteKaart p={p} d={data} beeld3d={data.ow ? beeld3d : null} />
         <MeerwerkKaart p={p} d={data} />
 
         <GegevensCheck d={data} voorbeeld={!!p.voorbeeld} />
