@@ -34,6 +34,7 @@ import { factuurVanOfferte, useFacturen } from '../lib/factuurStore'
 import { useOntwerp } from '../lib/ontwerp/store'
 import { use3dBeeld } from '../lib/ontwerp/beeld'
 import { factuurBtw, effectieveStatus, STATUS_LABEL } from '../lib/factuur'
+import { merkPoort, metMerkKeuze } from '../lib/merkVraag'
 
 const datumIso = (iso: string) => formatDatum({ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }, isoDatum(iso))
 
@@ -66,31 +67,37 @@ export function Quote({ p }: { p: Project }) {
   const getekendLink = of.teken?.getekend && zelfdeVersie(of.teken, data) ? tekenLink(of.teken.token) : null
   const pdfLink = getekendLink ?? bestaandeTekenLink(p, data) ?? (printLink?.sleutel === controle.sleutel ? printLink.url : null)
   const [printBezig, setPrintBezig] = useState(false)
-  const drukAf = async () => {
+  // Eerst de eenmalige merkvoet-vraag aan de vakman, dan pas eruit.
+  const drukAf = () => merkPoort((keuze, netGekozen) => void drukAfMet(keuze, netGekozen))
+  const drukAfMet = async (keuze: boolean, netGekozen: boolean) => {
+    const dataNu = metMerkKeuze(data, keuze)
     track('offerte_printed')
     reviewStatus.telOfferte()
-    if (!getekendLink && !bestaandeTekenLink(p, data)) {
+    if (!getekendLink && !bestaandeTekenLink(p, dataNu)) {
       // nog geen tekenlink: maak er één, zodat de QR op papier altijd werkt
       setPrintBezig(true)
-      const r = await maakTekenLink(p, data)
+      const r = await maakTekenLink(p, dataNu)
       setPrintBezig(false)
       if (!poort.isActueel()) return toast('Offerte gewijzigd. Kies Afdrukken / PDF opnieuw na controle.', 'fout')
       if (r.ok) setPrintLink({ url: r.url, sleutel: controle.sleutel })
       else {
-        const gewoon = offerteLink(data)
+        const gewoon = offerteLink(dataNu)
         setPrintLink(gewoon.length <= MAX_QR_LENGTE ? { url: gewoon, sleutel: controle.sleutel } : null)
         toast('Tekenlink maken lukte niet; de PDF krijgt nu geen tekenbare QR-code.', 'fout')
       }
-      // even wachten tot de voet met QR op de pagina staat
-      await new Promise((ok) => setTimeout(ok, 80))
     }
+    // net gekozen? even wachten tot de merkvoet-keuze en QR-voet op de pagina staan
+    if (netGekozen) await new Promise((ok) => setTimeout(ok, 80))
     if (!poort.isActueel()) return toast('Offerte gewijzigd. Kies Afdrukken / PDF opnieuw na controle.', 'fout')
     window.print()
   }
 
-  const deel = async () => {
-    const metV = offerteLink(weergave)
-    const url = metV.length < 11500 ? metV : offerteLink(data)
+  const deel = () => merkPoort((keuze) => void deelMet(keuze))
+  const deelMet = async (keuze: boolean) => {
+    const dataNu = metMerkKeuze(data, keuze)
+    const weergaveNu = metMerkKeuze(weergave, keuze)
+    const metV = offerteLink(weergaveNu)
+    const url = metV.length < 11500 ? metV : offerteLink(dataNu)
     setOfferte({ gedeeldOp: Date.now() })
     track('offerte_shared')
     reviewStatus.telOfferte()
@@ -110,15 +117,18 @@ export function Quote({ p }: { p: Project }) {
 
   // WhatsApp als hoofdroute: liefst een (korte, tekenbare) tekenlink, anders de gewone offerte-link. Nooit een vast telefoonnummer.
   const [waBezig, setWaBezig] = useState(false)
-  const viaWhatsapp = async () => {
-    const bestaand = bestaandeTekenLink(p, data)
+  const viaWhatsapp = () => merkPoort((keuze) => void viaWhatsappMet(keuze))
+  const viaWhatsappMet = async (keuze: boolean) => {
+    const dataNu = metMerkKeuze(data, keuze)
+    const weergaveNu = metMerkKeuze(weergave, keuze)
+    const bestaand = bestaandeTekenLink(p, dataNu)
     // venster meteen openen (binnen de tik), anders blokkeren browsers het na het wachten op de link
     const venster = bestaand ? null : window.open('', '_blank')
     let link = bestaand
     let tekenbaar = true
     if (!link) {
       setWaBezig(true)
-      const r = await maakTekenLink(p, data)
+      const r = await maakTekenLink(p, dataNu)
       setWaBezig(false)
       if (!poort.isActueel()) {
         venster?.close()
@@ -126,8 +136,8 @@ export function Quote({ p }: { p: Project }) {
       }
       if (r.ok) link = r.url
       else {
-        const metV = offerteLink(weergave)
-        link = metV.length < 11500 ? metV : offerteLink(data)
+        const metV = offerteLink(weergaveNu)
+        link = metV.length < 11500 ? metV : offerteLink(dataNu)
         tekenbaar = false
         toast('Tekenlink maken lukte niet; je stuurt nu de gewone offerte-link (de klant kan via die link akkoord geven).', 'fout')
       }

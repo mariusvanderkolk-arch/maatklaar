@@ -13,6 +13,7 @@ import { laadLater } from '../lib/lazy'
 import { projectStore } from '../lib/store'
 import type { Project } from '../lib/types'
 import { Inbox, X } from 'lucide-react'
+import { merkPoort } from '../lib/merkVraag'
 
 const Calculation = laadLater(() => import('./Calculation').then((m) => m.Calculation))
 const Shopping = laadLater(() => import('./Shopping').then((m) => m.Shopping))
@@ -141,7 +142,7 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
               Naar oplevering <ArrowRight className="h-4 w-4" />
             </Button>
           ) : (
-            <Button icon={<FileText className="h-4 w-4" />} onClick={() => window.print()}>
+            <Button icon={<FileText className="h-4 w-4" />} onClick={() => merkPoort(() => setTimeout(() => window.print(), 80))}>
               Afdrukken / PDF
             </Button>
           )}

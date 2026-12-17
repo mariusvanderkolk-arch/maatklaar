@@ -4,6 +4,7 @@ import { Badge, Button, Card, CardHeader, Dialog, NumberField, SelectField, Text
 import { toast } from './Toast'
 import { euro } from '../lib/format'
 import { useBedrijf, verkleinLogo } from '../lib/bedrijf'
+import { merkPoort, metMerkKeuze } from '../lib/merkVraag'
 import { offerteLink, type OfferteData } from '../lib/offerte'
 import { deelVoorOndertekening, FOUT_TEKST, haalTekenStatus, tekenLink, trekLinkIn } from '../lib/ondertekenen'
 import { toegangsToken } from '../lib/cloud/sync'
@@ -59,12 +60,17 @@ export function MeerwerkKaart({ p, d }: { p: Project; d: OfferteData }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  const deel = async (m: MeerwerkItem) => {
+  const deel = (m: MeerwerkItem) => {
+    // al verstuurde bon gaat opnieuw als link; een nieuwe bon eerst door de merkvoet-vraag
+    if (meerwerkStatus(m) === 'verstuurd') return void deelMet(m, true)
+    merkPoort((keuze) => void deelMet(m, keuze))
+  }
+  const deelMet = async (m: MeerwerkItem, keuze: boolean) => {
     const venster = window.open('', '_blank')
     let token = meerwerkStatus(m) === 'verstuurd' ? m.teken!.token : null
     if (!token) {
       setBezig(m.id)
-      const dd = data(m)
+      const dd = metMerkKeuze(data(m), keuze)
       const r = await deelVoorOndertekening(dd, fetch, await toegangsToken())
       setBezig(null)
       if (!r.ok) {

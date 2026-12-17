@@ -2,6 +2,8 @@ import { AlertTriangle } from 'lucide-react'
 import { euro } from '../lib/format'
 import { datumNl, type OfferteData } from '../lib/offerte'
 import { waarschuwing } from '../lib/meerwerk'
+import { merkregelAan } from '../lib/bedrijf'
+import { MerkVoet } from './MerkVoet'
 
 /** De meerwerkbon zoals de klant hem ziet (scherm en print). */
 export function MeerwerkDocument({ d, ondertekening }: { d: OfferteData; ondertekening?: { naam: string; op: string; handtekening: string } | null }) {
@@ -81,6 +83,7 @@ export function MeerwerkDocument({ d, ondertekening }: { d: OfferteData; onderte
             <img src={ondertekening.handtekening} alt="Handtekening" className="mt-2 h-20 object-contain" />
           </div>
         )}
+        <MerkVoet aan={merkregelAan(b)} />
       </div>
     </article>
   )

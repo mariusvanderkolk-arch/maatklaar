@@ -2,7 +2,7 @@ import { Verhuiskaart } from '../components/Verhuiskaart'
 import { AanvraagLinkSectie } from '../components/AanvraagLink'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Building2, Check, ChevronRight, Cloud, DatabaseBackup, Download, Upload, ExternalLink, Eye, EyeOff, FileText, ImagePlus, KeyRound, Loader2, ShieldAlert, Sparkles, Trash2 } from 'lucide-react'
-import { Badge, Button, Card, CardHeader, Dialog, NumberField, PageTitle, TextField } from '../components/ui'
+import { Badge, Button, Card, CardHeader, Dialog, NumberField, PageTitle, Switch, TextField } from '../components/ui'
 import { leesBackup, samenvatting, type Backup, type ImportModus } from '../lib/backup'
 import { backupStatus, exporteerAlles, importeerBackup, opslagSchatting } from '../lib/backupActies'
 import { useProjecten } from '../lib/store'
@@ -11,7 +11,7 @@ import { telEigenPrijzen } from '../lib/eigenPrijzen'
 import { toast } from '../components/Toast'
 import { actieveAi, AiFout, PROVIDERS, providerInfo, testVerbinding, type AiProvider } from '../lib/ai'
 import { aiStore, useAi } from '../lib/aiStore'
-import { bedrijfStore, btwGeldig, emailGeldig, ibanGeldig, kvkGeldig, useBedrijf, verkleinLogo, type Bedrijf } from '../lib/bedrijf'
+import { bedrijfStore, btwGeldig, emailGeldig, ibanGeldig, kvkGeldig, merkregelAan, useBedrijf, verkleinLogo, type Bedrijf } from '../lib/bedrijf'
 import { useCloud } from '../lib/cloud/sync'
 
 const SECTIES = [
@@ -192,6 +192,19 @@ function OfferteSectie() {
             />
             <span className="mt-1 block text-[0.75rem] text-ink-muted">Komt onderaan elke offerte, onder Voorwaarden. Verwijs je naar voorwaarden, geef ze je klant dan ook echt mee (bijlage of link).</span>
           </label>
+          <div className="flex items-start justify-between gap-4 sm:col-span-3">
+            <div>
+              <p className="text-[0.8rem] font-medium text-ink-soft">Merkregel op documenten</p>
+              <p className="mt-0.5 text-[0.75rem] text-ink-muted">
+                Toon 'Gemaakt met Maatklaar' onderaan je offertes, facturen, meerwerkbonnen en opleverdossier.
+              </p>
+            </div>
+            <Switch
+              checked={merkregelAan(b)}
+              onChange={(v) => zet({ merkregel: v })}
+              label="Merkregel op documenten"
+            />
+          </div>
         </div>
       </Card>
     </Sectie>

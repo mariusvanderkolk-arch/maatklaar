@@ -1,4 +1,6 @@
 import { LogoMark } from './Logo'
+import { merkregelAan } from '../lib/bedrijf'
+import { MerkVoet } from './MerkVoet'
 import { euro } from '../lib/format'
 import { datumNl } from '../lib/offerte'
 import { factuurBtw, effectieveStatus, leverdatumVan, STATUS_LABEL, type Factuur } from '../lib/factuur'
@@ -169,6 +171,7 @@ export function FactuurDocument({ f, logo, vandaag }: { f: Factuur; logo?: strin
         <footer className="mt-8 border-t border-sand-200 pt-4 text-center text-[0.72rem] leading-relaxed text-ink-muted">
           {[b.naam, b.kvk && `KvK ${b.kvk}`, b.btw && `btw-id ${b.btw}`, b.iban && `IBAN ${b.iban}`].filter(Boolean).join(' · ') || 'Vul je bedrijfsgegevens in bij Instellingen.'}
         </footer>
+        <MerkVoet aan={merkregelAan(b)} />
       </div>
     </article>
   )

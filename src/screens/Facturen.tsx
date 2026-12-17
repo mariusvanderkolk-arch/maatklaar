@@ -16,6 +16,7 @@ import { deelOfKopieer, kopieer } from '../lib/share'
 import { betalingsHerinneringTekst, factuurLink, factuurWhatsappTekst, decodeerFactuur } from '../lib/factuurDelen'
 import { openWhatsapp, whatsappUrl } from '../lib/whatsapp'
 import { klantVoorProject, nummerVoorProject } from '../lib/klanten'
+import { merkPoort } from '../lib/merkVraag'
 
 const TOON: Record<EffectieveStatus, 'sand' | 'gold' | 'sage' | 'ink'> = { concept: 'sand', verzonden: 'gold', betaald: 'sage', 'te-laat': 'ink' }
 
@@ -146,6 +147,13 @@ export function FactuurScherm({ id }: { id: string }) {
   const upd = (w: (x: Factuur) => Factuur) => {
     if (!werkFactuurBij(f.id, w)) toast(factuurStore.fout() ?? 'Opslaan mislukt', 'fout')
   }
+  // Eerst de eenmalige merkvoet-vraag; de keuze komt ook op deze factuur te staan.
+  const metMerk = (actie: (fNu: Factuur) => void) =>
+    merkPoort((keuze) => {
+      const fNu: Factuur = { ...f, bedrijf: { ...f.bedrijf, merkregel: keuze } }
+      if (f.bedrijf.merkregel !== keuze) upd((x) => ({ ...x, bedrijf: { ...x.bedrijf, merkregel: keuze } }))
+      actie(fNu)
+    })
   const arbeid = f.regels.filter((r) => r.soort === 'arbeid')
   const alles9 = arbeid.length > 0 && arbeid.every((r) => r.btw === 9)
   const afwerkingFactuur = f.regels.some((r) => r.soort === 'materiaal' && r.btw === 9)
@@ -301,16 +309,22 @@ export function FactuurScherm({ id }: { id: string }) {
 
           <Card className="p-5">
             <div className="grid gap-2">
-              <Button variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
+              <Button
+                variant="secondary"
+                icon={<Printer className="h-4 w-4" />}
+                onClick={() => metMerk(() => setTimeout(() => window.print(), 80))}
+              >
                 Afdrukken / PDF
               </Button>
               <Button
                 icon={<MessageCircle className="h-4 w-4" />}
-                onClick={() => {
-                  const link = factuurLink(f)
-                  if (link.length > 11500) return toast('De link is te lang. Gebruik Afdrukken / PDF.', 'fout')
-                  openWhatsapp(whatsappUrl(factuurWhatsappTekst(f, link), nummerVoorProject(f.projectId, f.klant)))
-                }}
+                onClick={() =>
+                  metMerk((fNu) => {
+                    const link = factuurLink(fNu)
+                    if (link.length > 11500) return toast('De link is te lang. Gebruik Afdrukken / PDF.', 'fout')
+                    openWhatsapp(whatsappUrl(factuurWhatsappTekst(fNu, link), nummerVoorProject(fNu.projectId, fNu.klant)))
+                  })
+                }
                 data-testid="deel-factuur-whatsapp"
               >
                 WhatsApp naar klant
@@ -318,12 +332,14 @@ export function FactuurScherm({ id }: { id: string }) {
               <Button
                 variant="secondary"
                 icon={<Copy className="h-4 w-4" />}
-                onClick={async () => {
-                  const link = factuurLink(f)
-                  if (link.length > 11500) return toast('De link is te lang. Gebruik Afdrukken / PDF.', 'fout')
-                  const r = await kopieer(link)
-                  toast(r === 'gekopieerd' ? 'Factuurlink gekopieerd' : 'Kopiëren mislukt', r === 'gekopieerd' ? undefined : 'fout')
-                }}
+                onClick={() =>
+                  metMerk(async (fNu) => {
+                    const link = factuurLink(fNu)
+                    if (link.length > 11500) return toast('De link is te lang. Gebruik Afdrukken / PDF.', 'fout')
+                    const r = await kopieer(link)
+                    toast(r === 'gekopieerd' ? 'Factuurlink gekopieerd' : 'Kopiëren mislukt', r === 'gekopieerd' ? undefined : 'fout')
+                  })
+                }
                 data-testid="factuur-link"
               >
                 Kopieer factuurlink
@@ -331,13 +347,15 @@ export function FactuurScherm({ id }: { id: string }) {
               <Button
                 variant="secondary"
                 icon={<Share2 className="h-4 w-4" />}
-                onClick={async () => {
-                  const link = factuurLink(f)
-                  const tekst = link.length > 11500 ? factuurTekst(f) : factuurWhatsappTekst(f, link)
-                  const r = await deelOfKopieer(`Factuur ${f.nummer}`, tekst)
-                  if (r === 'gekopieerd') toast('Factuurgegevens gekopieerd')
-                  else if (r === 'mislukt') toast('Delen mislukt', 'fout')
-                }}
+                onClick={() =>
+                  metMerk(async (fNu) => {
+                    const link = factuurLink(fNu)
+                    const tekst = link.length > 11500 ? factuurTekst(fNu) : factuurWhatsappTekst(fNu, link)
+                    const r = await deelOfKopieer(`Factuur ${fNu.nummer}`, tekst)
+                    if (r === 'gekopieerd') toast('Factuurgegevens gekopieerd')
+                    else if (r === 'mislukt') toast('Delen mislukt', 'fout')
+                  })
+                }
               >
                 Delen of kopiëren
               </Button>

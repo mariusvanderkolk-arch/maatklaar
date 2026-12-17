@@ -22,6 +22,7 @@ import { nummerVoorProject } from '../lib/klanten'
 import { factuurVanOfferte, useFacturen } from '../lib/factuurStore'
 import { ga } from '../lib/router'
 import { useBedrijf } from '../lib/bedrijf'
+import { merkPoort, metMerkKeuze } from '../lib/merkVraag'
 import type { OfferteStatus, Project } from '../lib/types'
 
 type Teken = NonNullable<OfferteStatus['teken']>
@@ -117,9 +118,9 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
   const bruikbaar = !!t && !t.getekend && !gewijzigd && !t.ingetrokkenOp
 
   /** Maakt een nieuwe tekenlink; geeft de url terug (of null bij een fout). */
-  const maakLink = async (): Promise<string | null> => {
+  const maakLink = async (keuze: boolean): Promise<string | null> => {
     setBezig(true)
-    const r = await maakTekenLink(p, d)
+    const r = await maakTekenLink(p, metMerkKeuze(d, keuze))
     setBezig(false)
     if (!r.ok) {
       toast(r.fout === 'niet-beschikbaar' ? 'Digitaal tekenen is nog niet beschikbaar. Deel voorlopig de gewone offerte-link.' : FOUT_TEKST[r.fout], 'fout')
@@ -128,10 +129,18 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
     return r.url
   }
 
-  const viaWhatsapp = async () => {
+  const viaWhatsapp = () => {
+    // bestaande tekenlink is al verstuurd; alleen een nieuwe link gaat door de merkvoet-vraag
+    if (bruikbaar) {
+      track('offerte_shared', { detail: 'whatsapp' })
+      return openWhatsapp(whatsappUrl(whatsappTekst(p.klant, p.naam, tekenLink(t!.token)), nummerVoorProject(p.id)))
+    }
+    merkPoort((keuze) => void viaWhatsappMet(keuze))
+  }
+  const viaWhatsappMet = async (keuze: boolean) => {
     // venster meteen openen (binnen de tik), anders blokkeren browsers het na het wachten op de link
-    const venster = bruikbaar ? null : window.open('', '_blank')
-    const link = bruikbaar ? tekenLink(t!.token) : await maakLink()
+    const venster = window.open('', '_blank')
+    const link = await maakLink(keuze)
     if (!link) return venster?.close()
     track('offerte_shared', { detail: 'whatsapp' })
     openWhatsapp(whatsappUrl(whatsappTekst(p.klant, p.naam, link), nummerVoorProject(p.id)), venster)
@@ -176,8 +185,9 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
     toast(`${FOUT_TEKST['geen-eigenaar']} Oudere links verlopen vanzelf na 90 dagen.`, 'fout')
   }
 
-  const nieuw = async () => {
-    const link = await maakLink()
+  const nieuw = () => merkPoort((keuze) => void nieuwMet(keuze))
+  const nieuwMet = async (keuze: boolean) => {
+    const link = await maakLink(keuze)
     if (!link) return
     track('offerte_shared')
     await deelLink(link, `Offerte ${d.nr}`, `Beste ${p.klant || 'klant'}, hierbij de offerte voor ${p.naam}. Je kunt hem bekijken en digitaal tekenen via deze link:`)
