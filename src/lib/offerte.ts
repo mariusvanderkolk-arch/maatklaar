@@ -19,7 +19,7 @@ export interface OfferteData {
   /** offertedatum YYYY-MM-DD */
   datum: string
   geldigTot: string
-  bedrijf: Partial<Pick<Bedrijf, 'naam' | 'contactpersoon' | 'telefoon' | 'email' | 'adres' | 'website' | 'kvk' | 'btw' | 'iban'>>
+  bedrijf: Partial<Pick<Bedrijf, 'naam' | 'contactpersoon' | 'telefoon' | 'email' | 'adres' | 'website' | 'kvk' | 'btw' | 'iban' | 'merkregel'>>
   klant: string
   adres: string
   project: string
@@ -98,9 +98,13 @@ export function leesOfferte(ruw: unknown): OfferteData {
     nr: str(o.nr, 40),
     datum: str(o.datum, 10),
     geldigTot: str(o.geldigTot, 10),
-    bedrijf: Object.fromEntries(
-      ['naam', 'contactpersoon', 'telefoon', 'email', 'adres', 'website', 'kvk', 'btw', 'iban'].map((k) => [k, str(b[k], 160)]).filter(([, v]) => v),
-    ),
+    bedrijf: {
+      ...Object.fromEntries(
+        ['naam', 'contactpersoon', 'telefoon', 'email', 'adres', 'website', 'kvk', 'btw', 'iban'].map((k) => [k, str(b[k], 160)]).filter(([, v]) => v),
+      ),
+      // alleen een expliciete "uit" van de vakman reist mee; ontbrekend = merkregel aan
+      ...(b.merkregel === false ? { merkregel: false } : {}),
+    },
     klant: str(o.klant, 120),
     adres: str(o.adres, 200),
     project: str(o.project, 120),

@@ -73,9 +73,13 @@ export function maakOfferteData(p: Project, b: Berekening, bedrijf: Bedrijf, dat
     nr: p.offerte?.nummer ?? '—',
     datum,
     geldigTot: plusDagen(datum, Math.max(1, bedrijf.geldigheidDagen || 30)),
-    bedrijf: Object.fromEntries(
-      (['naam', 'contactpersoon', 'telefoon', 'email', 'adres', 'website', 'kvk', 'btw', 'iban'] as const).map((k) => [k, bedrijf[k].trim()]).filter(([, v]) => v),
-    ),
+    bedrijf: {
+      ...Object.fromEntries(
+        (['naam', 'contactpersoon', 'telefoon', 'email', 'adres', 'website', 'kvk', 'btw', 'iban'] as const).map((k) => [k, bedrijf[k].trim()]).filter(([, v]) => v),
+      ),
+      // merkregel-keuze van de vakman reist mee naar de klantweergave; alleen "uit" hoeft mee
+      ...(bedrijf.merkregel === false ? { merkregel: false } : {}),
+    },
     klant: p.klant,
     adres: p.adres,
     project: p.naam,

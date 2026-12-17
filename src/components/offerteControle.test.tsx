@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nieuwProject } from '../lib/defaults'
 import { berekenAlles } from '../lib/useCalc'
-import { standaardBedrijf } from '../lib/bedrijf'
+import { bedrijfStore, standaardBedrijf } from '../lib/bedrijf'
 import { voorbeeldPrijsBron } from '../lib/prices'
 import type { Project } from '../lib/types'
 import { Quote } from '../screens/Quote'
@@ -14,7 +14,8 @@ import { formatDatum, isoDatum } from '../lib/format'
 
 const box = vi.hoisted(() => ({ p: null as unknown as Project, b: null as unknown as ReturnType<typeof berekenAlles>, share: vi.fn(), print: vi.fn(), teken: vi.fn(), whatsapp: vi.fn(), fetch: vi.fn() }))
 vi.mock('../lib/useCalc', async (original) => ({ ...await original<typeof import('../lib/useCalc')>(), useBerekening: () => box.b }))
-vi.mock('../lib/bedrijf', async (original) => ({ ...await original<typeof import('../lib/bedrijf')>(), useBedrijf: () => standaardBedrijf() }))
+// merkvoet-voorkeur al gekozen, zodat deze tests alleen de offertecheck testen
+vi.mock('../lib/bedrijf', async (original) => ({ ...await original<typeof import('../lib/bedrijf')>(), useBedrijf: () => ({ ...standaardBedrijf(), merkregel: true }) }))
 vi.mock('../lib/ontwerp/store', () => ({ useOntwerp: () => undefined }))
 vi.mock('../lib/ontwerp/beeld', () => ({ use3dBeeld: () => null }))
 vi.mock('../lib/cloud/sync', () => ({ toegangsToken: async () => null }))
@@ -37,6 +38,7 @@ async function click(el: HTMLButtonElement) { expect(el).toBeTruthy(); await act
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   vi.clearAllMocks()
+  bedrijfStore.set({ ...standaardBedrijf(), merkregel: true })
   box.p = nieuwProject({ type: 'schilderwerk', offerte: { nummer: 'TEST', datum: '2026-11-08', metArbeid: false } })
   box.b = berekenAlles(box.p, voorbeeldPrijsBron, [])
   box.b.inkoop.regels = box.b.inkoop.regels.slice(0, 1)

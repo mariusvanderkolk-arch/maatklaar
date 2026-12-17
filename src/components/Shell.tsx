@@ -1,4 +1,5 @@
 import { BeoordeelDialoog } from './Beoordeel'
+import { MerkVraag } from './MerkVraag'
 import { reviewDialoog } from '../lib/reviews'
 import type { ReactNode } from 'react'
 import { Plus, Settings } from 'lucide-react'
@@ -84,6 +85,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       </header>
       <OpslagWaarschuwing />
       <BeoordeelDialoog />
+      <MerkVraag />
       <main id="inhoud" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>

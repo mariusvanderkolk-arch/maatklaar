@@ -6,6 +6,8 @@ import { datumNl, type OfferteData } from '../lib/offerte'
 import { OntwerpSectie } from './ontwerp/OntwerpSectie'
 import { PlanSectie } from './plattegrond/PlanSectie'
 import { herziening, type Herziening } from '../lib/herzien'
+import { merkregelAan } from '../lib/bedrijf'
+import { MerkVoet } from './MerkVoet'
 
 const plus = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${euro(Math.abs(n))}`
 const LABEL = 'ml-1.5 inline-block rounded px-1.5 py-px align-middle text-[0.62rem] font-semibold uppercase tracking-wider'
@@ -381,6 +383,7 @@ export function OfferteDocument({ d, logo, className = '', beeld3d, interactief3
           </p>
         )}
         {d.pl && <PlanSectie pl={d.pl} d={d} />}
+        <MerkVoet aan={merkregelAan(b)} />
       </div>
     </article>
   )

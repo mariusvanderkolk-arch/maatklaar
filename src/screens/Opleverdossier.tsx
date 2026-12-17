@@ -1,7 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import { ArrowLeft, Check, Printer, TriangleAlert } from 'lucide-react'
 import { Button, Card, Notice } from '../components/ui'
-import { useBedrijf } from '../lib/bedrijf'
+import { merkregelAan, useBedrijf } from '../lib/bedrijf'
+import { MerkVoet } from '../components/MerkVoet'
+import { merkPoort } from '../lib/merkVraag'
 import { useFacturen } from '../lib/factuurStore'
 import { useProject } from '../lib/store'
 import { useFotoUrl } from '../lib/photos'
@@ -66,7 +68,7 @@ function DossierPagina({ p }: { p: Project }) {
           <ArrowLeft className="h-4 w-4" /> Terug naar oplevering
         </button>
         <div className="flex flex-wrap gap-2">
-          <Button icon={<Printer className="h-4 w-4" />} onClick={() => window.print()} data-testid="dossier-pdf">Opslaan als PDF / afdrukken</Button>
+          <Button icon={<Printer className="h-4 w-4" />} onClick={() => merkPoort(() => setTimeout(() => window.print(), 80))} data-testid="dossier-pdf">Opslaan als PDF / afdrukken</Button>
         </div>
         <p className="mt-2 text-[0.8rem] text-ink-muted">Kies in het afdrukvenster “Opslaan als PDF”. Het dossier bestaat alleen op je eigen apparaat; je deelt het zelf (bijvoorbeeld als bijlage in een mail of WhatsApp-bericht).</p>
         {d.hiaten.length > 0 && (
@@ -211,6 +213,7 @@ function DossierPagina({ p }: { p: Project }) {
         )}
 
         <p className="mt-10 border-t border-sand-300 pt-3 text-[0.72rem] text-ink-muted">Opgemaakt op {dag(nu)} met Maatklaar. Dit dossier is een overzicht van de gegevens in de app; de getekende documenten zelf blijven leidend.</p>
+        <MerkVoet aan={merkregelAan(bedrijf)} />
       </Card>
     </div>
   )

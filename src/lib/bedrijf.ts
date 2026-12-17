@@ -32,7 +32,12 @@ export interface Bedrijf {
   betaalDagen: number
   /** eigen Google-reviewlink (voor het reviewverzoek na tekenen) */
   googleReviewUrl?: string
+  /** merkregel "Gemaakt met Maatklaar" onderaan klantdocumenten; ontbrekend = nog niet aan de vakman gevraagd */
+  merkregel?: boolean
 }
+
+/** Staat de merkregel op klantdocumenten aan? Standaard aan, alleen expliciet uit telt. */
+export const merkregelAan = (b?: { merkregel?: boolean } | null): boolean => b?.merkregel !== false
 
 export const standaardBedrijf = (): Bedrijf => ({
   naam: '',
