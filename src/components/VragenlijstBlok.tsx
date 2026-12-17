@@ -40,7 +40,7 @@ export function VragenlijstBlok() {
   }
 
   return (
-    <section className="mt-8" aria-labelledby="vragenlijst-titel" data-testid="landing-vragenlijst">
+    <section id="vragenlijst" className="mt-8 scroll-mt-20" aria-labelledby="vragenlijst-titel" data-testid="landing-vragenlijst">
       <div className="card overflow-hidden">
         <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <figure className="relative min-h-56 lg:min-h-full">

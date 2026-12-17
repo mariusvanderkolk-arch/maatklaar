@@ -3,6 +3,7 @@ import { ProefKnop } from '../components/ProefKnop'
 import { VeiligVideo } from '../components/VeiligVideo'
 import { VEILIG_PUNTEN } from '../lib/veiligheid'
 import { Welkom } from '../components/Welkom'
+import { WelkomstPopup } from '../components/WelkomstPopup'
 import { GRATIS_UITLEG, LandingVertrouwen } from '../components/LandingVertrouwen'
 import { HeroDemo } from '../components/HeroDemo'
 import { VoorNaSlider } from '../components/marketing/VoorNaSlider'
@@ -164,6 +165,7 @@ export function Home() {
   )
   return (
     <div className="bg-grain">
+      <WelkomstPopup bestaandeGebruiker={heeftEigen || Boolean(cloud.gebruiker)} />
       <div className="mx-auto max-w-6xl px-4 pt-4 pb-16 sm:px-6 sm:pt-8">
         {/* Hero */}
         <section className="card relative overflow-hidden" aria-labelledby="hero-titel">
