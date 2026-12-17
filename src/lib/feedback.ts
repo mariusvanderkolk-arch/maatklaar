@@ -28,11 +28,16 @@ export function feedbackTekst(f: Feedback, nu = new Date()): string {
   return r.join('\n')
 }
 
-/** Optioneel zakelijk WhatsApp-nummer via VITE_CONTACT_WHATSAPP (alleen cijfers). Geen standaardnummer in de code. */
-export const CONTACT_WHATSAPP = ((import.meta.env.VITE_CONTACT_WHATSAPP as string | undefined) || '').replace(/\D/g, '')
-/** Zonder nummer opent WhatsApp met de tekst en kiest de gebruiker zelf het gesprek. */
-export const whatsappLink = (tekst: string) =>
-  CONTACT_WHATSAPP ? `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent(tekst)}` : `https://wa.me/?text=${encodeURIComponent(tekst)}`
+/**
+ * Zakelijk WhatsApp-nummer van Marius, bewust niet als leesbaar nummer in de code of op de pagina.
+ * De delen staan omgekeerd en worden pas samengevoegd als de link wordt opgebouwd,
+ * zodat scrapers die op telefoonnummerpatronen zoeken het niet als één nummer vinden.
+ * Wie op de knop klikt ziet het nummer in WhatsApp; volledig verbergen kan niet.
+ */
+const WA_DELEN = ['4790', '1204', '613']
+const contactWhatsapp = () => WA_DELEN.join('').split('').reverse().join('')
+/** Opent direct een WhatsApp-gesprek met Marius, met de tekst al ingevuld. */
+export const whatsappLink = (tekst: string) => `https://wa.me/${contactWhatsapp()}?text=${encodeURIComponent(tekst)}`
 
 export const mailtoLink = (tekst: string) =>
   `mailto:?subject=${encodeURIComponent('Feedback Maatklaar (testversie)')}&body=${encodeURIComponent(tekst)}`

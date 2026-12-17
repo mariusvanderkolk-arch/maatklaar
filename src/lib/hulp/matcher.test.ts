@@ -92,7 +92,7 @@ describe('AI-modus (optioneel)', async () => {
 
 describe('contact', async () => {
   const { whatsappLink } = await import('../feedback')
-  it('WhatsApp-link zonder vast nummer', () => expect(whatsappLink('a b')).toBe('https://wa.me/?text=a%20b'))
+  it('WhatsApp-link opent direct een gesprek met ingevulde tekst', () => expect(whatsappLink('a b')).toMatch(/^https:\/\/wa\.me\/31\d{9}\?text=a%20b$/))
 })
 
 describe('nieuwe hulpvragen', async () => {
