@@ -32,7 +32,7 @@ jobs:
       - name: Tests
         run: npm test
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       - name: Bouwen
         env:
