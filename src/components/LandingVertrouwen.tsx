@@ -7,7 +7,7 @@ import { VergelijkingBlok } from './VergelijkingBlok'
 import { ga } from '../lib/router'
 
 export const GRATIS_UITLEG =
-  'Op dit moment gratis met alle functies en zonder betaalgegevens. Komt er later een betaalde versie, dan blijven je bestaande projecten en gegevens van jou.'
+  'Op dit moment gratis met alle functies. Geen account nodig en geen betaalgegevens.'
 
 export const PRIVACY_UITLEG =
   'Zonder account blijft alles op je toestel. Delen of synchroniseren? Dan staan gedeelde offertes en cloudgegevens beveiligd in de EU (Ierland) — jij kiest.'
