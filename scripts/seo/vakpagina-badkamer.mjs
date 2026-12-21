@@ -66,7 +66,7 @@ export function vakpaginaBadkamer() {
 <li>Maak je eerste offerte met een echte of oude klus.</li>
 <li>Zeg eerlijk wat beter kan.</li>
 </ol>
-<blockquote>“Maatklaar is nu gratis te testen. Als Maatklaar later betaald wordt, hoor je dat vooraf en je gegevens blijven van jou.”</blockquote>
+<blockquote>“Maatklaar is nu gratis te testen. Geen account nodig en geen betaalgegevens.”</blockquote>
 <p class="hero-knoppen"><a class="cta groot" href="https://wa.me/" target="_blank" rel="noopener" data-wa="Hoi Marius, ik wil Maatklaar graag gratis testen. Kun je me persoonlijk op weg helpen met mijn eerste offerte en mijn eigen prijzen?">Ik wil tester worden</a><a class="cta donker groot" href="https://wa.me/" target="_blank" rel="noopener" data-wa="Hoi Marius, ik heb een vraag over Maatklaar.">Stel je vraag via WhatsApp</a></p>
 <p class="klein licht">Je opent direct een WhatsApp-gesprek.</p>
 </section>
@@ -77,7 +77,7 @@ ${WA_SCRIPT}`,
       ['Rekent Maatklaar met mijn eigen prijzen?', 'Ja. De voorbeeldprijzen zijn fictieve startpunten. Zet je eigen uurtarief, marge en materiaalprijzen erin en elke offerte rekent met jouw cijfers.'],
       ['Hoe tekent mijn klant de offerte?', 'Je klant ontvangt de offerte via WhatsApp en tekent wanneer het hem uitkomt. Geen account en geen gedoe voor je klant.'],
       ['Wat als er meerwerk bij komt?', 'Leg het meerwerk vast in Maatklaar en laat je klant eerst akkoord geven. Zo staat zwart op wit wat is afgesproken, voordat je begint.'],
-      ['Is Maatklaar echt gratis?', 'Nu wel: Maatklaar is gratis te testen, zonder betaalgegevens. Als het later betaald wordt, hoor je dat vooraf en je gegevens blijven van jou.'],
+      ['Is Maatklaar echt gratis?', 'Nu wel: Maatklaar is gratis te testen. Geen account nodig en geen betaalgegevens.'],
     ],
     links: [
       ['Lees ook', [

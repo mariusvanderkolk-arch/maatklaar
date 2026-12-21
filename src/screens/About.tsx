@@ -103,8 +103,7 @@ export function About() {
           daar kun je direct een vraag stellen of een bericht sturen.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          Op dit moment is Maatklaar gratis met alle functies en zonder betaalgegevens. Komt er later een betaalde versie, dan blijven je bestaande
-          projecten en gegevens van jou.
+          Op dit moment is Maatklaar gratis met alle functies. Geen account nodig en geen betaalgegevens.
         </p>
       </Card>
       <ReviewsBlok className="mt-6" />
