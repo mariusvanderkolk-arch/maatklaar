@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -74,6 +74,34 @@ function seoPlugin(): Plugin {
   }
 }
 
+/**
+ * Promotiebeelden (deelbeeld + vakpagina-hero) staan als base64-tekst in
+ * assets-beeld/, omdat de GitHub-push alleen tekstbestanden accepteert.
+ * Bij de build worden ze gedecodeerd naar echte beeldbestanden in dist.
+ */
+function beeldPlugin(): Plugin {
+  let uit = 'dist'
+  const beelden: Array<[string, string]> = [
+    ['assets-beeld/deelbeeld.jpg.b64', 'deelbeeld.jpg'],
+    ['assets-beeld/badkamer-impressie-1000.webp.b64', 'foto/badkamer-impressie-1000.webp'],
+    ['assets-beeld/badkamer-impressie-640.webp.b64', 'foto/badkamer-impressie-640.webp'],
+  ]
+  return {
+    name: 'maatklaar-beelden',
+    apply: 'build',
+    configResolved(c) {
+      uit = resolve(c.root, c.build.outDir)
+    },
+    closeBundle() {
+      for (const [bron, doel] of beelden) {
+        const doelPad = resolve(uit, doel)
+        mkdirSync(resolve(doelPad, '..'), { recursive: true })
+        writeFileSync(doelPad, Buffer.from(readFileSync(resolve(__dirname, bron), 'utf8'), 'base64'))
+      }
+    },
+  }
+}
+
 /** Past in de testbouw de titel, robots-meta en het manifest aan. */
 function testversie(): Plugin {
   let uit = 'dist'
@@ -99,7 +127,7 @@ function testversie(): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss(), siteUrlPlugin(), cspPlugin(), seoPlugin(), ...(test ? [testversie()] : [])],
+  plugins: [react(), tailwindcss(), siteUrlPlugin(), cspPlugin(), seoPlugin(), beeldPlugin(), ...(test ? [testversie()] : [])],
   // Ook oudere Android WebViews (in-app browser van WhatsApp e.d.) moeten de code kunnen lezen.
   build: { ...(overzetten ? { outDir: 'dist-overzetten', rollupOptions: { input: resolve(__dirname, 'overzetten.html') } } : {}), target: ['es2019', 'chrome80', 'safari13', 'firefox78', 'edge88'], cssTarget: ['chrome80', 'safari13', 'firefox78', 'edge88'] },
   test: { environment: 'node' },
