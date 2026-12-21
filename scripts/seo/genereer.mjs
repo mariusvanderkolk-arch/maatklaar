@@ -257,7 +257,7 @@ function html(p, base, test) {
 <html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.titel)}</title><meta name="description" content="${esc(p.meta)}">
 ${test ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="canonical" href="${url}">
-<meta property="og:title" content="${esc(p.titel)}"><meta property="og:description" content="${esc(p.meta)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}logo.png"><meta property="og:type" content="article">
+<meta property="og:title" content="${esc(p.titel)}"><meta property="og:description" content="${esc(p.meta)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}deelbeeld.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Maatklaar — Offerte klaar voor je wegrijdt. Badkamerimpressie met inloopdouche en eiken badmeubel."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}deelbeeld.jpg"><meta property="og:type" content="article">
 <link rel="icon" type="image/svg+xml" href="${a('favicon.svg')}"><meta name="theme-color" content="#FFC41F">
 <script type="application/ld+json">${ld(faqLd)}</script>
 <script type="application/ld+json">${ld(kruimelLd)}</script>
@@ -269,7 +269,7 @@ ${kopHtml(a(''), p.kopKnop ? a(p.kopKnop[1]) : a('#/demo'), p.kopKnop ? p.kopKno
 ${p.vakpagina ? '' : `<nav class="kruimel" aria-label="Kruimelpad"><a href="${a('')}">Maatklaar</a> › ${p.kruimel.map((k) => (k.length === 2 ? `<a href="${a(k[0])}">${esc(k[1])}</a>` : esc(k[0]))).join(' › ')}</nav>`}
 ${p.voorH1 ?? ''}
 <h1>${esc(p.h1)}</h1>
-${p.inhoud.replaceAll('href="@/', `href="${base}`).replaceAll('src="@/', `src="${base}`)}
+${p.inhoud.replaceAll('href="@/', `href="${base}`).replaceAll('src="@/', `src="${base}`).replaceAll('srcset="@/', `srcset="${base}`).replaceAll(', @/', `, ${base}`)}
 ${p.vakpagina ? '' : `<div class="blok"><h2 style="margin-top:0">Probeer Maatklaar gratis</h2><p>Opmeten, ontwerpen in 2D en 3D, materialen berekenen en een offerte die je klant digitaal tekent. Zonder installatie, in je browser.</p><a class="cta" href="${a('#/demo')}">Bekijk de demo</a><a class="cta licht" href="${a('')}">Start gratis</a></div>`}
 <h2>Veelgestelde vragen</h2>
 ${p.vakpagina ? p.faq.map(([q, an]) => `<h3>${esc(q)}</h3><p>${esc(an)}</p>`).join('\n') : p.faq.map(([q, an]) => `<details><summary>${esc(q)}</summary><p>${esc(an)}</p></details>`).join('\n')}

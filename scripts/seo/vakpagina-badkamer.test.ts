@@ -49,6 +49,10 @@ describe('vakpagina badkamer-offerte-maken', () => {
       'Gemaakt met Maatklaar',
       'Offerte klaar voor je wegrijdt · ',
     ]) expect(html, tekst).toContain(tekst)
+    expect(html).toContain('foto/badkamer-impressie-1000.webp')
+    expect(html).toContain('Beeld: AI-impressie; de plattegrond en maten blijven leidend')
+    expect(html).toContain('<meta property="og:image" content="https://maatklaar.nl/deelbeeld.jpg">')
+    expect(html).toContain('<meta name="twitter:image" content="https://maatklaar.nl/deelbeeld.jpg">')
     expect(html).toContain('zo-ziet-maatklaar-eruit/img/2-ontwerp.webp')
     expect(html).toContain('zo-ziet-maatklaar-eruit/img/3-3d.webp')
   })

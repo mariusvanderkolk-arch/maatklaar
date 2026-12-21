@@ -21,6 +21,7 @@ export function vakpaginaBadkamer() {
 <p class="merkzin">Offerte klaar voor je wegrijdt.</p>
 <p class="hero-knoppen"><a class="cta groot" href="@/#/nieuw">Maak gratis je eerste offerte</a><a class="cta licht groot" href="#tester">Word tester</a></p>
 <p class="klein">Gratis te testen · geen account nodig · geen betaalgegevens</p>
+<figure class="scherm"><img src="@/foto/badkamer-impressie-1000.webp" srcset="@/foto/badkamer-impressie-640.webp 640w, @/foto/badkamer-impressie-1000.webp 1000w" sizes="(max-width: 760px) 100vw, 720px" alt="Impressie van een nieuwe badkamer met inloopdouche, groene tegels en eiken badmeubel" width="1000" height="750" loading="eager" decoding="async"><figcaption>Zo kan je klant de nieuwe badkamer al zien, nog vóór je begint. Beeld: AI-impressie; de plattegrond en maten blijven leidend.</figcaption></figure>
 <figure class="scherm"><img src="@/zo-ziet-maatklaar-eruit/img/2-ontwerp.webp" alt="Plattegrond van een badkamer van 2,4 bij 1,8 meter in Maatklaar" width="585" height="1266" loading="eager" decoding="async"><figcaption>Plattegrond uit Maatklaar: badkamer 2,4 × 1,8 m (voorbeeld).</figcaption></figure>
 <p class="chips"><span>Eigen prijzen</span><span>Tekenen via WhatsApp</span><span>Meerwerk vastleggen</span></p>
 <h2>Zo maak je de offerte</h2>
