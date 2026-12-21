@@ -43,6 +43,9 @@ describe('juiste antwoord', () => {
     ['op meerdere apparaten werken', 'cloud'],
     ['factuur betaald zetten', 'factuur-betaald'],
     ['droogtijden planning', 'planning'],
+    ['Hoe word ik tester?', 'tester'],
+    ['wat kost maatklaar', 'gratis'],
+    ['kan ik jullie bellen', 'contact'],
   ]
   for (const [v, id] of gevallen) it(`"${v}" → ${id}`, () => expect(top(v)).toBe(id))
 })

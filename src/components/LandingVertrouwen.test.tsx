@@ -50,4 +50,13 @@ describe('landing: vertrouwen, tekenen en FAQ', () => {
     expect(tekst).toContain('gele hulpknop rechtsonder')
     expect(tekst).not.toContain('KvK')
   })
+
+  it('toont een belknop met nummer en belmomenten', () => {
+    act(() => root.render(<LandingVertrouwen />))
+    const link = el.querySelector('a[href="tel:+31640210974"]')
+    expect(link?.textContent).toContain('Bel Maatklaar')
+    expect(link?.textContent).toContain('06 40210974')
+    expect(el.textContent).toContain('ma t/m vr 17.00–20.00')
+    expect(el.textContent).toContain('dezelfde avond teruggebeld')
+  })
 })
