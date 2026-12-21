@@ -4,7 +4,7 @@ import { VeiligVideo } from '../components/VeiligVideo'
 import { VEILIG_PUNTEN } from '../lib/veiligheid'
 import { Welkom } from '../components/Welkom'
 import { WelkomstPopup } from '../components/WelkomstPopup'
-import { GRATIS_UITLEG, LandingVertrouwen } from '../components/LandingVertrouwen'
+import { LandingVertrouwen } from '../components/LandingVertrouwen'
 import { HeroDemo } from '../components/HeroDemo'
 import { VoorNaSlider } from '../components/marketing/VoorNaSlider'
 import { HuisIllustratie } from '../components/HuisIllustratie'
@@ -194,7 +194,7 @@ export function Home() {
                 <ProefKnop className="w-full sm:w-auto" />
               </div>
               <p className="mt-2.5 max-w-md text-[0.85rem] leading-relaxed text-ink-muted" data-testid="hero-gerust">
-                Geen account nodig · je ziet direct een voorbeeld-offerte. {GRATIS_UITLEG}
+                Gratis proberen met alle functies · geen account of betaalgegevens nodig. Je ziet direct een voorbeeld-offerte.
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-0">
                 <SnelstartKnop className="-ml-3" soort="eigen" />

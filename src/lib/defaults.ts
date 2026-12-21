@@ -126,7 +126,7 @@ export function voorbeeldProjecten(): Project[] {
           { id: uid(), datum: iso(nu - 3 * dag), taak: 'egaliseren', uren: 4, omschrijving: '' },
         ],
         kosten: [
-          { id: uid(), datum: iso(nu - 5 * dag), omschrijving: 'Bon Hornbach: lijm, primer, egaliseer', soort: 'materiaal', bedrag: 268.4 },
+          { id: uid(), datum: iso(nu - 5 * dag), omschrijving: 'Bon bouwmarkt: lijm, primer, egaliseer', soort: 'materiaal', bedrag: 268.4 },
           { id: uid(), datum: iso(nu - 3 * dag), omschrijving: 'Afvoer toilet verplaatsen', soort: 'meerwerk', bedrag: 145 },
         ],
       },
