@@ -1,5 +1,5 @@
 import { SchilderPlan } from '../components/SchilderPlan'
-import { ArrowLeft, ArrowRight, Calculator, CalendarDays, Camera, FileText, MapPin, Pencil, ShoppingCart, SquareDashedMousePointer } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Calculator, CalendarDays, Camera, FileText, MapPin, MessageCircle, Pencil, ShoppingCart, SquareDashedMousePointer } from 'lucide-react'
 import { KopieerProjectKnop } from '../components/KopieerProject'
 import { Badge, Button } from '../components/ui'
 import { OpslagIndicator } from '../components/Opslag'
@@ -133,7 +133,16 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
           ) : (
             <span className="hidden text-sm text-ink-muted sm:block">Stap 1 van {STAPPEN.length} · wijzigingen worden automatisch bewaard</span>
           )}
-          {volgende ? (
+          {stap === 'offerte' ? (
+            <button
+              type="button"
+              data-testid="sticky-whatsapp"
+              onClick={() => window.dispatchEvent(new CustomEvent('maatklaar:stuur-whatsapp'))}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#1ebe5a] active:scale-[.98]"
+            >
+              <MessageCircle className="h-5 w-5" aria-hidden="true" /> Stuur via WhatsApp
+            </button>
+          ) : volgende ? (
             <Button className={vorige ? '' : 'w-full sm:w-auto'} onClick={() => ga(`/project/${p.id}/${volgende.id}`)}>
               Naar {volgende.label.toLowerCase()} <ArrowRight className="h-4 w-4" />
             </Button>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { doelUitHash, isOverzetBericht, isOverzetOk, opNieuwAdres, overzetUrl, OUDE_ORIGIN } from './verhuizing'
+import { doelUitHash, isOverzetBericht, isOverzetOk, opNieuwAdres, overzetUrl, verhuizingRelevant, OUDE_ORIGIN } from './verhuizing'
 
 describe('verhuizing naar maatklaar.nl', () => {
   it('stuurt alleen naar toegestane origins', () => {
@@ -16,6 +16,13 @@ describe('verhuizing naar maatklaar.nl', () => {
     expect(isOverzetBericht({ type: 'maatklaar-overzetten', versie: 2, backup: '{}' })).toBe(false)
     expect(isOverzetBericht('x')).toBe(false)
     expect(isOverzetOk({ type: 'maatklaar-overzetten-ok', projecten: 2 })).toBe(true)
+  })
+  it('kaart op de homepage alleen voor wie het oude adres gebruikte', () => {
+    expect(verhuizingRelevant(`${OUDE_ORIGIN}/maatklaar/`, '')).toBe(true)
+    expect(verhuizingRelevant('', '?verhuizen=1')).toBe(true)
+    expect(verhuizingRelevant('', '')).toBe(false)
+    expect(verhuizingRelevant('https://www.google.nl/', '')).toBe(false)
+    expect(verhuizingRelevant('https://mariusvanderkolk-arch.github.io.evil.example/', '')).toBe(false)
   })
   it('kaart alleen op het nieuwe adres, niet op github.io of in de testversie', () => {
     expect(opNieuwAdres('https://maatklaar.nl', false)).toBe(true)

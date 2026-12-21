@@ -31,6 +31,10 @@ export const isOverzetOk = (d: unknown): d is OverzetOk => !!d && typeof d === '
 /** Toon de overzetknop alleen op het nieuwe adres (niet op github.io zelf, niet in de testversie). */
 export const opNieuwAdres = (origin: string, test: boolean) => !test && origin !== OUDE_ORIGIN && (NIEUWE_ORIGINS.includes(origin) || origin.startsWith('http://localhost') || origin.startsWith('http://127.'))
 
+/** Alleen tonen aan wie het oude adres aantoonbaar gebruikte: doorverwezen vanaf github.io of met ?verhuizen in de link. Nieuwe bezoekers zien de kaart niet; via Instellingen blijft hij altijd bereikbaar. */
+export const verhuizingRelevant = (referrer: string, zoek: string) =>
+  referrer === OUDE_ORIGIN || referrer.startsWith(`${OUDE_ORIGIN}/`) || /(?:^|[?&])verhuizen(?:=|&|$)/.test(zoek)
+
 /** Doel-origin uit de hash van de overzetpagina, alleen als die op de lijst staat. */
 export function doelUitHash(hash: string): string | null {
   const m = /[#&]van=([^&]+)/.exec(hash)

@@ -6,12 +6,13 @@ import { MeerwerkKaart } from '../components/MeerwerkKaart'
 import { meerwerkFactuurRegels } from '../lib/meerwerk'
 import { ArtikelToevoegenKnop } from '../components/Artikelen'
 import { VergeetCheck } from '../components/VergeetCheck'
+import { vergeetLijst } from '../lib/vergeetCheck'
 import { bestaandeTekenLink, maakTekenLink, TekenKaart, zelfdeVersie } from '../components/TekenKaart'
 import { OfferteKaart } from '../components/OfferteKaart'
 import { MAX_QR_LENGTE } from '../lib/qr'
 import { reviewStatus } from '../lib/reviews'
-import { useEffect, useMemo, useState } from 'react'
-import { BadgeCheck, CircleAlert, ReceiptText, Building2, Copy, ExternalLink, MessageCircle, Printer, Send } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { BadgeCheck, ChevronDown, CircleAlert, ReceiptText, Building2, Copy, ExternalLink, MessageCircle, Printer, Send } from 'lucide-react'
 import { OfferteDocument } from '../components/OfferteDocument'
 import { Badge, Button, Card, Notice, NumberField, Switch, TextField } from '../components/ui'
 import { toast } from '../components/Toast'
@@ -149,6 +150,18 @@ export function Quote({ p }: { p: Project }) {
     openWhatsapp(whatsappUrl(offerteWhatsappTekst(p.klant, p.naam, link, tekenbaar, bedrijf.naam), nummerVoorProject(p.id)), venster)
   }
 
+  const [checksOpen, setChecksOpen] = useState(false)
+  const vergeetOpen = vergeetLijst(p).filter((r) => !r.inScope).length
+  const checkPunten = vergeetOpen + controle.punten.length
+  // Sticky hoofdknop in ProjectScreen (offerte-stap) stuurt dit event: zelfde actie als de deelkaart.
+  const whatsappActie = useRef(() => {})
+  whatsappActie.current = () => poort.vraag(viaWhatsapp, 'Stuur via WhatsApp')
+  useEffect(() => {
+    const luister = () => whatsappActie.current()
+    window.addEventListener('maatklaar:stuur-whatsapp', luister)
+    return () => window.removeEventListener('maatklaar:stuur-whatsapp', luister)
+  }, [])
+
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <div className="order-2 lg:order-1">
@@ -156,26 +169,24 @@ export function Quote({ p }: { p: Project }) {
       </div>
 
       <aside className="no-print order-1 space-y-4 lg:sticky lg:top-24 lg:order-2">
-        {berekening.inkoop.prijsStatus?.voorbeeld && (
-          <Notice title="Voorbeeldprijzen (fictief)" action={<Button size="sm" variant="secondary" onClick={() => ga('/prijzen')}>Eigen prijzen</Button>}>
-            <span data-testid="offerte-fictief">Deze offerte rekent met fictieve, indicatieve voorbeeldprijzen. Vul je eigen prijzen in en controleer de maten (Opmeten) voordat je hem naar een klant stuurt.</span>
-          </Notice>
+        {(berekening.inkoop.prijsStatus?.voorbeeld || !bedrijf.naam) && (
+          <div className="space-y-2 rounded-2xl border border-gold-300 bg-gold-100/60 px-4 py-3" data-testid="offerte-banner">
+            {berekening.inkoop.prijsStatus?.voorbeeld && (
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem] leading-snug text-ink-soft">
+                <CircleAlert className="h-4 w-4 shrink-0 text-gold-700" aria-hidden="true" />
+                <span data-testid="offerte-fictief"><strong className="font-semibold text-ink">Voorbeeldprijzen (fictief).</strong> Vul je eigen prijzen in en controleer de maten vóór versturen.</span>
+                <button type="button" className="font-semibold text-gold-700 underline-offset-2 hover:underline" onClick={() => ga('/prijzen')}>Eigen prijzen</button>
+              </p>
+            )}
+            {!bedrijf.naam && (
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem] leading-snug text-ink-soft">
+                <Building2 className="h-4 w-4 shrink-0 text-gold-700" aria-hidden="true" />
+                <span><strong className="font-semibold text-ink">Zet je eigen bedrijf op de offerte</strong> (logo, KvK, btw, IBAN).</span>
+                <button type="button" className="font-semibold text-gold-700 underline-offset-2 hover:underline" onClick={() => ga('/instellingen')}>Bedrijfsgegevens</button>
+              </p>
+            )}
+          </div>
         )}
-        {!bedrijf.naam && (
-          <Notice
-            title="Zet je eigen bedrijf op de offerte"
-            action={
-              <Button size="sm" variant="secondary" icon={<Building2 className="h-4 w-4" />} onClick={() => ga('/instellingen')}>
-                Bedrijfsgegevens
-              </Button>
-            }
-          >
-            Logo, KvK, btw-nummer, IBAN en contactgegevens.
-          </Notice>
-        )}
-
-        <VergeetCheck p={p} />
-        <OfferteControle controle={controle} poort={poort} projectId={p.id} />
 
         <Card className="p-5">
           <div className="flex items-start justify-between gap-3">
@@ -205,6 +216,9 @@ export function Quote({ p }: { p: Project }) {
               <MessageCircle className="h-5 w-5" aria-hidden="true" /> {waBezig ? 'Link maken…' : 'Stuur via WhatsApp'}
             </button>
             <p className="-mt-0.5 text-center text-[0.74rem] leading-snug text-ink-muted" data-testid="stuur-whatsapp-uitleg">Opent WhatsApp met een kant-en-klaar bericht en de link. Jij kiest de klant en verstuurt zelf.</p>
+            <Button variant="secondary" icon={<Printer className="h-4 w-4" />} disabled={printBezig} onClick={() => poort.vraag(drukAf, 'Afdrukken / PDF')} data-testid="afdrukken">
+              {printBezig ? 'Online link maken…' : 'Afdrukken / PDF'}
+            </Button>
             <Button variant="secondary" icon={<Send className="h-4 w-4" />} onClick={() => poort.vraag(deel, 'Offerte-link delen')} data-testid="deel-offerte">
               Deel offerte-link
             </Button>
@@ -229,13 +243,30 @@ export function Quote({ p }: { p: Project }) {
               {of.akkoord ? `Vastgelegd op ${datumIso(of.akkoord.datum)}.` : 'Zet aan zodra je het akkoordbericht van de klant hebt ontvangen.'}
             </p>
           </div>
+          <TekenKaart p={p} d={data} voorActie={poort.vraag} ingebed />
         </Card>
 
-        <TekenKaart p={p} d={data} voorActie={poort.vraag} />
+        {(checkPunten > 0 || poort.wachtend) && (
+          <details
+            className="group rounded-2xl border border-sand-300/70 bg-paper px-4 py-3"
+            open={checksOpen || poort.wachtend}
+            onToggle={(e) => setChecksOpen((e.target as HTMLDetailsElement).open)}
+            data-testid="offerte-checks"
+          >
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-[0.92rem] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              Controles vóór versturen{checkPunten > 0 ? ` (${checkPunten} aandachtspunt${checkPunten === 1 ? '' : 'en'})` : ''}
+              <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted transition group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="mt-3 space-y-4">
+              <VergeetCheck p={p} />
+              <OfferteControle controle={controle} poort={poort} projectId={p.id} />
+            </div>
+          </details>
+        )}
         <OfferteKaart p={p} d={data} beeld3d={data.ow ? beeld3d : null} />
         <MeerwerkKaart p={p} d={data} />
 
-        <GegevensCheck d={data} voorbeeld={!!p.voorbeeld} />
+        <GegevensCheck d={data} voorbeeld={!!p.voorbeeld} verbergKnop={!bedrijf.naam} />
         <Card className="p-5">
           <p className="text-[0.98rem] font-semibold">Offerte-instellingen</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
@@ -341,9 +372,6 @@ export function Quote({ p }: { p: Project }) {
             .
           </p>
           <div className="mt-4 grid gap-2">
-            <Button variant="secondary" icon={<Printer className="h-4 w-4" />} disabled={printBezig} onClick={() => poort.vraag(drukAf, 'Afdrukken / PDF')} data-testid="afdrukken">
-              {printBezig ? 'Online link maken…' : 'Afdrukken / PDF'}
-            </Button>
             <Button
               variant="ghost"
               icon={<Copy className="h-4 w-4" />}
@@ -420,7 +448,7 @@ function FactuurKaart({ p, data }: { p: Project; data: OfferteData }) {
 
 
 /** Zachte check: welke bedrijfsgegevens ontbreken er nog op deze offerte? Blokkeert niets. */
-function GegevensCheck({ d, voorbeeld }: { d: OfferteData; voorbeeld: boolean }) {
+function GegevensCheck({ d, voorbeeld, verbergKnop = false }: { d: OfferteData; voorbeeld: boolean; verbergKnop?: boolean }) {
   const punten = offerteGegevensControle(d)
   const verplicht = punten.filter((x) => x.soort === 'verplicht')
   if (voorbeeld || punten.length === 0) return null
@@ -437,9 +465,11 @@ function GegevensCheck({ d, voorbeeld }: { d: OfferteData; voorbeeld: boolean })
           </li>
         ))}
       </ul>
-      <Button size="sm" variant="secondary" className="mt-3" onClick={() => ga('/instellingen/bedrijf')}>
-        Bedrijfsgegevens invullen
-      </Button>
+      {!verbergKnop && (
+        <Button size="sm" variant="secondary" className="mt-3" onClick={() => ga('/instellingen/bedrijf')}>
+          Bedrijfsgegevens invullen
+        </Button>
+      )}
     </Card>
   )
 }

@@ -67,7 +67,7 @@ async function deelLink(url: string, titel: string, tekst: string) {
   toast((await kopieer(url)) === 'gekopieerd' ? 'Tekenlink gekopieerd' : 'Kopiëren mislukt')
 }
 
-export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { p: Project; d: OfferteData; voorActie?: (actie: ControleActie, label?: string) => void }) {
+export function TekenKaart({ p, d, voorActie = (actie) => { void actie() }, ingebed = false }: { p: Project; d: OfferteData; voorActie?: (actie: ControleActie, label?: string) => void; ingebed?: boolean }) {
   const t = p.offerte?.teken
   const [bezig, setBezig] = useState(false)
   const gewijzigd = !!t && !zelfdeVersie(t, d)
@@ -193,8 +193,8 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
     await deelLink(link, `Offerte ${d.nr}`, `Beste ${p.klant || 'klant'}, hierbij de offerte voor ${p.naam}. Je kunt hem bekijken en digitaal tekenen via deze link:`)
   }
 
-  return (
-    <Card className="p-5">
+  const inhoud = (
+    <>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[0.98rem] font-semibold">Digitaal laten tekenen</p>
@@ -343,6 +343,8 @@ export function TekenKaart({ p, d, voorActie = (actie) => { void actie() } }: { 
       <p className="mt-2 text-[0.75rem] leading-relaxed text-ink-muted">
         De offerte wordt als vaste versie op de server bewaard onder een geheime link. Alleen wie de link heeft kan hem openen en één keer tekenen.
       </p>
-    </Card>
+    </>
   )
+  // Ingebed in de deelkaart: geen tweede kaart eronder, één geheel met WhatsApp/PDF/tekenlink.
+  return ingebed ? <div className="mt-5 border-t border-sand-200 pt-5">{inhoud}</div> : <Card className="p-5">{inhoud}</Card>
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRightLeft, Check, X } from 'lucide-react'
 import { Button } from './ui'
 import { toast } from './Toast'
-import { BERICHT_OK, OUDE_ORIGIN, isOverzetBericht, opNieuwAdres, overzetUrl } from '../lib/verhuizing'
+import { BERICHT_OK, OUDE_ORIGIN, isOverzetBericht, opNieuwAdres, overzetUrl, verhuizingRelevant } from '../lib/verhuizing'
 import { leesBackup, samenvatting } from '../lib/backup'
 import { importeerBackup } from '../lib/backupActies'
 import { useProjecten } from '../lib/store'
@@ -50,7 +50,7 @@ export function Verhuiskaart({ altijd = false }: { altijd?: boolean }) {
 
   if (!opNieuwAdres(location.origin, TEST_MODUS)) return null
   const heeftEigen = projecten.some((p) => !p.voorbeeld)
-  if (!altijd && status === 'idle' && (weg || heeftEigen)) return null
+  if (!altijd && status === 'idle' && (weg || heeftEigen || !verhuizingRelevant(document.referrer, location.search))) return null
 
   const start = () => {
     bezig.current = false
