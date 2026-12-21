@@ -39,5 +39,10 @@ const contactWhatsapp = () => WA_DELEN.join('').split('').reverse().join('')
 /** Opent direct een WhatsApp-gesprek met Marius, met de tekst al ingevuld. */
 export const whatsappLink = (tekst: string) => `https://wa.me/${contactWhatsapp()}?text=${encodeURIComponent(tekst)}`
 
+/** Marius koos er zelf voor telefonisch bereikbaar te zijn met dit nummer als belknop. */
+export const BEL_NUMMER_TEKST = '06 40210974'
+export const BEL_LINK = 'tel:+31640210974'
+export const BEL_TIJDEN = 'ma t/m vr 17.00–20.00 · overdag aan het werk? WhatsApp of laat een bericht achter, je wordt dezelfde avond teruggebeld.'
+
 export const mailtoLink = (tekst: string) =>
   `mailto:?subject=${encodeURIComponent('Feedback Maatklaar (testversie)')}&body=${encodeURIComponent(tekst)}`

@@ -68,7 +68,8 @@ export function vakpaginaBadkamer() {
 </ol>
 <blockquote>“Maatklaar is nu gratis te testen. Geen account nodig en geen betaalgegevens.”</blockquote>
 <p class="hero-knoppen"><a class="cta groot" href="https://wa.me/" target="_blank" rel="noopener" data-wa="Hoi Marius, ik wil Maatklaar graag gratis testen. Kun je me persoonlijk op weg helpen met mijn eerste offerte en mijn eigen prijzen?">Ik wil tester worden</a><a class="cta donker groot" href="https://wa.me/" target="_blank" rel="noopener" data-wa="Hoi Marius, ik heb een vraag over Maatklaar.">Stel je vraag via WhatsApp</a></p>
-<p class="klein licht">Je opent direct een WhatsApp-gesprek.</p>
+<p class="hero-knoppen"><a class="cta licht groot" href="tel:+31640210974">Bel Maatklaar · 06 40210974</a></p>
+<p class="klein licht">Je opent direct een WhatsApp-gesprek. Bellen kan ma t/m vr 17.00–20.00 · overdag aan het werk? WhatsApp of laat een bericht achter, je wordt dezelfde avond teruggebeld.</p>
 </section>
 <p>Lees ook: <a href="@/badkamer-offerte-maken-app/">badkamer offerte maken met een app</a>, <a href="@/offerte-badkamer-app/">badkamer offerte maken in een paar minuten</a> en de <a href="@/gratis-offerte-app/">gratis offerte-app voor aannemers</a>.</p>
 ${WA_SCRIPT}`,

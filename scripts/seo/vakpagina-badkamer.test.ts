@@ -53,16 +53,18 @@ describe('vakpagina badkamer-offerte-maken', () => {
     expect(html).toContain('zo-ziet-maatklaar-eruit/img/3-3d.webp')
   })
 
-  it('knoppen leiden naar de gratis route, het testersblok en WhatsApp zonder leesbaar nummer', () => {
+  it('knoppen leiden naar de gratis route, het testersblok, WhatsApp en de belknop', () => {
     expect(html).toContain('href="/#/nieuw"')
     expect(html).toContain('href="#tester"')
     expect(html).toContain('Ik wil tester worden')
     expect(html).toContain('Stel je vraag via WhatsApp')
     expect(html).toContain('data-wa=')
-    // nummer nooit als leesbare tekst of als één herkenbaar patroon in de HTML
+    // WhatsApp-nummer niet in de link; belnummer bewust zichtbaar op Marius' keuze (belknop)
     expect(html).not.toMatch(/wa\.me\/\d/)
-    expect(html).not.toMatch(/06[\s-]?\d{8}/)
-    expect(html).not.toContain('31640210974')
+    expect(html).toContain('href="tel:+31640210974"')
+    expect(html).toContain('Bel Maatklaar · 06 40210974')
+    expect(html).toContain('17.00–20.00')
+    expect(html).toContain('dezelfde avond teruggebeld')
   })
 
   it('heeft de vijf goedgekeurde vragen, ook als FAQPage structured data', () => {

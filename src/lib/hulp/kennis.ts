@@ -189,8 +189,8 @@ export const KENNIS: HulpItem[] = [
     links: [P('Back-up', '/instellingen/backup')] },
 
   // — Gratis, privacy, techniek
-  { id: 'gratis', vraag: 'Is Maatklaar gratis?', woorden: ['gratis', 'kosten', 'betalen', 'abonnement', 'prijs app', 'pro', 'geld'],
-    antwoord: 'Op dit moment is Maatklaar gratis met alle functies. Geen account nodig en geen betaalgegevens.',
+  { id: 'gratis', vraag: 'Is Maatklaar gratis?', woorden: ['gratis', 'kosten', 'wat kost', 'kost het', 'betalen', 'abonnement', 'prijs app', 'pro', 'geld'],
+    antwoord: 'Maatklaar is nu gratis te testen, met alle functies. Geen account nodig en geen betaalgegevens. Over een eventuele prijs later kan ik niets toezeggen; vraag het Marius gerust via WhatsApp of bel ma t/m vr tussen 17.00 en 20.00.',
     links: [P('Over de app', '/over')] },
   { id: 'privacy', vraag: 'Wat gebeurt er met mijn gegevens (privacy)?', woorden: ['privacy', 'gegevens', 'avg', 'gdpr', 'veilig', 'server', 'delen', 'wie ziet'],
     antwoord: 'Zonder account blijft alles op je eigen apparaat. Met een account worden je gegevens beveiligd opgeslagen zodat alleen jij ze kunt zien. Foto’s gaan alleen naar een AI-dienst als je dat zelf doet met je eigen sleutel. Een offerte-link kan iedereen lezen die de link heeft.',
@@ -211,7 +211,9 @@ export const KENNIS: HulpItem[] = [
     antwoord: 'Probeer eerst de pagina opnieuw te laden. Werkt het daarna nog niet, open de app dan in Chrome en maak voor de zekerheid een back-up. Laat het ons weten (knop hieronder) met wat je deed; dan lossen we het op.',
     links: [P('Back-up', '/instellingen/backup')] },
   { id: 'contact', vraag: 'Hoe neem ik contact op?', woorden: ['contact', 'contact opnemen', 'maatklaar-team', 'vraag stellen', 'hulp nodig', 'feedback', 'idee', 'suggestie', 'telefoon', 'bellen', 'mailen', 'e-mail', 'bereiken', 'telefoonnummer', 'support', 'klantenservice'],
-    antwoord: 'Stuur het Maatklaar-team een bericht via WhatsApp of e-mail met de knoppen hieronder, of gebruik het feedbackformulier. We reageren zo snel mogelijk. Ideeën en feedback zijn heel welkom!' },
+    antwoord: 'Bel Maatklaar op 06 40210974, ma t/m vr tussen 17.00 en 20.00. Overdag is Marius aan het werk; stuur dan een WhatsApp of laat een bericht achter, dan word je dezelfde avond teruggebeld. Mailen kan ook met de knoppen hieronder. Ideeën en feedback zijn heel welkom!' },
+  { id: 'tester', vraag: 'Hoe word ik tester?', woorden: ['tester', 'tester worden', 'testen', 'uitproberen', 'meedoen', 'testversie'],
+    antwoord: 'Leuk! Je kunt Maatklaar direct gratis testen, zonder account en zonder betaalgegevens. Wil je tester worden, stuur dan een WhatsApp met de knop hieronder of bel ma t/m vr tussen 17.00 en 20.00 op 06 40210974. Marius helpt je persoonlijk op weg met je eerste offerte en je eigen prijzen: dag één zet je je prijzen erin, daarna is het klaar en maak je snel offertes. Je klant tekent via WhatsApp, wanneer het hem uitkomt.' },
   // Eigenaar-zin goedgekeurd door Marius (alleen voornaam; geen achternaam, werkgever of telefoon).
   { id: 'eigenaar', vraag: 'Wie zit er achter Maatklaar?', woorden: ['eigenaar', 'wie is de eigenaar', 'wie zit erachter', 'wie zit er achter', 'oprichter', 'maker', 'wie heeft', 'gemaakt door', 'bedrijf achter', 'van wie'],
     antwoord: 'Maatklaar wordt gemaakt door Marius, voor aannemers en klussers. Vragen of ideeën? Stuur gerust een bericht met de knoppen hieronder.' },

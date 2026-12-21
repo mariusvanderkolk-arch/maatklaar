@@ -1,6 +1,6 @@
 /** Chatpaneel van Maatklaar-hulp: offline kennisbank, optioneel AI met eigen sleutel. Geschiedenis alleen in deze sessie. */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Mail, MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Mail, MessageCircle, Phone, RotateCcw, Send, Sparkles, X } from 'lucide-react'
 import { ga, type Route } from '../../lib/router'
 import { beantwoord, TIPS } from '../../lib/hulp/matcher'
 import { kennisVan, type HulpItem, type HulpLink } from '../../lib/hulp/kennis'
@@ -10,7 +10,7 @@ import { aiStore } from '../../lib/aiStore'
 import { projectStore } from '../../lib/store'
 import { sessieOpslag } from '../../lib/veiligeOpslag'
 import { sleutel } from '../../lib/modus'
-import { mailtoLink, whatsappLink } from '../../lib/feedback'
+import { BEL_LINK, BEL_NUMMER_TEKST, mailtoLink, whatsappLink } from '../../lib/feedback'
 import { meldHulpvraag } from '../../lib/hulp/melding'
 import { LogoMark } from '../Logo'
 import { track } from '../../lib/analytics'
@@ -35,6 +35,8 @@ const CHIPS: [string, string][] = [
   ['Facturen', 'Hoe maak ik een factuur?'],
   ['Account & cloud', 'Hoe gebruik ik de app op meerdere apparaten?'],
   ['Is het gratis?', 'Is Maatklaar gratis?'],
+  ['Tester worden', 'Hoe word ik tester?'],
+  ['Bellen / contact', 'Hoe neem ik contact op?'],
   ['Privacy', 'Wat gebeurt er met mijn gegevens (privacy)?'],
 ]
 const CONTACT_MAIL = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) ?? ''
@@ -225,6 +227,9 @@ export function HulpPaneel({ open, onClose, route, hoog }: { open: boolean; onCl
                 </a>
                 <a href={CONTACT_MAIL ? `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent('Vraag over Maatklaar')}&body=${encodeURIComponent(contactTekst(b.vraag))}` : mailtoLink(contactTekst(b.vraag))} className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-3 py-1.5 text-[0.78rem] font-medium text-ink-soft ring-1 ring-sand-300">
                   <Mail className="h-3.5 w-3.5" /> Mail
+                </a>
+                <a href={BEL_LINK} className="inline-flex items-center gap-1 rounded-full bg-gold-100 px-3 py-1.5 text-[0.78rem] font-medium text-ink ring-1 ring-gold-300">
+                  <Phone className="h-3.5 w-3.5" /> Bel Maatklaar · {BEL_NUMMER_TEKST} (ma–vr 17.00–20.00)
                 </a>
               </div>
             )}

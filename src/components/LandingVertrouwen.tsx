@@ -1,10 +1,11 @@
-import { BadgeCheck, Link2, MessageCircleQuestion, PenLine, PlayCircle, Send } from 'lucide-react'
+import { BadgeCheck, Link2, MessageCircleQuestion, PenLine, Phone, PlayCircle, Send } from 'lucide-react'
 import { Button, Eyebrow } from './ui'
 import { ProefKnop } from './ProefKnop'
 import { VoorbeeldOfferteBlok } from './VoorbeeldOfferteBlok'
 import { VragenlijstBlok } from './VragenlijstBlok'
 import { VergelijkingBlok } from './VergelijkingBlok'
 import { ga } from '../lib/router'
+import { BEL_LINK, BEL_NUMMER_TEKST, BEL_TIJDEN } from '../lib/feedback'
 
 export const GRATIS_UITLEG =
   'Op dit moment gratis met alle functies. Geen account nodig en geen betaalgegevens.'
@@ -176,6 +177,16 @@ export function LandingVertrouwen() {
                 <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
                 Vragen? Gebruik de gele hulpknop rechtsonder.
               </p>
+              <p className="mt-4">
+                <a
+                  href={BEL_LINK}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-400 px-4 py-2.5 font-bold text-ink shadow-sm transition hover:bg-gold-300"
+                >
+                  <Phone className="h-4.5 w-4.5" aria-hidden="true" />
+                  Bel Maatklaar · {BEL_NUMMER_TEKST}
+                </a>
+              </p>
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-sand-100/75">{BEL_TIJDEN}</p>
             </div>
             <div className="flex flex-col gap-2.5">
               <ProefKnop className="w-full" />
