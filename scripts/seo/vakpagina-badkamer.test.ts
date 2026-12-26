@@ -57,6 +57,14 @@ describe('vakpagina badkamer-offerte-maken', () => {
     expect(html).toContain('zo-ziet-maatklaar-eruit/img/3-3d.webp')
   })
 
+  it('voorbeeldbedragen zijn gelijk aan de demo in de app (testerroute-fix)', () => {
+    for (const bedrag of ['€ 5.243,37', 'Arbeid: 74 uur × € 72,50', '€ 5.365,00', 'Onvoorzien (5%)', '€ 530,42', '€ 11.138,79', 'grondslag € 9.205,61 · btw € 1.933,18'])
+      expect(html, bedrag).toContain(bedrag)
+    expect(html).not.toContain('13.257')
+    expect(html).not.toContain('6.595,24')
+    expect(html).not.toContain('91,9 uur')
+  })
+
   it('knoppen leiden naar de gratis route, het testersblok, WhatsApp en de belknop', () => {
     expect(html).toContain('href="/#/nieuw"')
     expect(html).toContain('href="#tester"')

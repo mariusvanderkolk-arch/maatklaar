@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { btwOverzicht, dagenTeLaat, effectieveStatus, factuurTekst, factuurTotalen, maakFactuur, normaliseerFactuur, volgendFactuurnummer, vervaldatumVoor, type FactuurRegel } from './factuur'
 import { betalingsHerinneringTekst, codeerFactuur, decodeerFactuur, factuurLink, factuurWhatsappTekst } from './factuurDelen'
 import type { OfferteData } from './offerte'
+import { demoOfferte } from './demo'
 
 const regel = (excl: number, btw: 21 | 9 = 21, soort: 'materiaal' | 'arbeid' = 'materiaal'): FactuurRegel => ({ id: String(Math.random()), soort, omschrijving: 'x', detail: '', excl, btw })
 
@@ -20,6 +21,20 @@ describe('factuurnummering', () => {
   })
   it('ongeldige teller valt terug op 1', () => {
     expect(volgendFactuurnummer('F-', NaN, [], 2026).nummer).toBe('F-2026-001')
+  })
+})
+
+describe('factuur uit offerte: totaal exact gelijk (testerroute-fix)', () => {
+  it('voorbeeld-offerte € 11.138,79 geeft factuur € 11.138,79, geen cent lager', () => {
+    const d = demoOfferte(Date.parse('2026-12-26'))
+    expect(d.totaal).toBe(11138.79)
+    let n = 0
+    const f = maakFactuur(d, { id: 'f1', nummer: 'F-2026-001', projectId: 'demo', datum: '2026-12-26', betaalDagen: 14, nu: 0, uid: () => `r${n++}` })
+    const o = btwOverzicht(f.regels)
+    expect(o.totaalIncl).toBe(11138.79)
+    expect(o.totaalIncl).toBe(d.totaal)
+    expect(o.perTarief).toEqual([{ tarief: 21, grondslag: 9205.61, btw: 1933.18 }])
+    expect(Math.round((o.totaalExcl + o.totaalBtw) * 100) / 100).toBe(o.totaalIncl)
   })
 })
 

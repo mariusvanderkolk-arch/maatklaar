@@ -27,6 +27,7 @@ import { euro, getal, kortDatum } from '../lib/format'
 import { ga } from '../lib/router'
 import { useProjecten } from '../lib/store'
 import { useBerekening } from '../lib/useCalc'
+import { indicatieTotaal } from '../lib/voorbeeldMaten'
 import { actieveScope, ruimteLabel } from '../lib/ruimtes'
 import type { Project } from '../lib/types'
 
@@ -405,7 +406,11 @@ export function Home() {
 }
 
 function ProjectKaart({ p }: { p: Project }) {
-  const { oppervlakken: o, inkoop } = useBerekening(p)
+  const berekening = useBerekening(p)
+  const { oppervlakken: o, inkoop } = berekening
+  // Richtprijs = het hele offertetotaal (materialen met marge + arbeid + onvoorzien, incl. btw),
+  // niet alleen het materiaal-subtotaal.
+  const richtprijs = indicatieTotaal(p, berekening)
   const aantal = actieveScope(p.type, p.scope).length
   const open = () => ga(`/project/${p.id}/opmeten`)
   return (
@@ -445,7 +450,7 @@ function ProjectKaart({ p }: { p: Project }) {
         </div>
         <div>
           <dt className="text-[0.75rem] font-semibold uppercase tracking-wider text-ink-muted">{inkoop.prijsStatus?.voorbeeld ? 'Richtprijs (fictief)' : 'Richtprijs'}</dt>
-          <dd className="tabnum mt-0.5 text-[0.95rem] font-semibold">{euro(Math.round(inkoop.totaal))}</dd>
+          <dd className="tabnum mt-0.5 text-[0.95rem] font-semibold">{euro(Math.round(richtprijs))}</dd>
         </div>
       </dl>
       </button>

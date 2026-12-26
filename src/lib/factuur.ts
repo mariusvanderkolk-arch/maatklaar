@@ -93,6 +93,22 @@ export function maakFactuur(d: OfferteData, o: { id: string; nummer: string; pro
       ? (d.tarieven?.onv ?? [[21, d.onv[1]] as [BtwTarief, number]]).map(([btw, bedrag]) => ({ id: o.uid(), soort: 'materiaal' as const, omschrijving: `Onvoorzien (${String(d.onv![0]).replace('.', ',')}%)`, detail: 'stelpost', excl: cent(bedrag / (1 + btw / 100)), btw }))
       : []),
   ]
+  // Afronding: elke regel wordt excl. btw op centen afgerond; daardoor kan het
+  // factuurtotaal een cent afwijken van het offertetotaal. Verwerk dat kleine
+  // verschil in de grootste regel, zodat factuur en offerte exact gelijk zijn
+  // en grondslag + btw per tarief blijft kloppen.
+  const verschil = cent(d.totaal - btwOverzicht(regels).totaalIncl)
+  if (verschil !== 0 && Math.abs(verschil) <= 0.1 && regels.length > 0) {
+    const idx = regels.reduce((best, r, i) => (Math.abs(r.excl) > Math.abs(regels[best].excl) ? i : best), 0)
+    for (const deltaCent of [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10]) {
+      if (Math.sign(deltaCent) !== Math.sign(verschil)) continue
+      const proef = regels.map((r, i) => (i === idx ? { ...r, excl: cent(r.excl + deltaCent / 100) } : r))
+      if (btwOverzicht(proef).totaalIncl === cent(d.totaal)) {
+        regels[idx] = proef[idx]
+        break
+      }
+    }
+  }
   return {
     id: o.id,
     nummer: o.nummer,

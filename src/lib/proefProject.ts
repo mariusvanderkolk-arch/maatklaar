@@ -8,11 +8,21 @@ import { standaardMarge } from './bedrijf'
 import { metVoorbeeldMaten } from './voorbeeldMaten'
 import type { Project } from './types'
 
-export function proefProject(nu = Date.now()): Project {
-  const m = standaardMarge()
-  const basis = metVoorbeeldMaten(nieuwProject({ type: 'badkamer', ...(m > 0 ? { marge: m } : {}) }))
+/**
+ * Het gedeelde fictieve voorbeeldproject (badkamer 2,4×1,8 m, standaard werkzaamheden,
+ * voorbeeldprijzen, geen eigen instellingen). Homepage-voorbeeld, demo en proefroute
+ * rekenen allemaal hiermee, zodat overal hetzelfde totaal uitkomt.
+ */
+export function voorbeeldBadkamerProject(nu = Date.now()): Project {
+  const basis = metVoorbeeldMaten(nieuwProject({ type: 'badkamer' }))
   const { lengte, breedte } = basis.afmetingen
   return { ...basis, voorbeeldId: 'proef', naam: `Badkamer ${lengte.toLocaleString('nl-NL')}×${breedte.toLocaleString('nl-NL')} m`, createdAt: nu, updatedAt: nu }
+}
+
+export function proefProject(nu = Date.now()): Project {
+  const m = standaardMarge()
+  const basis = voorbeeldBadkamerProject(nu)
+  return m > 0 ? { ...basis, marge: m } : basis
 }
 
 /** Onaangeroerd proefproject van een eerdere klik: hergebruiken in plaats van stapelen. */
