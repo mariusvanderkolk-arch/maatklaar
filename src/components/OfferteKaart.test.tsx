@@ -32,7 +32,7 @@ const project = (getekend: boolean) =>
       : {},
   }) as unknown as Project
 
-const data = { nr: 'OF-1', totaal: 13257.99, bedrijf: { naam: 'Voorbeeld Bouw & Renovatie' } } as unknown as OfferteData
+const data = { nr: 'OF-1', totaal: 11138.79, bedrijf: { naam: 'Voorbeeld Bouw & Renovatie' } } as unknown as OfferteData
 
 describe('OfferteKaart', () => {
   it('verschijnt alleen als de offerte getekend is', () => {
@@ -50,7 +50,7 @@ describe('OfferteKaart', () => {
     expect(voorbeeld?.textContent).toContain('17 december 2026')
     expect(voorbeeld?.textContent).toContain('Gemaakt met Maatklaar')
     expect(voorbeeld?.textContent).toContain('Offerte klaar voor je wegrijdt · maatklaar.nl')
-    expect(el.textContent).not.toContain('13.257')
+    expect(el.textContent).not.toContain('11.138')
     expect(el.textContent).not.toContain('De Boer')
     expect(el.textContent).not.toContain('Dorpsstraat')
     expect(el.querySelector('[data-kerstmuts="true"]')).toBeNull()
@@ -64,6 +64,6 @@ describe('OfferteKaart', () => {
     expect(schakelaars[0].getAttribute('aria-checked')).toBe('true')
     expect(schakelaars[1].getAttribute('aria-checked')).toBe('false')
     act(() => (schakelaars[1] as HTMLElement).click())
-    expect(el.textContent).toContain('13.257,99')
+    expect(el.textContent).toContain('11.138,79')
   })
 })

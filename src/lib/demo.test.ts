@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { opslag } from './veiligeOpslag'
-import { demoOfferte, demoProject } from './demo'
+import { DEMO_BEDRIJF, demoOfferte, demoProject } from './demo'
+import { proefProject } from './proefProject'
+import { berekenAlles } from './useCalc'
+import { voorbeeldPrijsBron } from './prices'
+import { maakOfferteData } from './offerteMaken'
 
 describe('demo', () => {
   it('realistische middenklasse badkamer', () => {
@@ -9,6 +13,16 @@ describe('demo', () => {
     expect(d.totaal).toBeLessThan(16000)
     expect(d.bedrijf.naam).toMatch(/Voorbeeld/)
     expect(JSON.stringify(d)).not.toMatch(/marius|maatklaar pro|abonnement/i)
+  })
+  it('homepage-voorbeeld en proefroute komen op hetzelfde totaal uit (testerroute-fix)', () => {
+    const d = demoOfferte(Date.parse('2026-12-26'))
+    expect(d.matTotaal).toBe(5243.37)
+    expect(d.arbTotaal).toBe(5365)
+    expect(d.onv).toEqual([5, 530.42])
+    expect(d.totaal).toBe(11138.79)
+    const proef = proefProject(Date.parse('2026-12-26'))
+    const proefOfferte = maakOfferteData(proef, berekenAlles(proef, voorbeeldPrijsBron, []), DEMO_BEDRIJF, (x) => x)
+    expect(proefOfferte.totaal).toBe(d.totaal)
   })
   it('raakt de opslag niet', () => {
     const spy = vi.spyOn(opslag, 'setItem')

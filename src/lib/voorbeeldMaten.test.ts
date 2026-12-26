@@ -66,7 +66,7 @@ describe('voorbeeldmaten invullen', () => {
     const p = demoProject()
     const b = berekenAlles(p, voorbeeldPrijsBron, [])
     expect(indicatieTotaal(p, b)).toBe(demoOfferte().totaal)
-    const metOnvoorzien = { ...p, onvoorzien: 5 }
+    const metOnvoorzien = { ...p, onvoorzien: 10 }
     const b2 = berekenAlles(metOnvoorzien, voorbeeldPrijsBron, [])
     expect(indicatieTotaal(metOnvoorzien, b2)).toBeGreaterThan(indicatieTotaal(p, b))
   })

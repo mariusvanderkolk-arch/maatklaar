@@ -42,18 +42,19 @@ export function vakpaginaBadkamer() {
 <p class="doc-nummer">Offerte · Nummer DEMO-001</p>
 <div class="doc-kolommen"><div><p class="eyebrow">OPDRACHTGEVER</p><p><strong>Fam. De Boer (fictief)</strong><br>Voorbeeldstraat 1, Voorbeeldstad</p></div><div><p class="eyebrow">PROJECT</p><p><strong>Renovatie badkamer</strong><br>Badkamer · 2,4 × 1,8 × 2,6 m</p></div></div>
 <h3>Oppervlakken</h3>
-<p class="vlakken"><span>WANDTEGELS<strong>19,61 m²</strong></span><span>VLOER<strong>4,32 m²</strong></span><span>WATERDICHT<strong>8,73 m²</strong></span><span>STUCWERK<strong>4,32 m²</strong></span></p>
+<p class="vlakken"><span>WANDTEGELS<strong>19,61 m²</strong></span><span>VLOER<strong>4,32 m²</strong></span><span>WATERDICHT<strong>8,73 m²</strong></span><span>OMTREK<strong>8,4 m</strong></span></p>
 <h3>Materialen (eerste regels)</h3>
 <table class="regels"><tbody>
-<tr><td>Huur container 6 m³</td><td>€ 275,00</td></tr>
+<tr><td>Big bag voor puin</td><td>€ 23,98</td></tr>
 <tr><td>Stortkosten bouw- en sloopafval</td><td>€ 170,00</td></tr>
 <tr><td>Afdekfolie PE 4 × 5 m</td><td>€ 13,00</td></tr>
 <tr><td>Stucloper / vloerbeschermer</td><td>€ 24,95</td></tr>
-<tr><td>Subtotaal materialen</td><td><strong>€ 6.595,24</strong></td></tr>
-<tr><td>Arbeid: 91,9 uur × € 72,50</td><td><strong>€ 6.662,75</strong></td></tr>
+<tr><td>Subtotaal materialen</td><td><strong>€ 5.243,37</strong></td></tr>
+<tr><td>Arbeid: 74 uur × € 72,50</td><td><strong>€ 5.365,00</strong></td></tr>
+<tr><td>Onvoorzien (5%)</td><td><strong>€ 530,42</strong></td></tr>
 </tbody></table>
-<p class="totaal"><span>TOTAAL INDICATIEF<br>Materialen + arbeid · incl. btw</span><strong>€ 13.257,99</strong></p>
-<p class="klein">Waarvan 21% btw: grondslag € 10.957,02 · btw € 2.300,97</p>
+<p class="totaal"><span>TOTAAL INDICATIEF<br>Materialen + arbeid · incl. btw</span><strong>€ 11.138,79</strong></p>
+<p class="klein">Waarvan 21% btw: grondslag € 9.205,61 · btw € 1.933,18</p>
 </div>
 <p class="klein">+ plattegrond als bijlage in het document</p>
 </section>

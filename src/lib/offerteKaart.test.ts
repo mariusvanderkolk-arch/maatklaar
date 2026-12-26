@@ -11,18 +11,18 @@ const basis = {
 
 describe('offertekaart privacy-standaard', () => {
   it('standaard geen bedrag en nooit klantnaam of adres', () => {
-    const g = maakKaartGegevens(basis, 'Voorbeeld Bouw & Renovatie', 13257.99)
+    const g = maakKaartGegevens(basis, 'Voorbeeld Bouw & Renovatie', 11138.79)
     expect(STANDAARD_KAART_OPTIES.bedrag).toBe(false)
     expect(g.bedragTekst).toBeNull()
     const alles = JSON.stringify(g) + kaartDeelTekst(g) + kaartBestandsnaam(basis)
     expect(alles).not.toContain('De Boer')
     expect(alles).not.toContain('Dorpsstraat')
-    expect(alles).not.toContain('13.257')
+    expect(alles).not.toContain('11.138')
   })
 
   it('bedrag alleen als de vakman het expliciet aanzet', () => {
-    const g = maakKaartGegevens(basis, 'Voorbeeld Bouw', 13257.99, { bedrijf: true, bedrag: true })
-    expect(g.bedragTekst).toContain('13.257,99')
+    const g = maakKaartGegevens(basis, 'Voorbeeld Bouw', 11138.79, { bedrijf: true, bedrag: true })
+    expect(g.bedragTekst).toContain('11.138,79')
   })
 
   it('bedrijfsnaam uit te zetten, lege naam blijft weg', () => {
