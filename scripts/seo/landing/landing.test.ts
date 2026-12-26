@@ -32,7 +32,7 @@ describe('zoekintentie-landingspagina’s', () => {
     ])
     const paden = alle.map((p) => p.pad)
     expect(paden).toEqual([...new Set(paden)])
-    expect(alle.length).toBe(67)
+    expect(alle.length).toBe(68)
   })
 
   it('hebben unieke titels, metabeschrijvingen en h1', () => {
@@ -96,8 +96,8 @@ describe('zoekintentie-landingspagina’s', () => {
     })
   })
 
-  it('de sitemap telt 69 URL’s', () => {
-    expect([...readFileSync(join(uit, 'sitemap.xml'), 'utf8').matchAll(/<loc>/g)]).toHaveLength(69)
+  it('de sitemap telt 70 URL’s', () => {
+    expect([...readFileSync(join(uit, 'sitemap.xml'), 'utf8').matchAll(/<loc>/g)]).toHaveLength(70)
   })
 
   it('geen enkele zin van meer dan 80 tekens staat op meer dan twee nieuwe pagina’s', () => {

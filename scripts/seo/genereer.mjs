@@ -7,6 +7,7 @@ import { onderwerpen } from './onderwerpen.mjs'
 import { vergelijkPagina } from './vergelijk.mjs'
 import { badkamerAppPagina } from './badkamer-app.mjs'
 import { vakpaginaBadkamer, VAKPAGINA_BADKAMER_PAD } from './vakpagina-badkamer.mjs'
+import { inmeetsoftwarePagina } from './inmeetsoftware.mjs'
 import { landingPaginas, landingLinks } from './landing/index.mjs'
 import { provincies as prov0, steden as st0 } from './regio.mjs'
 import { stadExtra, provExtra } from './regio-extra.mjs'
@@ -218,6 +219,7 @@ ${praktijk(s)}`,
     links: [['Lees ook', [['badkamer-offerte-maken-app/', 'Badkamer offerte maken met een app'], ['badkamer-offerte-maken/', 'Badkamer offerte maken'], ['gratis-offerte-app-badkamerrenovatie/', 'Gratis offerte-app voor badkamerrenovatie'], ['gratis-offerte-app/', 'Gratis offerte-app voor aannemers'], ['tegelzetter-offerte/', 'Offerte voor tegelzetters']]], ['Per regio', [['offerte-maken/', 'Alle provincies en steden']]]],
   })
   pag.push(vakpaginaBadkamer())
+  pag.push(inmeetsoftwarePagina())
   pag.push(badkamerAppPagina())
   pag.push(...landingPaginas())
   pag.push({
