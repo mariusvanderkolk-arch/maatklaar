@@ -39,11 +39,13 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
   const index = STAPPEN.findIndex((s) => s.id === navStap)
   const vorige = stap === 'oplevering' ? STAPPEN[index] : STAPPEN[index - 1]
   const volgende = stap === 'oplevering' ? undefined : STAPPEN[index + 1]
+  // Ontwerp: compactere kop op mobiel, zodat de plattegrond direct in beeld komt
+  const compact = stap === 'ontwerp'
 
   return (
     <div className="pb-28">
       <div className="no-print border-b border-sand-300/60 bg-grain">
-        <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7">
+        <div className={`mx-auto max-w-6xl px-4 sm:px-6 sm:pt-7 ${compact ? 'pt-3' : 'pt-5'}`}>
           <div className="flex items-center justify-between gap-3">
             <a href="#/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink">
               <ArrowLeft className="h-4 w-4" /> Projecten
@@ -56,11 +58,11 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
               </Button>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className={`flex flex-wrap items-center gap-2 ${compact ? 'mt-2 sm:mt-4' : 'mt-4'}`}>
             <Badge tone="gold">{ruimteLabel(p.type)}</Badge>
             {p.voorbeeld && <Badge>Voorbeeldproject</Badge>}
           </div>
-          <h1 className="mt-2 text-[2.1rem] leading-[1.05] font-semibold sm:text-[2.7rem]">{p.naam}</h1>
+          <h1 className={`mt-2 leading-[1.05] font-semibold sm:text-[2.7rem] ${compact ? 'text-[1.55rem]' : 'text-[2.1rem]'}`}>{p.naam}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
             <span>{p.klant || 'Geen klant'}</span>
             {p.adres && (
@@ -73,7 +75,7 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
               </>
             )}
           </p>
-          <nav className="-mx-2 mt-6 sm:mx-0" aria-label="Stappen">
+          <nav className={`-mx-2 sm:mx-0 sm:mt-6 ${compact ? 'mt-3' : 'mt-6'}`} aria-label="Stappen">
             <ol className="grid grid-cols-6 sm:flex sm:gap-2">
               {STAPPEN.map((s, i) => {
                 const actief = s.id === navStap
@@ -110,7 +112,7 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+      <div className={`mx-auto max-w-6xl px-4 sm:px-6 sm:pt-8 ${compact ? 'pt-3' : 'pt-6'}`}>
         <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-sand-200/70" aria-busy="true" aria-label="Laden" />}>
         {stap === 'opmeten' && p.aanvraag && <AanvraagNotitie p={p} />}
         {stap === 'opmeten' && <Measure p={p} />}

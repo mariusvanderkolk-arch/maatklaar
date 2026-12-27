@@ -8,7 +8,7 @@ import type { Opening } from '../lib/types'
 import { Box, Copy, Download, FileImage, Grid2x2, Maximize2, Minus, Plus, Redo2, RotateCcw, RotateCw, Sparkles, Trash2, Undo2, Wand2 } from 'lucide-react'
 import { Badge, Button, Card, CardHeader, Notice, NumberField, Switch } from '../components/ui'
 import { toast } from '../components/Toast'
-import { OntwerpPlan, PLAN_MARGE, planNaarPng } from '../components/ontwerp/OntwerpPlan'
+import { OntwerpPlan, PLAN_MARGE, planMarge, planNaarPng } from '../components/ontwerp/OntwerpPlan'
 import { SymboolIcoon } from '../components/ontwerp/symbolen'
 import { achterwandBeeld, keukenVan, werkbladBeeld } from '../lib/keuken'
 import type { Api3D } from '../components/ontwerp/Ontwerp3D'
@@ -98,6 +98,16 @@ export function OntwerpScherm({ p }: { p: Project }) {
   const api3d = useRef<Api3D | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const vak = useRef<HTMLDivElement>(null)
+  const kop = useRef<HTMLDivElement>(null)
+  // Mobiel: plattegrond direct in beeld bij openen van de stap (kop erboven is compact)
+  useEffect(() => {
+    if (window.innerWidth >= 1024) return
+    const id = window.setTimeout(() => {
+      const el = kop.current
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: 'auto' })
+    }, 60)
+    return () => window.clearTimeout(id)
+  }, [])
   const [vb, setVb] = useState<VB | null>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const modus = useRef<Modus>(null)
@@ -142,7 +152,7 @@ export function OntwerpScherm({ p }: { p: Project }) {
   const pas = useCallback(() => {
     const r = vak.current?.getBoundingClientRect()
     if (!r || !r.width || !r.height) return
-    const m = PLAN_MARGE
+    const m = planMarge(Math.max(kamer.L, kamer.B), r.width)
     const bw = kamer.L + 2 * m
     const bh = kamer.B + 2 * m
     const aspect = r.height / r.width
@@ -550,7 +560,7 @@ export function OntwerpScherm({ p }: { p: Project }) {
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="min-w-0 space-y-3">
         {/* werkbalk */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div ref={kop} className="flex flex-wrap items-center justify-between gap-2">
           <div role="tablist" aria-label="Weergave" className="inline-flex rounded-xl bg-sand-200/70 p-1 ring-1 ring-sand-300/70">
             {(['2d', '3d'] as const).map((w) => (
               <button
