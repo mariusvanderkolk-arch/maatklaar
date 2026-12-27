@@ -194,6 +194,8 @@ export interface OfferteStatus {
   akkoord?: { naam: string; datum: string }
   /** vergeet-check: regels die de aannemer bewust als 'niet nodig' heeft weggeklikt */
   vergeetNietNodig?: string[]
+  /** meetcontroles: melding-ids die de aannemer met 'Klopt zo' heeft weggeklikt (id bevat de maten) */
+  meetKloptZo?: string[]
   /** digitale ondertekening: deellink-token en (na tekenen) de handtekening */
   teken?: {
     token: string

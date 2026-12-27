@@ -18,9 +18,9 @@ export function OfferteControle({ controle, poort, projectId }: { controle: Cont
           <ul className="mt-1 list-disc space-y-2 pl-4 text-[0.82rem] text-ink-soft">{punten.map((r) => <li key={r.id}>{r.tekst}</li>)}</ul>
         </div>
       })}
-      {controle.punten.some((r) => r.soort === 'maten') && <div className="mt-3 rounded-xl bg-gold-100/60 p-3 ring-1 ring-gold-300" data-testid="offerte-controle-maten">
+      {controle.punten.some((r) => r.soort === 'maten' && !r.id.startsWith('meet-')) && <div className="mt-3 rounded-xl bg-gold-100/60 p-3 ring-1 ring-gold-300" data-testid="offerte-controle-maten">
         <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink"><Ruler className="h-4 w-4 text-gold-700" aria-hidden="true" /> Maten — controleren</h3>
-        <ul className="mt-1 list-disc space-y-2 pl-4 text-[0.82rem] text-ink-soft">{controle.punten.filter((r) => r.soort === 'maten').map((r) => <li key={r.id}>{r.tekst}</li>)}</ul>
+        <ul className="mt-1 list-disc space-y-2 pl-4 text-[0.82rem] text-ink-soft">{controle.punten.filter((r) => r.soort === 'maten' && !r.id.startsWith('meet-')).map((r) => <li key={r.id}>{r.tekst}</li>)}</ul>
         {projectId && <Button size="sm" variant="secondary" className="mt-2" icon={<Ruler className="h-4 w-4" />} onClick={() => ga(`/project/${projectId}/opmeten`)}>Naar Opmeten</Button>}
       </div>}
       {controle.herinneringen.length > 0 && <p className="mt-3 text-[0.82rem] text-ink-soft">Optioneel: bekijk de mogelijke posten bij ‘Niets vergeten?’ ({controle.herinneringen.map((r) => r.label).join(', ')}). Die zijn niet automatisch nodig.</p>}
