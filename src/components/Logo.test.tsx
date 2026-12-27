@@ -18,15 +18,15 @@ afterEach(() => {
   el.remove()
 })
 
-describe('logo met kerstmuts (kerstperiode 2026)', () => {
-  it('toont het mutsje in de header (Logo), ook compact', () => {
+describe('logo zonder kerstmuts (kerstperiode voorbij)', () => {
+  it('toont geen mutsje in de header (Logo), ook compact', () => {
     act(() => root.render(<Logo />))
-    expect(el.querySelector('[data-kerstmuts="true"]')).not.toBeNull()
+    expect(el.querySelector('[data-kerstmuts="true"]')).toBeNull()
     act(() => root.render(<Logo compact />))
-    expect(el.querySelector('[data-kerstmuts="true"]')).not.toBeNull()
+    expect(el.querySelector('[data-kerstmuts="true"]')).toBeNull()
   })
 
-  it('laat het mutsje weg in LogoMark zonder prop (offerte/factuur-documenten)', () => {
+  it('laat het mutsje weg in LogoMark (offerte/factuur-documenten)', () => {
     act(() => root.render(<LogoMark />))
     expect(el.querySelector('[data-kerstmuts="true"]')).toBeNull()
   })
