@@ -13,6 +13,17 @@ const FONT = 'Inter Variable, Inter, system-ui, sans-serif'
 
 export const PLAN_MARGE = WAND_DIKTE + 46
 
+/**
+ * Marge rond de kamer in het canvas, groot genoeg dat de maatlabels (boven en links)
+ * nooit worden afgesneden — ook bij grote ruimtes, waar de labels meeschalen.
+ * `lengte` is de grootste kamerzijde in cm, `breedtePx` de canvasbreedte op het scherm.
+ */
+export function planMarge(lengte: number, breedtePx = 420): number {
+  let m = PLAN_MARGE
+  for (let i = 0; i < 4; i++) m = Math.max(PLAN_MARGE, WAND_DIKTE + 36 * ((lengte + 2 * m) / Math.max(1, breedtePx)))
+  return m
+}
+
 const isHoog = (it: OntwerpItem) => it.type === 'spiegel' || it.type === 'bovenkast'
 
 interface Props {
@@ -117,8 +128,7 @@ function Maatlijn({ x1, y1, x2, y2, tekst, s, kant = -1, kleur = MAAT }: { x1: n
 function OntwerpPlanBasis({ kamer, ontwerp, geselecteerd, schaal, viewBox, toonMaten = true, className = '', svgRef, titel, onItemDown, onDraaiDown, onAchtergrondDown, interactief, preserveAspectRatio, onMove, onUp, onderlegger, bovenlaag }: Props) {
   const { L, B } = kamer
   // genoeg ruimte voor maatlijn en schaalbalk, ook bij grote ruimtes (de lijndiktes en teksten schalen mee)
-  let m = PLAN_MARGE
-  for (let i = 0; i < 3; i++) m = Math.max(PLAN_MARGE, WAND_DIKTE + 40 * ((L + 2 * m) / 420))
+  const m = planMarge(Math.max(L, B))
   const vb = viewBox ?? [-m, -m, L + 2 * m, B + 2 * m]
   const s = schaal ?? vb[2] / 420
   const T = WAND_DIKTE
