@@ -3,6 +3,7 @@ import type { Project } from './types'
 import type { OfferteData } from './offerte'
 import type { berekenAlles } from './useCalc'
 import { vergeetPunten } from './vergeetCheck'
+import { meetMeldingen } from './meetcontroles'
 import { ruimte } from './ruimtes'
 import { isAfwerking } from './afwerking'
 
@@ -57,6 +58,8 @@ export function offerteControle(p: Project, b: Berekening, d: OfferteData) {
   if (![d.totaal, d.matTotaal, d.arbTotaal, ...d.mat.map((r) => r[2]), ...d.arb.map((r) => r[1]), ...(d.onv ? [d.onv[1]] : [])].every(Number.isFinite)) {
     meld('totaal', 'waarde', 'Een offertetotaal is ongeldig. Herstel de invoer vóór je een klantversie gebruikt.')
   }
+  // Meetcontroles tellen mee in de poort; de samenvatting met "Klopt zo" staat in MeetControles.
+  for (const mm of meetMeldingen(p)) meld(mm.id, 'maten', mm.tekst)
   const std = standaardMatenOngewijzigd(p)
   if (std) {
     meld('standaardmaten', 'maten', `De ruimte staat nog op de standaardmaten ${m(std.lengte)} × ${m(std.breedte)} m. Klopt dit, of ben je vergeten de echte maten in te vullen bij Opmeten? Er wordt niets aangepast.`)

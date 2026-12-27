@@ -6,6 +6,7 @@ import { MeerwerkKaart } from '../components/MeerwerkKaart'
 import { meerwerkFactuurRegels } from '../lib/meerwerk'
 import { ArtikelToevoegenKnop } from '../components/Artikelen'
 import { VergeetCheck } from '../components/VergeetCheck'
+import { MeetControles } from '../components/MeetControles'
 import { vergeetLijst } from '../lib/vergeetCheck'
 import { bestaandeTekenLink, maakTekenLink, TekenKaart, zelfdeVersie } from '../components/TekenKaart'
 import { OfferteKaart } from '../components/OfferteKaart'
@@ -258,6 +259,7 @@ export function Quote({ p }: { p: Project }) {
               <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted transition group-open:rotate-180" aria-hidden="true" />
             </summary>
             <div className="mt-3 space-y-4">
+              <MeetControles p={p} variant="samenvatting" />
               <VergeetCheck p={p} />
               <OfferteControle controle={controle} poort={poort} projectId={p.id} />
             </div>

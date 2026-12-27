@@ -10,6 +10,7 @@ import { Fotos } from '../components/Fotos'
 const AiAnalyse = lazy(() => import('../components/AiAnalyse'))
 const ArMeten = lazy(() => import('../components/ArMeten'))
 import { PlattegrondKaart } from '../components/plattegrond/PlattegrondKaart'
+import { MeetControles } from '../components/MeetControles'
 import { VormVelden } from '../components/plattegrond/VormVelden'
 import { toast } from '../components/Toast'
 import { Button, Card, CardHeader, NumberField } from '../components/ui'
@@ -179,6 +180,7 @@ export function Measure({ p }: { p: Project }) {
             </div>
           </Card>
         )}
+        <div id="opmeten-maten" className="scroll-mt-24">
         <Card>
           <CardHeader
             icon={<Ruler className="h-5 w-5" />}
@@ -224,6 +226,9 @@ export function Measure({ p }: { p: Project }) {
           </div>
           <VormVelden p={p} />
         </Card>
+        </div>
+
+        <MeetControles p={p} />
 
         {type === 'aanbouw' && (() => {
           const m = aanbouwMaten(a)
