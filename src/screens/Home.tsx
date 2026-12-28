@@ -1,13 +1,11 @@
 import { SnelstartKnop } from '../components/Snelstart'
 import { ProefKnop } from '../components/ProefKnop'
-import { VeiligVideo } from '../components/VeiligVideo'
-import { VEILIG_PUNTEN } from '../lib/veiligheid'
 import { Welkom } from '../components/Welkom'
 import { WelkomstPopup } from '../components/WelkomstPopup'
-import { LandingVertrouwen } from '../components/LandingVertrouwen'
-import { HeroDemo } from '../components/HeroDemo'
-import { VoorNaSlider } from '../components/marketing/VoorNaSlider'
+import { BewijsBlok, Ketenstrip } from '../components/KetenBewijs'
+import { EindCta, KorteFaq } from '../components/HomepageKort'
 import { HuisIllustratie } from '../components/HuisIllustratie'
+import { HeroDemo } from '../components/HeroDemo'
 import { useEffect, useState } from 'react'
 import { OpvolgBadge } from '../components/OpvolgBadge'
 import { ReviewsBlok } from '../components/Beoordeel'
@@ -36,6 +34,7 @@ const HERO_STAPPEN = [
   { icon: FileText, titel: 'Offerte klaar', tekst: 'materialen en werk automatisch berekend' },
   { icon: PenLine, titel: 'Klant tekent', tekst: 'via WhatsApp, op zijn eigen telefoon' },
 ]
+
 
 
 
@@ -239,21 +238,16 @@ export function Home() {
           </ul>
         </section>
 
-        <div className="mt-6 empty:hidden">
-          <Welkom />
-        </div>
+        {/* Ketenstrip, probeer-plattegrond en bewijsblok direct onder de ongewijzigde hero. */}
+        <Ketenstrip />
 
-        {/* Probeer het zelf */}
+        {/* Probeer het zelf: terug op verzoek, tussen ketenstrip en bewijsblok. */}
         <section id="probeer-plattegrond" className="mt-8 scroll-mt-20" aria-labelledby="probeer-titel">
           <div className="grid gap-5 lg:grid-cols-[1fr_1.05fr] lg:items-stretch">
             <div className="flex flex-col justify-center">
               <Eyebrow>Probeer het zelf</Eyebrow>
               <h2 id="probeer-titel" className="mt-2 text-[1.6rem] leading-tight font-extrabold text-balance text-ink sm:text-[2rem]">Verschuif een maat en zie de badkamer meebewegen</h2>
               <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-ink-soft">Zo voelt Maatklaar op locatie: jij geeft de maten, de app doet de rest. Tik op + of − en kijk wat er met de oppervlakken gebeurt.</p>
-              <figure className="relative mt-5 hidden overflow-hidden rounded-2xl ring-1 ring-sand-300 lg:block">
-                <img {...foto('klant-tekent')} sizes="520px" width={1000} height={750} alt="Een vakman laat een stel in de keuken de offerte op zijn telefoon zien" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
-                <figcaption className="absolute right-2.5 bottom-2.5 rounded-md bg-ink/75 px-2 py-0.5 text-[0.68rem] text-white">Illustratiefoto (AI)</figcaption>
-              </figure>
             </div>
             <div className="card bg-gold-100/60 p-1 sm:p-2">
               <HeroDemo compact={!groot} />
@@ -261,98 +255,11 @@ export function Home() {
           </div>
         </section>
 
-        {/* Van kladje naar plattegrond */}
-        <section className="mt-8" aria-labelledby="kladje-titel" data-voor-na>
-          <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr] lg:items-center">
-            <VoorNaSlider />
-            <div>
-              <Eyebrow>Van kladje naar plattegrond</Eyebrow>
-              <h2 id="kladje-titel" className="mt-2 text-[1.5rem] leading-tight font-extrabold text-balance text-ink sm:text-[1.8rem]">Geen krabbel meer op een stuk karton</h2>
-              <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-ink-soft">Vul de maten in en Maatklaar tekent de ruimte mee. Sleep deuren, ramen en sanitair naar de echte plek, ook een L-vorm of nis. De plattegrond en de wandaanzichten gaan als bijlage mee met je offerte.</p>
-              <p className="mt-3 text-[0.82rem] font-medium text-ink-muted">Schuif de streep om het verschil te zien.</p>
-            </div>
-          </div>
-        </section>
+        <BewijsBlok />
 
-        {/* Waarom Maatklaar */}
-        <section className="mt-8" aria-labelledby="waarom-titel" data-waarom>
-          <div className="card overflow-hidden">
-            <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-              <figure className="relative h-56 lg:h-auto lg:min-h-[380px]">
-                <img {...foto('op-locatie')} sizes="(min-width: 1024px) 420px, 100vw" width={1000} height={750} alt="Een aannemer checkt op locatie tevreden zijn telefoon in een woonkamer die wordt verbouwd" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[40%_30%]" />
-                <figcaption className="absolute right-2.5 bottom-2.5 rounded-md bg-ink/75 px-2 py-0.5 text-[0.68rem] text-white">Illustratiefoto (AI)</figcaption>
-              </figure>
-              <div className="p-5 sm:p-8">
-                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-gold-700">Waarom Maatklaar</p>
-                <h2 id="waarom-titel" className="mt-1 text-[1.5rem] leading-tight font-extrabold text-balance text-ink">Gemaakt voor de vakman op locatie, niet voor achter het bureau</h2>
-                <ul className="mt-5 grid gap-5">
-                  {[
-                    { t: 'Eén flow, bij de klant', b: 'Opmeten, berekenen en offerte maken in één keer op je telefoon. Geen Excel-sheet, losse notities of foto’s in WhatsApp die je ’s avonds nog moet uitzoeken.' },
-                    { t: 'Jouw prijzen, jouw offerte', b: 'Geen algemene rekenhulp met gemiddelde bedragen: Maatklaar rekent met je eigen prijslijst en zet je eigen logo op de offerte.' },
-                    { t: 'Akkoord via WhatsApp', b: 'De klant opent de offerte op zijn telefoon en tekent direct. Geen zware software, installatie of cursus nodig. Gratis te proberen.' },
-                  ].map((x) => (
-                    <li key={x.t} className="border-l-4 border-gold-400 pl-4">
-                      <p className="font-semibold text-ink">{x.t}</p>
-                      <p className="mt-1 text-[0.92rem] leading-snug text-ink-soft">{x.b}</p>
-                    </li>
-                  ))}
-                </ul>
-                <a href={`${import.meta.env.BASE_URL}zo-ziet-maatklaar-eruit/`} className="mt-5 inline-block text-sm font-semibold text-ink underline decoration-gold-400 decoration-[3px] underline-offset-4 hover:decoration-gold-500">
-                  Bekijk hoe Maatklaar eruitziet
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Privacybelofte */}
-        <section className="mt-8" aria-labelledby="veilig-titel" data-vertrouwen>
-          <div className="card overflow-hidden">
-            <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-10">
-              <div>
-                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-gold-700">Veilig &amp; AVG</p>
-                <h2 id="veilig-titel" className="mt-1 text-xl font-semibold text-ink">Jouw gegevens, goed beschermd</h2>
-                <ul className="mt-4 space-y-3 text-[0.92rem] leading-snug text-ink-soft">
-                  {VEILIG_PUNTEN.map((p) => (
-                    <li key={p} className="flex items-start gap-3">
-                      <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-100 ring-1 ring-gold-300">
-                        <ShieldCheck className="h-4 w-4 text-gold-700" />
-                      </span>
-                      <span className="pt-1">{p}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a href="#/privacy" className="mt-5 inline-block text-sm font-medium text-gold-700 underline underline-offset-2 hover:text-ink">
-                  Lees de privacyverklaring
-                </a>
-              </div>
-              <VeiligVideo />
-            </div>
-          </div>
-        </section>
-
-        {/* Uitlegvideo */}
-        <section className="mt-10" aria-labelledby="zo-werkt-titel" data-uitlegvideo>
-          <div className="card overflow-hidden">
-            <div className="px-5 pt-5 sm:px-8 sm:pt-6">
-              <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-gold-700">Uitleg in 55 seconden</p>
-              <h2 id="zo-werkt-titel" className="mt-1 text-xl font-semibold text-ink">Zo werkt Maatklaar</h2>
-              <p className="mt-1 text-sm text-ink-soft">Van project aanmaken en opmeten tot offerte met je eigen logo, laten tekenen en factuur.</p>
-            </div>
-            <div className="p-3 sm:p-5">
-              <video
-                className="aspect-video w-full rounded-xl bg-sand-100 ring-1 ring-sand-200"
-                controls
-                playsInline
-                preload="none"
-                poster={`${import.meta.env.BASE_URL}uitleg-poster-960.webp`}
-              >
-                <source src={`${import.meta.env.BASE_URL}uitleg.mp4`} type="video/mp4" />
-                Je browser kan deze video niet afspelen.
-              </video>
-            </div>
-          </div>
-        </section>
+        <div className="mt-6 empty:hidden">
+          <Welkom />
+        </div>
 
         {/* Nieuw in deze versie: alleen voor wie al eigen projecten heeft; nieuwe bezoekers hebben dit niet nodig */}
         {projecten.some((x) => !x.voorbeeld) && (
@@ -388,14 +295,10 @@ export function Home() {
 
         <ReviewsBlok className="mt-10" />
 
-        {heeftEigen ? (
-          <>
-            {projectenSectie}
-            <LandingVertrouwen />
-          </>
-        ) : (
-          <LandingVertrouwen />
-        )}
+        {heeftEigen && projectenSectie}
+        {/* Korte homepage: alleen korte FAQ + eindknop, dubbele blokken eruit. */}
+        <KorteFaq />
+        <EindCta />
         {/* Alleen relevant voor wie Maatklaar eerder op het oude adres gebruikte: onderaan, niet tussen hero en inhoud. */}
         <div className="mt-10 empty:hidden">
           <Verhuiskaart />
