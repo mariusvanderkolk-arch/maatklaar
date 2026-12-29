@@ -1,4 +1,4 @@
-import { track } from '../lib/analytics'
+import { track, trackContactKlik } from '../lib/analytics'
 import { useState } from 'react'
 import { Copy, FlaskConical, Mail, MessageCircle, MessageSquareHeart } from 'lucide-react'
 import { Button, Dialog } from './ui'
@@ -80,7 +80,7 @@ export function FeedbackDialoog({ open, onClose }: { open: boolean; onClose: () 
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={!klaar}
-            onClick={(e) => (klaar ? verzonden() : e.preventDefault())}
+            onClick={(e) => (klaar ? (trackContactKlik('whatsapp', 'feedback'), verzonden()) : e.preventDefault())}
             className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-medium text-sand-50 transition hover:bg-[#3a332b] ${klaar ? '' : 'pointer-events-none opacity-45'}`}
           >
             <MessageCircle className="h-4 w-4" /> Versturen via WhatsApp

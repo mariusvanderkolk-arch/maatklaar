@@ -3,6 +3,7 @@ import { Box, Calculator, Check, FileText, LayoutGrid, PenLine, Phone, PlayCircl
 import { Button, Eyebrow } from './ui'
 import { BEL_LINK, BEL_NUMMER_TEKST, BEL_TIJDEN } from '../lib/feedback'
 import { ga } from '../lib/router'
+import { trackContactKlik } from '../lib/analytics'
 
 /**
  * Concept (nog niet live): ketenstrip + bewijsblok direct onder de hero.
@@ -193,6 +194,7 @@ export function BewijsBlok() {
           </p>
           <a
             href={BEL_LINK}
+            onClick={() => trackContactKlik('bel', 'homepage')}
             className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold-400 px-4 py-2.5 font-bold text-ink shadow-sm transition hover:bg-gold-300"
             data-testid="bewijs-belknop"
           >

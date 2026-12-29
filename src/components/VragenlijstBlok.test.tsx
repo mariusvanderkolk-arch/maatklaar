@@ -3,8 +3,8 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const box = vi.hoisted(() => ({ track: vi.fn() }))
-vi.mock('../lib/analytics', () => ({ track: (...a: unknown[]) => box.track(...a) }))
+const box = vi.hoisted(() => ({ track: vi.fn(), trackContactKlik: vi.fn() }))
+vi.mock('../lib/analytics', () => ({ track: (...a: unknown[]) => box.track(...a), trackContactKlik: (...a: unknown[]) => box.trackContactKlik(...a) }))
 
 import { VragenlijstBlok } from './VragenlijstBlok'
 import { legeVragenlijst, vragenlijstIngevuld, vragenlijstTekst } from '../lib/vragenlijst'
@@ -14,6 +14,7 @@ let el: HTMLElement
 beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   box.track.mockClear()
+  box.trackContactKlik.mockClear()
   el = document.createElement('div')
   document.body.appendChild(el)
   root = createRoot(el)
@@ -51,6 +52,7 @@ describe('vragenlijst voor vakmensen', () => {
     expect(decodeURIComponent(wa2.href)).toContain('Facturen maken')
     act(() => wa2.click())
     expect(box.track).toHaveBeenCalledWith('vragenlijst_ingevuld', { detail: 'verstuurd' })
+    expect(box.trackContactKlik).toHaveBeenCalledWith('whatsapp', 'vragenlijst')
     expect(el.textContent).toContain('Bedankt!')
   })
 

@@ -15,12 +15,18 @@ export const EVENT_NAMEN = [
   'demo_bekeken', 'demo_interactie', 'demo_cta', 'spraak_gestart',
   // vragenlijst voor vakmensen (alleen tellen dat hij verstuurd is, geen antwoorden/persoonsgegevens)
   'vragenlijst_ingevuld',
+  // contactklikken naar Marius (alleen de vaste plek als detail, geen nummer of persoonsgegevens)
+  'whatsapp_klik', 'bel_klik',
 ] as const
 export type EventNaam = (typeof EVENT_NAMEN)[number]
 
 /** Funnel-events tellen we hoogstens één keer per paginasessie, zodat het weekoverzicht 'mensen' telt en geen klikken. */
 export const FUNNEL_EVENTS: readonly EventNaam[] = ['opmeten_gestart', 'maat_ingevuld', 'offerte_bekeken', 'snelstart_gestart', 'snelstart_offerte_klaar', 'demo_bekeken', 'demo_interactie', 'demo_cta', 'spraak_gestart']
 /** Vaste, niet-persoonlijke detailwaarden per event (alles anders wordt weggegooid). Spiegel van de RLS-policy. */
+/** Vaste plekken waar een contactknop kan staan. Alleen deze woorden mogen als detail mee. */
+export const CONTACT_PLEKKEN = ['homepage', 'vakpagina', 'inmeetsoftware', 'popup', 'helpbot', 'vragenlijst', 'feedback', 'landing', 'overig'] as const
+export type ContactPlek = (typeof CONTACT_PLEKKEN)[number]
+
 export const VASTE_DETAILS: Partial<Record<EventNaam, readonly string[]>> = {
   maat_ingevuld: ['lengte', 'breedte', 'hoogte', 'tegelhoogte', 'spatwand', 'opening', 'overig'],
   snelstart_offerte_klaar: ['ai', 'regels'],
@@ -29,6 +35,8 @@ export const VASTE_DETAILS: Partial<Record<EventNaam, readonly string[]>> = {
   demo_interactie: ['maat', 'onderdeel'],
   spraak_gestart: ['snelstart', 'geen_support'],
   vragenlijst_ingevuld: ['verstuurd'],
+  whatsapp_klik: CONTACT_PLEKKEN,
+  bel_klik: CONTACT_PLEKKEN,
 }
 
 export interface Event {
@@ -120,8 +128,8 @@ function basis(): Pick<Event, 'site' | 'referrer_host' | 'device' | 'inapp'> {
 export function track(name: EventNaam, opts: { path?: string; detail?: string } = {}) {
   if (!omg.actief || omg.dnt || omg.bot || kapot) return
   try {
-    if (name === 'page_view' || FUNNEL_EVENTS.includes(name)) {
-      const s = name === 'page_view' ? `pv:${opts.path ?? ''}` : `f:${name}`
+    if (name === 'page_view' || FUNNEL_EVENTS.includes(name) || name === 'whatsapp_klik' || name === 'bel_klik') {
+      const s = name === 'page_view' ? `pv:${opts.path ?? ''}` : name === 'whatsapp_klik' || name === 'bel_klik' ? `c:${name}:${opts.detail ?? ''}` : `f:${name}`
       if (gezien.has(s)) return
       gezien.add(s)
     }
@@ -155,6 +163,16 @@ export function flush() {
   } catch {
     kapot = true
   }
+}
+
+/**
+ * Meet een klik op een WhatsApp- of belknop naar Marius, alleen met de vaste plek.
+ * Direct versturen (flush), omdat de klik de app verlaat; keepalive in flush vangt dat op.
+ * Eén keer per sessie per knop en plek, zodat dubbel tikken de cijfers niet opblaast.
+ */
+export function trackContactKlik(soort: 'whatsapp' | 'bel', plek: ContactPlek) {
+  track(soort === 'whatsapp' ? 'whatsapp_klik' : 'bel_klik', { detail: plek })
+  flush()
 }
 
 /** Route → pad zonder ID's of offerte-inhoud. */

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { _zetOmgeving, anonimiseer, flush, padVoor, track } from './analytics'
+import { _zetOmgeving, anonimiseer, flush, padVoor, track, trackContactKlik } from './analytics'
 
 const calls: { url: string; body: unknown[] }[] = []
 const okFetch = (status = 201) => vi.fn(async (url: string, init: RequestInit) => {
@@ -87,6 +87,23 @@ describe('funnel-events', () => {
       ['vragenlijst_ingevuld', null],
       ['chat_question_unanswered', 'bel mij op [nummer] over facturen'],
     ])
+  })
+  it('contactklikken: alleen vaste plek als detail, één keer per sessie per knop en plek, direct verstuurd', async () => {
+    _zetOmgeving({ actief: true, dnt: false, fetch: okFetch() })
+    trackContactKlik('whatsapp', 'popup')
+    trackContactKlik('whatsapp', 'popup')
+    trackContactKlik('whatsapp', 'helpbot')
+    trackContactKlik('bel', 'homepage')
+    track('bel_klik', { detail: '06 12345678' })
+    flush(); await wacht()
+    const alle = calls.flatMap((c) => c.body as Record<string, unknown>[])
+    expect(alle.map((e) => [e.name, e.detail])).toEqual([
+      ['whatsapp_klik', 'popup'],
+      ['whatsapp_klik', 'helpbot'],
+      ['bel_klik', 'homepage'],
+      ['bel_klik', null],
+    ])
+    for (const e of alle) expect(JSON.stringify(e)).not.toContain('12345678')
   })
   it('EVENT_NAMEN en VASTE_DETAILS komen overeen met de RLS-policy in supabase/analytics.sql', async () => {
     const { EVENT_NAMEN, VASTE_DETAILS } = await import('./analytics')

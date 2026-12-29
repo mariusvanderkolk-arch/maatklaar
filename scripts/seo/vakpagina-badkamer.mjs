@@ -5,6 +5,8 @@
 // samengevoegd, net als in de app (src/lib/feedback.ts).
 export const VAKPAGINA_BADKAMER_PAD = 'badkamer-offerte-maken/'
 
+import { contactKlikScript } from './contactklik.mjs'
+
 const WA_SCRIPT = `<script>(function(){var d=['4790','1204','613'].join('').split('').reverse().join('');document.querySelectorAll('[data-wa]').forEach(function(a){a.href='https://wa.me/'+d+'?text='+encodeURIComponent(a.getAttribute('data-wa'))})})()</script>`
 
 export function vakpaginaBadkamer() {
@@ -74,7 +76,8 @@ export function vakpaginaBadkamer() {
 <p class="klein licht">Je opent direct een WhatsApp-gesprek. Bellen kan ma t/m vr 17.00–20.00 · overdag aan het werk? WhatsApp of laat een bericht achter, je wordt dezelfde avond teruggebeld.</p>
 </section>
 <p>Lees ook: <a href="@/badkamer-offerte-maken-app/">badkamer offerte maken met een app</a>, <a href="@/offerte-badkamer-app/">badkamer offerte maken in een paar minuten</a> en de <a href="@/gratis-offerte-app/">gratis offerte-app voor aannemers</a>.</p>
-${WA_SCRIPT}`,
+${WA_SCRIPT}
+${contactKlikScript('vakpagina')}`,
     faq: [
       ['Moet ik een account aanmaken?', 'Nee. Je kunt direct een badkamer inmeten en een offerte maken. Een account is alleen handig als je op meerdere apparaten wilt werken.'],
       ['Rekent Maatklaar met mijn eigen prijzen?', 'Ja. De voorbeeldprijzen zijn fictieve startpunten. Zet je eigen uurtarief, marge en materiaalprijzen erin en elke offerte rekent met jouw cijfers.'],
