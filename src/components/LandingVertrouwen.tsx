@@ -6,6 +6,7 @@ import { VragenlijstBlok } from './VragenlijstBlok'
 import { VergelijkingBlok } from './VergelijkingBlok'
 import { ga } from '../lib/router'
 import { BEL_LINK, BEL_NUMMER_TEKST, BEL_TIJDEN } from '../lib/feedback'
+import { trackContactKlik } from '../lib/analytics'
 
 export const GRATIS_UITLEG =
   'Op dit moment gratis met alle functies. Geen account nodig en geen betaalgegevens.'
@@ -180,6 +181,7 @@ export function LandingVertrouwen() {
               <p className="mt-4">
                 <a
                   href={BEL_LINK}
+                  onClick={() => trackContactKlik('bel', 'landing')}
                   className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-400 px-4 py-2.5 font-bold text-ink shadow-sm transition hover:bg-gold-300"
                 >
                   <Phone className="h-4.5 w-4.5" aria-hidden="true" />

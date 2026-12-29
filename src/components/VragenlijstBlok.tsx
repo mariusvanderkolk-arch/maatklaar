@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CheckCircle2, ClipboardList, Mail, MessageCircle } from 'lucide-react'
 import { Eyebrow } from './ui'
 import { mailtoLink, whatsappLink } from '../lib/feedback'
-import { track } from '../lib/analytics'
+import { track, trackContactKlik } from '../lib/analytics'
 import {
   legeVragenlijst, MOET_KUNNEN_OPTIES, MOET_KUNNEN_VRAAG, VRAGEN,
   vragenlijstIngevuld, vragenlijstTekst, type Vragenlijst,
@@ -155,7 +155,7 @@ export function VragenlijstBlok() {
                     target="_blank"
                     rel="noopener"
                     aria-disabled={!klaar}
-                    onClick={(e) => { if (!klaar) e.preventDefault(); else verstuur() }}
+                    onClick={(e) => { if (!klaar) e.preventDefault(); else { trackContactKlik('whatsapp', 'vragenlijst'); verstuur() } }}
                     className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white transition-all duration-150 hover:bg-[#1ebe5a] active:scale-[.98] ${klaar ? '' : 'pointer-events-none opacity-45'}`}
                   >
                     <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" /> Verstuur via WhatsApp

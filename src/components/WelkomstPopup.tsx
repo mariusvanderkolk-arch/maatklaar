@@ -4,6 +4,7 @@ import { ArrowLeft, ClipboardList, Eye, FileText, MessageCircle, UserCheck, X } 
 import { Button, Eyebrow, useFocusVal } from './ui'
 import { ProefKnop } from './ProefKnop'
 import { whatsappLink } from '../lib/feedback'
+import { trackContactKlik } from '../lib/analytics'
 import { opslag } from '../lib/veiligeOpslag'
 import { TESTER_STAPPEN, TESTER_UITLEG, TESTER_WHATSAPP_TEKST, WELKOMSTPOPUP_SLEUTEL } from '../lib/welkomstPopup'
 
@@ -154,7 +155,7 @@ export function WelkomstPopup({ bestaandeGebruiker = false }: { bestaandeGebruik
                 href={whatsappLink(TESTER_WHATSAPP_TEKST)}
                 target="_blank"
                 rel="noopener"
-                onClick={() => sluit('tester')}
+                onClick={() => { trackContactKlik('whatsapp', 'popup'); sluit('tester') }}
                 className="mt-4 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-[0.95rem] font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#1ebe5a] active:scale-[.98]"
               >
                 <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" />

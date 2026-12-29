@@ -5,6 +5,8 @@
 // samengevoegd, net als in de app (src/lib/feedback.ts) en op de badkamer-vakpagina.
 export const INMEETSOFTWARE_PAD = 'inmeetsoftware/'
 
+import { contactKlikScript } from './contactklik.mjs'
+
 const WA_SCRIPT = `<script>(function(){var d=['4790','1204','613'].join('').split('').reverse().join('');document.querySelectorAll('[data-wa]').forEach(function(a){a.href='https://wa.me/'+d+'?text='+encodeURIComponent(a.getAttribute('data-wa'))})})()</script>`
 
 export function inmeetsoftwarePagina() {
@@ -54,7 +56,8 @@ export function inmeetsoftwarePagina() {
 <p class="klein licht">Je opent direct een WhatsApp-gesprek. Bellen kan ma t/m vr 17.00–20.00 · overdag aan het werk? WhatsApp of laat een bericht achter, je wordt dezelfde avond teruggebeld.</p>
 </section>
 <p>Lees ook: <a href="@/badkamer-offerte-maken/">badkamer offerte maken</a>, de <a href="@/gratis-offerte-app/">gratis offerte-app voor aannemers</a> en <a href="@/">alles over Maatklaar op de homepage</a>.</p>
-${WA_SCRIPT}`,
+${WA_SCRIPT}
+${contactKlikScript('inmeetsoftware')}`,
     faq: [
       ['Wat is inmeetsoftware precies?', 'Inmeetsoftware legt de maten van een ruimte digitaal vast en rekent daarmee verder. Bij Maatklaar wordt van de ingemeten maten een plattegrond en 3D-beeld gemaakt, en daarna een offerte met je eigen prijzen die je klant via WhatsApp tekent.'],
       ['Moet ik een account aanmaken?', 'Nee. Je kunt direct inmeten en een offerte maken, zonder account en zonder betaalgegevens. Een account is alleen handig als je op meerdere apparaten wilt werken.'],
