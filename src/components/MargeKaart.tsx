@@ -2,6 +2,7 @@ import { EyeOff, PiggyBank } from 'lucide-react'
 import { Button, Card, CardHeader, NumberField } from './ui'
 import { euro } from '../lib/format'
 import { margeOverzicht, margeRegels, projectMarge, begrens } from '../lib/marge'
+import { bedrijfStore, standaardMarge } from '../lib/bedrijf'
 import { projectStore } from '../lib/store'
 import type { berekenAlles } from '../lib/useCalc'
 import type { Project } from '../lib/types'
@@ -13,7 +14,12 @@ export function MargeKaart({ p, b }: { p: Project; b: Pick<ReturnType<typeof ber
   const o = margeOverzicht(regels, arbeid)
   const afwijkend = Object.keys(p.margeRegels ?? {}).length
   // Eén percentage voor al het materiaal; oude marges per regel vervallen zodra je het percentage zet.
-  const zetProject = (v: number) => projectStore.werkBij(p.id, (x) => ({ ...x, marge: begrens(v), margeRegels: undefined }))
+  // Marge-geheugen: de laatst gebruikte marge wordt de standaard voor nieuwe projecten (aanpasbaar in Instellingen).
+  const zetProject = (v: number) => {
+    const m = begrens(v)
+    projectStore.werkBij(p.id, (x) => ({ ...x, marge: m, margeRegels: undefined }))
+    if (standaardMarge() !== m) bedrijfStore.set({ ...bedrijfStore.get(), margeMateriaal: m })
+  }
   const rij = (label: string, waarde: number, nadruk = false, sub?: string) => (
     <div className={`flex items-baseline justify-between gap-4 border-b border-sand-200 py-2.5 last:border-0 ${nadruk ? 'font-semibold text-ink' : 'text-ink-soft'}`}>
       <dt className="text-[0.88rem]">
@@ -28,7 +34,7 @@ export function MargeKaart({ p, b }: { p: Project; b: Pick<ReturnType<typeof ber
     <Card>
       <CardHeader icon={<PiggyBank className="h-5 w-5" />} title="Marge op materiaal" sub="Alleen voor jou, niet zichtbaar voor de klant" />
       <div className="space-y-4 px-5 pt-1 pb-5 sm:px-6">
-        <NumberField label="Marge op al het materiaal" unit="%" decimals={1} min={0} value={projectMarge(p)} onChange={zetProject} hint="Eén percentage voor al het materiaal, bijv. 10 of 15%. Wordt verwerkt in de materiaalprijzen op de offerte. 0 = uit." />
+        <NumberField label="Marge op al het materiaal" unit="%" decimals={1} min={0} value={projectMarge(p)} onChange={zetProject} hint="Eén percentage voor al het materiaal, bijv. 10 of 15%. Wordt verwerkt in de materiaalprijzen op de offerte. 0 = uit. Maatklaar onthoudt je laatste marge als standaard voor nieuwe projecten." />
         {afwijkend > 0 && (
           <div className="rounded-xl bg-sand-50 px-3.5 py-3 text-[0.82rem] leading-snug text-ink-soft ring-1 ring-sand-200">
             <p>Dit project heeft nog oude, afwijkende marges per materiaalregel ({afwijkend}×). Die blijven werken tot je hierboven één percentage zet.</p>
