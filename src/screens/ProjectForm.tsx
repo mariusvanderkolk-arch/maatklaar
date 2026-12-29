@@ -14,10 +14,11 @@ import { Button, Card, CardHeader, Notice, PageTitle, TextField } from '../compo
 import { SCOPE_ICONS } from '../components/scopeIcons'
 import { RUIMTE_ICONS } from '../components/ruimteIcons'
 import { track } from '../lib/analytics'
-import { nieuwProject, standaardAfmetingen, STANDAARD_AANNAMES } from '../lib/defaults'
+import { nieuwProject, standaardAfmetingen, STANDAARD_AANNAMES, uid } from '../lib/defaults'
 import { RUIMTES, ruimte, scopeItems, scopePerFase, scopeVoor } from '../lib/ruimtes'
 import { ga } from '../lib/router'
-import { projectStore, useProject } from '../lib/store'
+import { projectStore, useProject, useProjecten } from '../lib/store'
+import { neemVorigeOver, prijsGeheugenStore, vorigeProject, type Overname } from '../lib/prijsGeheugen'
 import { useProjectToegang } from '../lib/billing/store'
 import { Betaalmuur } from '../components/Betaalmuur'
 import type { ProjectType, Scope, ScopeKey } from '../lib/types'
@@ -57,6 +58,8 @@ export function ProjectForm({ id }: { id?: string }) {
   const [type, setType] = useState<ProjectType>(concept.type)
   const [container, setContainer] = useState<ContainerKeuze>(concept.container ?? {})
   const [sanitairDoorKlant, setSanitairDoorKlant] = useState(concept.sanitairDoorKlant === true)
+  const alleProjecten = useProjecten()
+  const [overname, setOvername] = useState<Overname | null>(null)
   const [inspraak, setInspraak] = useState<Inspraak | null>(null)
   const maten = (a: Afmetingen): Afmetingen => (inspraak ? pasInspraakToe({ ...concept, afmetingen: a }, { ...inspraak, type: undefined, aan: [], uit: [] }).afmetingen : a)
   const toepassen = (r: Inspraak) => {
@@ -82,6 +85,18 @@ export function ProjectForm({ id }: { id?: string }) {
     if (t === type) return
     setType(t)
     setScope(scopeVoor(t))
+    setOvername(null)
+  }
+  // "Zelfde als vorige": werkzaamheden, toegevoegde artikelen en marge van het vorige project van dit type.
+  const vorige = !bestaand ? vorigeProject(alleProjecten, type) : undefined
+  const neemOver = () => {
+    if (!vorige) return
+    const o = neemVorigeOver(vorige, uid)
+    setScope(o.scope)
+    if (o.container) setContainer(o.container)
+    setSanitairDoorKlant(o.sanitairDoorKlant === true)
+    setOvername(o)
+    toast(`Overgenomen van ${vorige.naam || 'vorige project'} — controleer en sla op`)
   }
 
   const opslaan = () => {
@@ -100,9 +115,20 @@ export function ProjectForm({ id }: { id?: string }) {
       ga(`/project/${bestaand.id}/opmeten`)
     } else {
       const basis = nieuwProject({ type })
-      const m = standaardMarge()
-      const p = { ...concept, ...velden, aannames: basis.aannames, afmetingen: maten(basis.afmetingen), snijverlies: basis.snijverlies, ...(m > 0 ? { marge: m } : {}), createdAt: Date.now(), updatedAt: Date.now() }
+      const m = overname?.marge ?? standaardMarge()
+      const p = {
+        ...concept,
+        ...velden,
+        aannames: basis.aannames,
+        afmetingen: maten(basis.afmetingen),
+        snijverlies: basis.snijverlies,
+        ...(m > 0 ? { marge: m } : {}),
+        ...(overname?.extraArtikelen.length ? { extraArtikelen: overname.extraArtikelen } : {}),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      }
       projectStore.voegToe(p)
+      overname?.extraArtikelen.forEach((a) => prijsGeheugenStore.telOp(a.id))
       track('project_created')
       ga(`/project/${p.id}/opmeten`)
     }
@@ -190,6 +216,25 @@ export function ProjectForm({ id }: { id?: string }) {
             </p>
           )}
         </Card>
+
+        {vorige && (
+          <div className="rounded-2xl bg-gold-50 px-5 py-4 ring-1 ring-gold-200" data-testid="zelfde-als-vorige">
+            <p className="font-semibold text-ink">Zelfde als vorige {ruimte(type).label.toLowerCase()}?</p>
+            <p className="mt-1 text-[0.85rem] leading-snug text-ink-soft">
+              Neem werkzaamheden{(vorige.extraArtikelen?.length ?? 0) > 0 ? `, ${vorige.extraArtikelen!.length} toegevoegde artikel${vorige.extraArtikelen!.length === 1 ? '' : 'en'}` : ''}
+              {vorige.marge ? ` en je marge van ${vorige.marge}%` : ''} over van “{vorige.naam || 'je vorige project'}”. Alleen de maten pas je daarna aan.
+            </p>
+            {overname ? (
+              <p className="mt-2.5 flex items-center gap-1.5 text-[0.85rem] font-medium text-gold-700">
+                <Check className="h-4 w-4" strokeWidth={3} /> Overgenomen. Controleer hieronder en sla op.
+              </p>
+            ) : (
+              <Button size="sm" className="mt-3" onClick={neemOver}>
+                Overnemen van vorige
+              </Button>
+            )}
+          </div>
+        )}
 
         <Card>
           <CardHeader
