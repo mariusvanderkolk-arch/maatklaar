@@ -53,7 +53,7 @@ describe('concept: ketenstrip onder de hero', () => {
   })
 })
 
-describe('concept: bewijsblok onder de hero', () => {
+describe('eerlijk-blok onder de hero', () => {
   it('voorbeeld-offerte klapt open met fictieve prijzen, eerlijk gelabeld', () => {
     act(() => root.render(<BewijsBlok />))
     expect(el.querySelector('[data-testid="bewijs-offerte-regels"]')).toBeNull()
@@ -62,24 +62,47 @@ describe('concept: bewijsblok onder de hero', () => {
     expect(el.querySelector('[data-testid="bewijs-offerte-regels"]')).not.toBeNull()
     expect(tekst).toContain('€ 6.940,00')
     expect(tekst).toContain('Voorbeeld met fictieve prijzen')
-    expect(tekst).toContain('geen verzonnen reviews')
+    expect(tekst).toContain('Nog geen reviews')
   })
 
-  it('demo-knop, belknop met tijden en eerlijke regels staan erin', () => {
+  it('makerkaart, eerlijke regels en Founding Tester staan erin', () => {
     act(() => root.render(<BewijsBlok />))
     const tekst = el.textContent ?? ''
+    expect(tekst).toContain('Eerlijk is eerlijk')
+    expect(tekst).toContain('Nieuw en in testfase. Dat zeggen we gewoon.')
+    expect(tekst).toContain('Hoi, ik ben Marius')
+    const foto = el.querySelector('img')
+    expect(foto?.getAttribute('src')).toContain('foto/vragenlijst-marius-640.webp')
+    expect(foto?.getAttribute('alt')).toContain('Marius')
+
     klik(el.querySelector('[data-testid="bewijs-demo-knop"]')!)
     expect(ga).toHaveBeenCalledWith('/demo')
 
     const bel = el.querySelector('[data-testid="bewijs-belknop"]') as HTMLAnchorElement
     expect(bel.getAttribute('href')).toBe('tel:+31640210974')
-    expect(tekst).toContain('06 40210974')
     expect(tekst).toContain('17.00–20.00')
     expect(tekst).toContain('teruggebeld')
-    expect(tekst).toContain('Eerlijke regels')
+
+    const wa = el.querySelector('[data-testid="bewijs-whatsappknop"]') as HTMLAnchorElement
+    expect(wa.getAttribute('href')).toContain('https://wa.me/')
+    const tester = el.querySelector('[data-testid="bewijs-testerknop"]') as HTMLAnchorElement
+    expect(tester.getAttribute('href')).toContain('https://wa.me/')
+    expect(tekst).toContain('Word Founding Tester (eerste 10)')
+    expect(tekst).toContain('3 echte offertes')
+
+    for (const regel of [
+      'Nu gratis te testen.',
+      'Voorbeeldprijzen zijn voorbeeld,',
+      'Reviews alleen echt,',
+      'Je gegevens blijven van jou.',
+      'Wat er nog niet is:',
+    ]) {
+      expect(tekst).toContain(regel)
+    }
     // Niks verzonnen of verboden publiceren.
     expect(tekst).not.toContain('KvK')
     expect(tekst).not.toContain('tekent meteen')
     expect(tekst).not.toContain('Slimmer Wonen')
+    expect(tekst).not.toContain('nog maar')
   })
 })
