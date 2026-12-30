@@ -221,6 +221,27 @@ export interface OfferteStatus {
   }
 }
 
+/** Status van een woning in een serie (handmatig of afgeleid uit de offerte). */
+export type SerieStatus = 'te-meten' | 'offerte-klaar' | 'getekend' | 'in-uitvoering' | 'klaar'
+
+/** Serie-werk: meerdere woningen met dezelfde maten (bijv. 20 badkamers in een appartementencomplex). */
+export interface SerieInfo {
+  /** gedeelde serie-id van alle woningen in de serie */
+  id: string
+  /** naam van de serie, bijv. de naam van het bronproject */
+  naam: string
+  /** label van deze woning, bijv. "Woning 12" */
+  woning: string
+  /** project-id van het sjabloon waar deze woning uit is gemaakt (ontbreekt bij het bronproject zelf) */
+  bronId?: string
+  /** handmatige status; ontbreekt = afgeleid uit de offerte */
+  status?: SerieStatus
+  /** korte omschrijving van de afwijking t.o.v. het sjabloon */
+  afwijking?: string
+  /** sjabloon-totaal (incl. btw) bij het starten van de serie, voor het prijsverschil per woning */
+  basisTotaal?: number
+}
+
 export interface Project {
   id: string
   naam: string
@@ -280,6 +301,8 @@ export interface Project {
   aanvraag?: { tekst: string; datum: number }
   /** laatste AI-fotoanalyse (suggesties) */
   aiAnalyse?: AiResultaat
+  /** serie-werk: deze woning hoort bij een serie met dezelfde maten */
+  serie?: SerieInfo
 }
 
 /** Opgeslagen AI-analyse bij een project. */

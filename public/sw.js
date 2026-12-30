@@ -1,7 +1,7 @@
 // Eenvoudige service worker: app-shell offline beschikbaar.
 // De testversie (/maatklaar-test/) draait op hetzelfde domein en krijgt een eigen cache.
 const TEST = self.location.pathname.includes('/maatklaar-test/')
-const CACHE = TEST ? 'maatklaar-test-v29' : 'maatklaar-v29'
+const CACHE = TEST ? 'maatklaar-test-v30' : 'maatklaar-v30'
 const VAN_MIJ = (k) => (TEST ? k.startsWith('maatklaar-test') || k.startsWith('slimmer-wonen-test') : !k.startsWith('maatklaar-test') && !k.startsWith('slimmer-wonen-test'))
 
 self.addEventListener('install', (e) => {

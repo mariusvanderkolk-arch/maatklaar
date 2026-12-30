@@ -27,6 +27,7 @@ const FactuurScherm = laadLater(() => import('./screens/Facturen').then((m) => m
 const KlantFactuur = laadLater(() => import('./screens/Facturen').then((m) => m.KlantFactuur))
 const Klanten = laadLater(() => import('./screens/Klanten').then((m) => m.Klanten))
 const Overzicht = laadLater(() => import('./screens/Overzicht').then((m) => m.Overzicht))
+const SerieScherm = laadLater(() => import('./screens/Serie').then((m) => m.SerieScherm))
 const Opleverdossier = laadLater(() => import('./screens/Opleverdossier').then((m) => m.Opleverdossier))
 const Instellingen = laadLater(() => import('./screens/Instellingen').then((m) => m.Instellingen))
 const Account = laadLater(() => import('./screens/Account').then((m) => m.Account))
@@ -105,6 +106,7 @@ export default function App() {
           {route.naam === 'facturen' && <Facturen />}
           {route.naam === 'klanten' && <Klanten />}
           {route.naam === 'overzicht' && <Overzicht />}
+          {route.naam === 'serie' && <SerieScherm id={route.id} />}
           {route.naam === 'dossier' && <Opleverdossier id={route.id} />}
           {route.naam === 'factuur' && <FactuurScherm id={route.id} />}
           {route.naam === 'account' && <Account />}

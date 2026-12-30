@@ -61,6 +61,11 @@ export function ProjectScreen({ id, stap }: { id: string; stap: Stap }) {
           <div className={`flex flex-wrap items-center gap-2 ${compact ? 'mt-2 sm:mt-4' : 'mt-4'}`}>
             <Badge tone="gold">{ruimteLabel(p.type)}</Badge>
             {p.voorbeeld && <Badge>Voorbeeldproject</Badge>}
+            {p.serie && (
+              <a href={`#/serie/${p.serie.id}`}>
+                <Badge tone="ink">Serie · {p.serie.woning}</Badge>
+              </a>
+            )}
           </div>
           <h1 className={`mt-2 leading-[1.05] font-semibold sm:text-[2.7rem] ${compact ? 'text-[1.55rem]' : 'text-[2.1rem]'}`}>{p.naam}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">

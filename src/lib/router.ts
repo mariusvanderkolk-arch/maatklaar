@@ -19,6 +19,7 @@ export type Route =
   | { naam: 'facturen' }
   | { naam: 'klanten' }
   | { naam: 'overzicht' }
+  | { naam: 'serie'; id: string }
   | { naam: 'dossier'; id: string }
   | { naam: 'factuur'; id: string }
   | { naam: 'account' }
@@ -40,6 +41,7 @@ export function parse(hash: string): Route {
   if (delen[0] === 'facturen') return { naam: 'facturen' }
   if (delen[0] === 'klanten') return { naam: 'klanten' }
   if (delen[0] === 'overzicht') return { naam: 'overzicht' }
+  if (delen[0] === 'serie' && delen[1]) return { naam: 'serie', id: delen[1] }
   if (delen[0] === 'dossier' && delen[1]) return { naam: 'dossier', id: delen[1] }
   if (delen[0] === 'account') return { naam: 'account' }
   if (delen[0] === 'privacy') return { naam: 'privacy' }

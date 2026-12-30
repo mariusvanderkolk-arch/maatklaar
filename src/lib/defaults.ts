@@ -10,7 +10,7 @@ export const STANDAARD_AANNAMES = [
 
 import { leesPosities } from './plattegrondIndeling'
 import { ALLE_SCOPE_KEYS, ruimte, scopeItems, scopeVoor } from './ruimtes'
-import type { Afmetingen, LegvloerSpec, Project, ProjectType, Scope, TileSpec } from './types'
+import type { Afmetingen, LegvloerSpec, Project, ProjectType, Scope, SerieInfo, TileSpec } from './types'
 
 export const uid = () =>
   (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`)
@@ -138,6 +138,23 @@ export function voorbeeldProjecten(): Project[] {
 /** Adressen die vroeger in de voorbeelden stonden; bestaande kopieën worden hiervan ontdaan. */
 const OUDE_VOORBEELD_ADRESSEN = ['Lindenlaan 12, Amersfoort', 'Havenstraat 4, Zwolle', 'Kerkweg 31, Utrecht', 'Molenstraat 8, Deventer']
 
+/** Serie-info veilig inlezen (back-ups, cloud): alleen met id en woninglabel, anders geen serie. */
+export function leesSerie(ruw: unknown): SerieInfo | undefined {
+  if (!ruw || typeof ruw !== 'object' || Array.isArray(ruw)) return undefined
+  const s = ruw as Partial<SerieInfo>
+  if (typeof s.id !== 'string' || !s.id || typeof s.woning !== 'string' || !s.woning.trim()) return undefined
+  const status = s.status && ['te-meten', 'offerte-klaar', 'getekend', 'in-uitvoering', 'klaar'].includes(s.status) ? s.status : undefined
+  return {
+    id: s.id,
+    naam: typeof s.naam === 'string' && s.naam.trim() ? s.naam : 'Serie',
+    woning: s.woning,
+    ...(typeof s.bronId === 'string' && s.bronId ? { bronId: s.bronId } : {}),
+    ...(status ? { status } : {}),
+    ...(typeof s.afwijking === 'string' && s.afwijking.trim() ? { afwijking: s.afwijking } : {}),
+    ...(typeof s.basisTotaal === 'number' && Number.isFinite(s.basisTotaal) && s.basisTotaal >= 0 ? { basisTotaal: s.basisTotaal } : {}),
+  }
+}
+
 export function normaliseerProject(ruw: Partial<Project> & { id: string }): Project {
   const type: ProjectType = ruw.type && ['badkamer', 'toilet', 'keuken', 'vloer', 'aanbouw', 'stucwerk', 'schilderwerk'].includes(ruw.type) ? ruw.type : 'badkamer'
   const basis = nieuwProject({ type })
@@ -154,6 +171,7 @@ export function normaliseerProject(ruw: Partial<Project> & { id: string }): Proj
     afgevinkt: ruw.afgevinkt ?? {},
     notities: ruw.notities ?? '',
     oplevering: leesOplevering(ruw.oplevering),
+    serie: leesSerie(ruw.serie),
     ...(ruw.plattegrond && typeof ruw.plattegrond === 'object'
       ? { plattegrond: { pos: leesPosities(ruw.plattegrond.pos), ...(typeof ruw.plattegrond.uitOfferte === 'boolean' ? { uitOfferte: ruw.plattegrond.uitOfferte } : {}) } }
       : { plattegrond: undefined }),
