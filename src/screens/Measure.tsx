@@ -11,6 +11,7 @@ const AiAnalyse = lazy(() => import('../components/AiAnalyse'))
 const ArMeten = lazy(() => import('../components/ArMeten'))
 import { PlattegrondKaart } from '../components/plattegrond/PlattegrondKaart'
 import { MeetControles } from '../components/MeetControles'
+import { MaatHerkenning } from '../components/MaatHerkenning'
 import { VormVelden } from '../components/plattegrond/VormVelden'
 import { toast } from '../components/Toast'
 import { Button, Card, CardHeader, NumberField } from '../components/ui'
@@ -229,6 +230,7 @@ export function Measure({ p }: { p: Project }) {
         </div>
 
         <MeetControles p={p} />
+        <MaatHerkenning p={p} />
 
         {type === 'aanbouw' && (() => {
           const m = aanbouwMaten(a)

@@ -3,6 +3,7 @@ import { OfferteControle } from '../components/OfferteControle'
 import { useOffertePoort } from '../lib/useOffertePoort'
 import { STANDAARD_AANNAMES, uid } from '../lib/defaults'
 import { MeerwerkKaart } from '../components/MeerwerkKaart'
+import { SerieKaart } from '../components/SerieKaart'
 import { meerwerkFactuurRegels } from '../lib/meerwerk'
 import { ArtikelToevoegenKnop } from '../components/Artikelen'
 import { VergeetCheck } from '../components/VergeetCheck'
@@ -267,6 +268,7 @@ export function Quote({ p }: { p: Project }) {
         )}
         <OfferteKaart p={p} d={data} beeld3d={data.ow ? beeld3d : null} />
         <MeerwerkKaart p={p} d={data} />
+        <SerieKaart p={p} />
 
         <GegevensCheck d={data} voorbeeld={!!p.voorbeeld} verbergKnop={!bedrijf.naam} />
         <Card className="p-5">
