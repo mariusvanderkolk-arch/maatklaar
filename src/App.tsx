@@ -33,6 +33,7 @@ const Instellingen = laadLater(() => import('./screens/Instellingen').then((m) =
 const Account = laadLater(() => import('./screens/Account').then((m) => m.Account))
 const KlantAanvraag = laadLater(() => import('./screens/Aanvraag').then((m) => m.KlantAanvraag))
 const Privacy = laadLater(() => import('./screens/Privacy').then((m) => m.Privacy))
+const Spel = laadLater(() => import('./screens/Spel').then((m) => m.Spel))
 
 function Laden() {
   return (
@@ -113,6 +114,7 @@ export default function App() {
           {route.naam === 'privacy' && <Privacy />}
           {route.naam === 'voorwaarden' && <Voorwaarden />}
           {route.naam === 'demo' && <Demo stap={route.stap} />}
+          {route.naam === 'spel' && <Spel />}
         </Suspense>
       </Foutgrens>
       {route.naam === 'home' && <Onboarding />}

@@ -52,6 +52,9 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             <a href="#/over" aria-current={route.naam === 'over' ? 'page' : undefined} className={`${link(route.naam === 'over')} hidden lg:block`}>
               Over
             </a>
+            <a href="#/spel" aria-current={route.naam === 'spel' ? 'page' : undefined} className={`${link(route.naam === 'spel')} hidden md:block`}>
+              Pauze-spel
+            </a>
             <a
               href="#/instellingen"
               aria-label="Instellingen"
@@ -120,6 +123,10 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             ·{' '}
             <a href={`${import.meta.env.BASE_URL}badkamer-offerte-maken-app/`} className="inline-block py-3 underline underline-offset-2 hover:text-ink sm:py-0">
               Badkamer offerte maken app
+            </a>{' '}
+            ·{' '}
+            <a href="#/spel" className="inline-block py-3 underline underline-offset-2 hover:text-ink sm:py-0">
+              Pauze-spel
             </a>{' '}
             ·{' '}
             <a href="#/privacy" className="inline-block py-3 underline underline-offset-2 hover:text-ink sm:py-0">
